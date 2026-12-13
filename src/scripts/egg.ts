@@ -6,13 +6,14 @@ import {
 } from "../lib/key-sequence";
 import { isPetalSeason, PETAL_PASS_SECONDS, petal } from "../lib/petals";
 import { safeStorage } from "../lib/safe-storage";
+import { prefersReducedMotion } from "./motion";
 import { initSoundToggle, play } from "./sound";
 
 console.log(
   "You found the console. The source is at https://github.com/mooship/timothybrits and there are a few hidden words: try typing one."
 );
 
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = prefersReducedMotion();
 let raiseWait: MutationObserver | undefined;
 
 /**
