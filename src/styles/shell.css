@@ -151,36 +151,31 @@ main:focus {
   margin: var(--s2) 0 0 0;
 }
 
-.footer-base {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2) var(--s4);
-}
-
-.footer-base .meta-label {
-  margin: 0;
-}
-
+/* The sound toggle sits with the footer's small links and looks like one of them. */
 .sound-toggle {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--target);
-  padding: 0 var(--s3);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  padding: 0;
+  border: 0;
   background: transparent;
   color: var(--ink);
   font: 400 0.8125rem / 1.2 var(--font-mono);
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--signal);
+  text-underline-offset: 8px;
   cursor: pointer;
 }
 
+.sound-toggle:hover,
 .sound-toggle[aria-pressed="true"] {
-  border-color: var(--signal);
+  text-decoration-line: underline;
 }
 
-.sound-toggle:hover {
-  border-color: var(--ink);
+.site-footer nav li:has(> .sound-toggle[hidden]) {
+  display: none;
 }
 
 .email-copy {

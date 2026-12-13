@@ -258,7 +258,6 @@ const jsonLd = {
     </main>
     <footer class="site-footer no-print">
       <p class="footer-note">
-        <span>Malak is a university student in Gaza, studying remotely. She finished school with top marks and dreams of studying in person, somewhere safe. Her family lost their home when the war began and has been displaced many times since.</span>
         <a href="/malak">Read about Malak and how to help</a>
         <a href="/palestine">Why I stand with Palestine</a>
       </p>
@@ -274,19 +273,17 @@ const jsonLd = {
                 </a>
               </li>
             ))}
-            {FEEDS.map(({ label, href }) => (
-              <li><a href={href}>{label}</a></li>
-            ))}
+            <li><a href="/rss.xml">RSS</a></li>
             <li><a href="/llms.txt">llms.txt</a></li>
+            <li>
+              <button type="button" class="sound-toggle" data-sound aria-pressed="false" hidden>
+                Sound <span data-sound-state>off</span>
+              </button>
+            </li>
           </ul>
         </nav>
       </div>
-      <div class="footer-base">
-        <p class="meta-label">© {SITE_AUTHOR} · Pretoria, South Africa</p>
-        <button type="button" class="sound-toggle" data-sound aria-pressed="false" hidden>
-          Sound <span data-sound-state>off</span>
-        </button>
-      </div>
+      <p class="meta-label">{SITE_AUTHOR} · Pretoria</p>
       <p class="visually-hidden" role="status" data-copy-status></p>
     </footer>
     <p class="print-block">

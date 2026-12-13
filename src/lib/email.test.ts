@@ -109,4 +109,80 @@ describe("revealEmailLinks", () => {
     vi.advanceTimersByTime(2000);
     expect(button.textContent).toBe("Copy");
   });
+
+  it("turns a data-email-copy link into one that copies the address", async () => {
+    vi.useFakeTimers();
+    const writeText = vi
+      .spyOn(navigator.clipboard, "writeText")
+      .mockResolvedValue();
+    document.body.innerHTML = `
+      <a href="/work#contact" data-email data-email-copy>Email</a>
+      <span data-copy-status></span>
+    `;
+
+    revealEmailLinks(document);
+
+    const link = document.querySelector("a") as HTMLAnchorElement;
+    const status = document.querySelector("[data-copy-status]") as HTMLElement;
+    expect(link.textContent).toBe("Copy email");
+    expect(link.getAttribute("href")).toBe("mailto:hello@timothybrits.co.za");
+
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    link.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(true);
+    await vi.waitFor(() => {
+      expect(link.textContent).toBe("Copied!");
+    });
+    expect(writeText).toHaveBeenCalledWith("hello@timothybrits.co.za");
+    expect(status.textContent).toBe("Copied email address");
+
+    vi.advanceTimersByTime(2000);
+    expect(link.textContent).toBe("Copy email");
+  });
+
+  it("opens the mail app when copying fails", async () => {
+    vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+      new Error("denied")
+    );
+    const open = vi.fn();
+    document.body.innerHTML = `<a href="/work#contact" data-email data-email-copy>Email</a>`;
+
+    revealEmailLinks(document, open);
+
+    const link = document.querySelector("a") as HTMLAnchorElement;
+    link.click();
+    await vi.waitFor(() => {
+      expect(open).toHaveBeenCalledWith("mailto:hello@timothybrits.co.za");
+    });
+    expect(link.textContent).toBe("Copy email");
+  });
+
+  it("copies without a status element on the page", async () => {
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    document.body.innerHTML = `<a href="/work#contact" data-email data-email-copy>Email</a>`;
+
+    revealEmailLinks(document);
+
+    const link = document.querySelector("a") as HTMLAnchorElement;
+    link.click();
+    await vi.waitFor(() => {
+      expect(link.textContent).toBe("Copied!");
+    });
+  });
+
+  it("lets a modified click through, so it still opens the mail app", () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    document.body.innerHTML = `<a href="/work#contact" data-email data-email-copy>Email</a>`;
+
+    revealEmailLinks(document);
+
+    const click = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      metaKey: true,
+    });
+    document.querySelector("a")?.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(false);
+    expect(writeText).not.toHaveBeenCalled();
+  });
 });
