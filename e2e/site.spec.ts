@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { BELLA_LINE, KONAMI } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { LANDMARKS, plateName } from "../src/lib/island";
@@ -23,6 +23,50 @@ const PAGES = [
   "/palestine",
   "/this-page-does-not-exist",
 ];
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+Measures the raised island's labels once two samples in a row agree, because
+the scene places them from the camera and a sample taken mid-move is not the
+settled layout.
+*/
+async function settledLabelBoxes(
+  stage: Locator,
+  { visibleOnly }: { visibleOnly: boolean }
+): Promise<Box[]> {
+  const measure = () =>
+    stage.locator(".island-labels .plate").evaluateAll(
+      (plates, onlyVisible) =>
+        plates
+          .filter((plate) => !onlyVisible || plate.checkVisibility())
+          .map((plate) => {
+            const { left, right, top, bottom } = plate.getBoundingClientRect();
+            return { left, right, top, bottom };
+          }),
+      visibleOnly
+    );
+  let previous = "";
+  let settled: Box[] = [];
+  await expect
+    .poll(
+      async () => {
+        settled = await measure();
+        const key = JSON.stringify(settled);
+        const steady = settled.length > 0 && key === previous;
+        previous = key;
+        return steady;
+      },
+      { timeout: 20_000, intervals: [100, 200, 300] }
+    )
+    .toBe(true);
+  return settled;
+}
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -722,12 +766,16 @@ test.describe("easter eggs", () => {
     await page.goto("/");
     await requireWebgl(page);
     const stage = page.locator("[data-island-stage]");
+    const slow = { timeout: 20_000 };
     await page.keyboard.type("2004");
-    await expect(stage).toHaveAttribute("data-raised");
-    await expect(stage).toHaveAttribute("data-era", "2004");
-    await expect(page.locator(".egg-toast")).toContainText("Bloom: maximum");
+    await expect(stage).toHaveAttribute("data-raised", slow);
+    await expect(stage).toHaveAttribute("data-era", "2004", slow);
+    await expect(page.locator(".egg-toast")).toContainText(
+      "Bloom: maximum",
+      slow
+    );
     await page.keyboard.type("2004");
-    await expect(stage).not.toHaveAttribute("data-era");
+    await expect(stage).not.toHaveAttribute("data-era", slow);
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
@@ -873,16 +921,8 @@ test.describe("the island", () => {
     await page.getByRole("button", { name: "Raise the island" }).click();
     const stage = page.locator("[data-island-stage]");
     await expect(stage).toHaveAttribute("data-raised");
-    await page.waitForTimeout(500);
-    const boxes = await stage
-      .locator(".island-labels .plate")
-      .evaluateAll((plates) =>
-        plates.map((plate) => {
-          const { left, right, top, bottom } = plate.getBoundingClientRect();
-          return { left, right, top, bottom };
-        })
-      );
-    expect(boxes).toHaveLength(9);
+    const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
+    expect(boxes).toHaveLength(LANDMARKS.length);
     for (let a = 0; a < boxes.length; a++) {
       for (let b = a + 1; b < boxes.length; b++) {
         const one = boxes[a] as (typeof boxes)[number];
@@ -909,20 +949,9 @@ test.describe("the island", () => {
       await page.getByRole("button", { name: "Raise the island" }).click();
       const stage = page.locator("[data-island-stage]");
       await expect(stage).toHaveAttribute("data-raised");
-      await page.waitForTimeout(500);
       const frame = await stage.locator("canvas").boundingBox();
       if (!frame) throw new Error("The raised island has no canvas");
-      const boxes = await stage
-        .locator(".island-labels .plate")
-        .evaluateAll((plates) =>
-          plates
-            .filter((plate) => plate.checkVisibility())
-            .map((plate) => {
-              const { left, right, top, bottom } =
-                plate.getBoundingClientRect();
-              return { left, right, top, bottom };
-            })
-        );
+      const boxes = await settledLabelBoxes(stage, { visibleOnly: true });
       for (const box of boxes) {
         expect(box.left).toBeGreaterThanOrEqual(frame.x - 0.5);
         expect(box.right).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
