@@ -2,16 +2,21 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 8788);
 const isCI = Boolean(process.env.CI);
+// One preview server serves every worker, and the island tests draw WebGL in software, so a few workers beat one per core.
+const workers = Number(process.env.E2E_WORKERS ?? (isCI ? 2 : 4));
 
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 1 : 0,
+  workers,
+  expect: { timeout: 10_000 },
   reporter: isCI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
     trace: "retain-on-failure",
+    actionTimeout: 10_000,
     // For a machine whose pre-installed Chromium is not the build this Playwright version downloads.
     launchOptions: { executablePath: process.env.E2E_CHROMIUM_PATH },
   },

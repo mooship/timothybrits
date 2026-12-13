@@ -1,9 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { LANDMARKS, plateName } from "../src/lib/island";
 import { KONAMI } from "../src/lib/key-sequence";
 import { BELLA_LINE } from "../src/lib/missing-page";
+import { petal } from "../src/lib/petals";
+import { requireWebgl } from "./helpers";
 
 const PAGES = [
   "/",
@@ -23,6 +25,56 @@ const PAGES = [
   "/palestine",
   "/this-page-does-not-exist",
 ];
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+Measures the raised island's labels once two samples in a row agree, because
+the scene places them from the camera and a sample taken mid-move is not the
+settled layout.
+*/
+async function settledLabelBoxes(
+  stage: Locator,
+  { visibleOnly }: { visibleOnly: boolean }
+): Promise<Box[]> {
+  const measure = () =>
+    stage.locator(".island-labels .plate").evaluateAll(
+      (plates, onlyVisible) => ({
+        total: plates.length,
+        boxes: plates
+          .filter((plate) => !onlyVisible || plate.checkVisibility())
+          .map((plate) => {
+            const { left, right, top, bottom } = plate.getBoundingClientRect();
+            return { left, right, top, bottom };
+          }),
+      }),
+      visibleOnly
+    );
+  let previous = "";
+  let settled: Box[] = [];
+  await expect
+    .poll(
+      async () => {
+        const { total, boxes } = await measure();
+        settled = boxes;
+        const key = JSON.stringify(boxes);
+        const steady = total > 0 && key === previous;
+        previous = key;
+        return steady;
+      },
+      { timeout: 20_000, intervals: [100, 200, 300] }
+    )
+    .toBe(true);
+  return settled;
+}
+
+/** A press that starts WebGL blocks the page while software rendering warms up. */
+const RENDER = { timeout: 30_000 };
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -476,6 +528,42 @@ test.describe("schemes", () => {
     expect(["0s", "0.00001s", "1e-05s"]).toContain(duration);
     await context.close();
   });
+
+  test("reduced motion collapses every animation", async ({ browser }) => {
+    const animated = () => {
+      const found: { name: string; duration: string }[] = [];
+      for (const el of document.querySelectorAll("*")) {
+        for (const pseudo of [null, "::before", "::after"]) {
+          const style = getComputedStyle(el, pseudo);
+          if (style.animationName !== "none") {
+            found.push({
+              name: `${el.tagName.toLowerCase()}${pseudo ?? ""} ${style.animationName}`,
+              duration: style.animationDuration,
+            });
+          }
+        }
+      }
+      return found;
+    };
+    const collapsed = new Set(["0s", "0.00001s", "1e-05s"]);
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    for (const path of ["/", "/shelf", "/blog"]) {
+      await page.goto(path);
+      for (const { name, duration } of await page.evaluate(animated)) {
+        expect(collapsed.has(duration), `${path} ${name}`).toBe(true);
+      }
+    }
+    await context.close();
+
+    // The control: without the preference the probe does see the marker's animation.
+    const control = await (
+      await browser.newContext({ reducedMotion: "no-preference" })
+    ).newPage();
+    await control.goto("/");
+    expect(await control.evaluate(animated)).not.toEqual([]);
+    await control.context().close();
+  });
 });
 
 test.describe("without JavaScript", () => {
@@ -513,6 +601,24 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("easter eggs", () => {
+  /**
+  The petal count is private to the script, so read it from the page and check
+  each petal sits where `petal()` puts it for that count.
+  */
+  const expectPetalSpread = async (petals: Locator) => {
+    await expect(petals.first()).toBeAttached();
+    const count = await petals.count();
+    expect(count).toBeGreaterThan(1);
+    await expect(petals).toHaveCount(count);
+    for (const index of [0, count - 1]) {
+      expect(
+        await petals
+          .nth(index)
+          .evaluate((el) => el.style.getPropertyValue("--left"))
+      ).toBe(`${petal(index, count).left}vw`);
+    }
+  };
+
   test("keystrokes in the search field are left alone", async ({ page }) => {
     await page.goto("/blog");
     await page.locator("input").first().click();
@@ -531,16 +637,27 @@ test.describe("easter eggs", () => {
       const page = await context.newPage();
       await page.clock.setFixedTime(new Date(iso));
       await page.goto("/");
-      const count = await page.locator(".petals span").count();
-      const violations = count ? await scan(page) : [];
-      await context.close();
-      return { count, violations };
+      // The script has run by load, so a layer that is not there now will not come.
+      await page.waitForLoadState("load");
+      const petals = page.locator(".petals span");
+      return { context, page, petals };
     };
+
     const october = await visit("2026-10-20T10:00:00", "no-preference");
-    expect(october.count).toBe(14);
-    expect(october.violations).toEqual([]);
-    expect((await visit("2026-12-07T10:00:00", "no-preference")).count).toBe(0);
-    expect((await visit("2026-10-20T10:00:00", "reduce")).count).toBe(0);
+    await expectPetalSpread(october.petals);
+    expect(await scan(october.page)).toEqual([]);
+    await october.context.close();
+
+    for (const [iso, reducedMotion] of [
+      ["2026-12-07T10:00:00", "no-preference"],
+      ["2026-10-20T10:00:00", "reduce"],
+    ] as const) {
+      const { context, page, petals } = await visit(iso, reducedMotion);
+      // The script ends with the sound toggle, so once that is wired up the petals decision is made.
+      await expect(page.locator("[data-sound]")).toBeVisible();
+      await expect(petals, `${iso} ${reducedMotion}`).toHaveCount(0);
+      await context.close();
+    }
   });
 
   test("the petals make one short pass a session, then are gone", async ({
@@ -548,7 +665,7 @@ test.describe("easter eggs", () => {
   }) => {
     await page.clock.install({ time: new Date("2026-10-20T10:00:00") });
     await page.goto("/");
-    await expect(page.locator(".petals span")).toHaveCount(14);
+    await expectPetalSpread(page.locator(".petals span"));
     await expect(page.locator(".petals span").first()).toHaveCSS(
       "animation-iteration-count",
       "1"
@@ -586,18 +703,12 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/shelf");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(
-      !webgl,
-      "this browser has no WebGL 2, so the button stays hidden"
-    );
+    await requireWebgl(page);
     const stage = page.locator("[data-three-body-stage]");
     const before = await stage.boundingBox();
     await expect(stage.locator("canvas")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Watch three suns" }).click();
+    await page.getByRole("button", { name: "Watch three suns" }).click(RENDER);
     const stop = page.getByRole("button", { name: "Stop the suns" });
     await expect(stop).toBeVisible();
     await expect(stop).toBeFocused();
@@ -612,7 +723,7 @@ test.describe("easter eggs", () => {
     expect(after?.height).toBe(before?.height);
     expect(await scan(page)).toEqual([]);
 
-    await stop.click();
+    await stop.click(RENDER);
     await expect(stage.locator("canvas")).toHaveCount(0);
     await expect(page.locator(".three-body-sketch")).toBeVisible();
     await expect(
@@ -726,17 +837,17 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
+    await requireWebgl(page);
     const stage = page.locator("[data-island-stage]");
     await page.keyboard.type("2004");
-    await expect(stage).toHaveAttribute("data-raised");
-    await expect(stage).toHaveAttribute("data-era", "2004");
-    await expect(page.locator(".egg-toast")).toContainText("Bloom: maximum");
+    await expect(stage).toHaveAttribute("data-raised", RENDER);
+    await expect(stage).toHaveAttribute("data-era", "2004", RENDER);
+    await expect(page.locator(".egg-toast")).toContainText(
+      "Bloom: maximum",
+      RENDER
+    );
     await page.keyboard.type("2004");
-    await expect(stage).not.toHaveAttribute("data-era");
+    await expect(stage).not.toHaveAttribute("data-era", RENDER);
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
@@ -808,7 +919,7 @@ test.describe("the island", () => {
     ).toHaveCount(LANDMARKS.length);
   });
 
-  test("the list is folded under the map and opens from the keyboard", async ({
+  test("the list is folded under the map, opens from the keyboard and names each place and its page", async ({
     page,
   }) => {
     await page.goto("/");
@@ -825,21 +936,10 @@ test.describe("the island", () => {
     await page.keyboard.press("Enter");
     await expect(list).toBeVisible();
     await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
-    expect(await scan(page)).toEqual([]);
-  });
-
-  test("the list names each place and its page with a pause between", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByText("Browse as a list").click();
-    const list = page.getByRole("list", {
-      name: "Every place, with what is there",
-    });
-    await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
     await expect(list.getByRole("link").first()).toHaveAccessibleName(
       "The harbour, Work"
     );
+    expect(await scan(page)).toEqual([]);
   });
 
   test("the island keeps no record of visits and greys nothing out", async ({
@@ -859,20 +959,17 @@ test.describe("the island", () => {
 
   test("raising the island keeps focus on its button", async ({ page }) => {
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
-    await page.getByRole("button", { name: "Raise the island" }).click();
+    await requireWebgl(page);
+    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
     const flatten = page.getByRole("button", { name: "Flatten it" });
-    await expect(flatten).toBeFocused();
+    await expect(flatten).toBeFocused(RENDER);
     await expect(page.locator("[data-island-stage]")).toHaveAttribute(
       "data-raised"
     );
-    await flatten.click();
+    await flatten.click(RENDER);
     await expect(
       page.getByRole("button", { name: "Raise the island" })
-    ).toBeFocused();
+    ).toBeFocused(RENDER);
   });
 
   test("raised, the labels stand clear of one another and stay links", async ({
@@ -881,23 +978,12 @@ test.describe("the island", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
-    await page.getByRole("button", { name: "Raise the island" }).click();
+    await requireWebgl(page);
+    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
     const stage = page.locator("[data-island-stage]");
-    await expect(stage).toHaveAttribute("data-raised");
-    await page.waitForTimeout(500);
-    const boxes = await stage
-      .locator(".island-labels .plate")
-      .evaluateAll((plates) =>
-        plates.map((plate) => {
-          const { left, right, top, bottom } = plate.getBoundingClientRect();
-          return { left, right, top, bottom };
-        })
-      );
-    expect(boxes).toHaveLength(9);
+    await expect(stage).toHaveAttribute("data-raised", RENDER);
+    const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
+    expect(boxes).toHaveLength(LANDMARKS.length);
     for (let a = 0; a < boxes.length; a++) {
       for (let b = a + 1; b < boxes.length; b++) {
         const one = boxes[a] as (typeof boxes)[number];
@@ -920,27 +1006,15 @@ test.describe("the island", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
-      const webgl = await page.evaluate(
-        () => document.createElement("canvas").getContext("webgl2") !== null
-      );
-      test.skip(!webgl, "WebGL is not available");
-      await page.getByRole("button", { name: "Raise the island" }).click();
+      await requireWebgl(page);
+      await page
+        .getByRole("button", { name: "Raise the island" })
+        .click(RENDER);
       const stage = page.locator("[data-island-stage]");
-      await expect(stage).toHaveAttribute("data-raised");
-      await page.waitForTimeout(500);
+      await expect(stage).toHaveAttribute("data-raised", RENDER);
       const frame = await stage.locator("canvas").boundingBox();
       if (!frame) throw new Error("The raised island has no canvas");
-      const boxes = await stage
-        .locator(".island-labels .plate")
-        .evaluateAll((plates) =>
-          plates
-            .filter((plate) => plate.checkVisibility())
-            .map((plate) => {
-              const { left, right, top, bottom } =
-                plate.getBoundingClientRect();
-              return { left, right, top, bottom };
-            })
-        );
+      const boxes = await settledLabelBoxes(stage, { visibleOnly: true });
       for (const box of boxes) {
         expect(box.left).toBeGreaterThanOrEqual(frame.x - 0.5);
         expect(box.right).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
@@ -1123,25 +1197,25 @@ test.describe("search", () => {
 });
 
 test.describe("link previews", () => {
-  for (const path of PAGES) {
-    test(`${path} has a large social image that resolves`, async ({
-      page,
-      request,
-    }) => {
-      await page.goto(path);
-      const image = await page
-        .locator('meta[property="og:image"]')
-        .getAttribute("content");
-      expect(image, "og:image").toMatch(/^https:\/\/.+\/og\/.+\.png$/);
-      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-        "content",
-        "summary_large_image"
+  test("every page has a large social image that resolves", async ({
+    request,
+  }) => {
+    for (const path of PAGES) {
+      const html = await (await request.get(path)).text();
+      const image = html.match(
+        /<meta property="og:image" content="([^"]*)"/
+      )?.[1];
+      expect(image, `${path} og:image`).toMatch(/^https:\/\/.+\/og\/.+\.png$/);
+      expect(html, `${path} twitter:card`).toContain(
+        '<meta name="twitter:card" content="summary_large_image"'
       );
       const response = await request.get(new URL(image ?? "").pathname);
-      expect(response.status()).toBe(200);
-      expect(response.headers()["content-type"]).toBe("image/png");
-    });
-  }
+      expect(response.status(), `${path} image status`).toBe(200);
+      expect(response.headers()["content-type"], `${path} image type`).toBe(
+        "image/png"
+      );
+    }
+  });
 
   test("the 404 page claims no address of its own", async ({ page }) => {
     await page.goto("/this-page-does-not-exist");
@@ -1234,20 +1308,158 @@ test.describe("agent-readable copies", () => {
 test.describe("accessibility scans", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [320, 1280]) {
-      test(`axe finds nothing in ${colorScheme} at ${width}px`, async ({
-        browser,
-      }) => {
-        const context = await browser.newContext({
-          colorScheme,
-          viewport: { width, height: 900 },
-        });
-        const page = await context.newPage();
+      test.describe(`${colorScheme} at ${width}px`, () => {
+        test.use({ colorScheme, viewport: { width, height: 900 } });
+
         for (const path of PAGES) {
-          await page.goto(path);
-          expect(await scan(page), path).toEqual([]);
+          test(`axe finds nothing on ${path}`, async ({ page }) => {
+            await page.goto(path);
+            expect(await scan(page), path).toEqual([]);
+          });
         }
-        await context.close();
       });
     }
   }
+});
+
+test.describe("share and copy controls", () => {
+  interface Stubs {
+    coarse: boolean;
+    share?: "resolve" | "abort" | "fail";
+    clipboard: "resolve" | "reject";
+  }
+
+  /** Replaces the share sheet, the clipboard and the pointer query before the page's scripts run. */
+  const stub = (page: Page, options: Stubs) =>
+    page.addInitScript((o) => {
+      const calls: { share: unknown[]; clipboard: string[] } = {
+        share: [],
+        clipboard: [],
+      };
+      Object.defineProperty(window, "__calls", { value: calls });
+      const matchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) =>
+        query === "(pointer: coarse)"
+          ? matchMedia(o.coarse ? "all" : "not all")
+          : matchMedia(query);
+      Object.defineProperty(navigator, "canShare", {
+        value: () => o.share !== undefined,
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "share", {
+        value: async (data: unknown) => {
+          calls.share.push(data);
+          if (o.share === "abort") throw new DOMException("", "AbortError");
+          if (o.share === "fail") throw new DOMException("", "NotAllowedError");
+        },
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text: string) => {
+            calls.clipboard.push(text);
+            if (o.clipboard === "reject") throw new Error("denied");
+          },
+        },
+        configurable: true,
+      });
+    }, options);
+
+  const calls = (page: Page) =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __calls: { share: unknown[]; clipboard: string[] };
+          }
+        ).__calls
+    );
+
+  const POST = "/blog/geolint";
+
+  test("the native share sheet is used on a touch screen and nothing else happens", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: true, share: "resolve", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(1);
+    const shared = (await calls(page)).share[0] as {
+      title: string;
+      url: string;
+    };
+    expect(shared.url).toContain(POST);
+    expect(shared.title).not.toBe("");
+    expect((await calls(page)).clipboard).toEqual([]);
+    await expect(button).toHaveText("Share");
+    await expect(page.locator("[data-copy-status]")).toHaveText("");
+  });
+
+  test("dismissing the share sheet is left alone", async ({ page }) => {
+    await stub(page, { coarse: true, share: "abort", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(1);
+    // The handler has settled once the button answers a second press.
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(2);
+    expect((await calls(page)).clipboard).toEqual([]);
+    await expect(button).toHaveText("Share");
+    await expect(page.locator("[data-copy-status]")).toHaveText("");
+  });
+
+  test("a share sheet that errors falls back to copying the link", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: true, share: "fail", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Copied!");
+    expect((await calls(page)).clipboard).toHaveLength(1);
+    await expect(page.locator("[data-copy-status]")).toHaveText("Copied!");
+  });
+
+  test("a mouse copies the link, announces it and resets the label", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await stub(page, { coarse: false, share: "resolve", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Copied!");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Copied!");
+    const { clipboard, share } = await calls(page);
+    expect(share).toEqual([]);
+    expect(clipboard).toHaveLength(1);
+    expect(clipboard[0]).toContain(POST);
+    await page.clock.runFor(2000);
+    await expect(button).toHaveText("Share");
+  });
+
+  test("a refused clipboard says Failed and announces it", async ({ page }) => {
+    await stub(page, { coarse: false, clipboard: "reject" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Failed");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Failed");
+  });
+
+  test("a refused clipboard makes a code block say Failed and announces it", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: false, clipboard: "reject" });
+    await page.goto("/projects/mapcairn");
+    const button = page
+      .locator(".code-block")
+      .first()
+      .getByRole("button", { name: "Copy code" });
+    await button.click();
+    await expect(button).toHaveText("Failed");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Failed");
+  });
 });
