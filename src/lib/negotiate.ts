@@ -33,10 +33,12 @@ export function prefersMarkdown(accept: string | null): boolean {
 /**
 The Markdown copy of a page URL, e.g. `/now` -> `/now.md` and `/` ->
 `/index.md`. Returns `undefined` for a path that is already a file
-(`/og/x.png`, `/blog/post.md`), since only pages have a copy.
+(`/og/x.png`, `/blog/post.md`), since only pages have a copy. Leading
+slashes collapse to one so `//host/x` cannot resolve as a protocol-relative
+URL on another host (a backslash counts as a slash in a URL).
 */
 export function markdownPathFor(pathname: string): string | undefined {
-  const path = pathname.replace(/\/+$/, "");
+  const path = pathname.replace(/^[/\\]+/, "/").replace(/\/+$/, "");
   if (path === "") return "/index.md";
   const lastSegment = path.slice(path.lastIndexOf("/") + 1);
   return lastSegment.includes(".") ? undefined : `${path}.md`;
