@@ -510,31 +510,6 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (t < 1 || controls.autoRotate || moved || (loud && !reduceMotion))
       wake();
   }
-  // Typing "voxel" (src/scripts/egg.ts) swaps the layers for stacked cubes and back.
-  let voxels: Promise<{ mesh: Object3D; dispose(): void }> | undefined;
-  async function loadVoxels() {
-    const { buildVoxels } = await import("./island-voxel");
-    const built = buildVoxels(
-      TROPIC_LAYERS.map((name) => token(stage, name)),
-      LAYER
-    );
-    if (gone) built.dispose();
-    else model.add(built.mesh);
-    return built;
-  }
-  function toggleVoxels(): void {
-    if (stage.dataset.view === "voxel") delete stage.dataset.view;
-    else stage.dataset.view = "voxel";
-    voxels ??= loadVoxels();
-    void voxels.then(({ mesh }) => {
-      const on = stage.dataset.view === "voxel";
-      mesh.visible = on;
-      for (const layer of layers) layer.visible = !on;
-      wake();
-    });
-  }
-  stage.addEventListener("island-voxel", toggleVoxels);
-
   /*
   The island is calm and matte by default. Typing "2004" turns on the look of a
   game from that year: a low sun glinting off shimmering water, a lens flare and
@@ -586,12 +561,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   return () => {
     gone = true;
-    stage.removeEventListener("island-voxel", toggleVoxels);
     stage.removeEventListener("island-2004", toggleEra);
-    void voxels?.then((built) => built.dispose());
     void era?.then(() => eraComposer?.dispose());
     flare.dispose();
-    delete stage.dataset.view;
     delete stage.dataset.era;
     cancelAnimationFrame(frame);
     observer.disconnect();
