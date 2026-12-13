@@ -24,9 +24,11 @@ import {
 
 /** Points kept in each trail: about eight seconds of path at 60 frames a second. */
 const TRAIL = 480;
-const STEPS_PER_SECOND = 360;
-/** A long first look for reduced motion, drawn at once instead of played. */
-const STILL_STEPS = 6000;
+/** Simulation time that passes in one second of real time. */
+const TIME_PER_SECOND = 0.72;
+const STEPS_PER_SECOND = TIME_PER_SECOND / DEFAULTS.dt;
+/** A long first look for reduced motion, drawn at once instead of played: 12 time units. */
+const STILL_STEPS = 12 / DEFAULTS.dt;
 
 function token(element: Element, name: string): Color {
   return new Color(getComputedStyle(element).getPropertyValue(name).trim());
