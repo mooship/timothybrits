@@ -46,7 +46,7 @@ export function showGlobe(still: boolean): boolean {
   drawing.append(sea, grid, land, names, rim);
 
   const caption = document.createElement("p");
-  caption.textContent = "Grandpa's globe, 1968";
+  caption.textContent = "Grandpa's globe, late 1960s";
   plate.append(drawing, caption);
 
   function draw(view: GlobeView): void {
