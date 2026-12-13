@@ -10,7 +10,7 @@ tags:
 
 This might be the coldest summer I have left, and it isn't going to feel like it.
 
-Forecasters are talking about a [very strong El Niño](https://wmo.int/news/media-centre/strong-el-nino-expected-intensify) peaking somewhere between October and January, with some models pushing sea surface temperatures past anything recorded since 1950. For South Africa that usually means hot and dry across the interior, dams drawn down, the maize belt praying for rain that doesn't arrive on schedule. Whatever this summer turns out to be, cold isn't on the list.
+Forecasters are talking about a [very strong El Niño](https://wmo.int/media/press-release/el-nino-set-become-very-strong-raising-risks-of-extreme-weather-2027) peaking somewhere between October and January, with some models pushing sea surface temperatures past anything recorded since 1950. For South Africa that usually means hot and dry across the interior, dams drawn down, the maize belt praying for rain that doesn't arrive on schedule. Whatever this summer turns out to be, cold isn't on the list.
 
 Flip the line around and it makes more sense: every summer from here trends hotter than this one, whether or not this one feels mild. Today is supposedly the coldest day of the rest of your life, and there's no obvious reason a hot summer breaks that pattern rather than confirming it. It's a slogan more than a law, though. ENSO has quiet years too, and a La Niña could knock the average back down in two or three seasons, at which point someone will use the dip to argue the whole thing was overstated. What's rising is the average, and individual years can still dip.
 

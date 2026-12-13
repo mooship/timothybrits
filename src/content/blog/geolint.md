@@ -21,13 +21,13 @@ If a file holds numbers like 262000 and 6247000, they are not degrees, and sayin
 
 geolint answers by running each candidate system backwards: it turns the metres into longitude and latitude and checks whether the result lands somewhere that system is meant to be used. Those particular numbers are in Cape Town if they are UTM zone 34S, and they also fit Web Mercator and Lambert-93, so all three candidates are plausible. Without a hint, it lists them and says it cannot choose. With `--region ZA` it ranks them by how many positions land inside South Africa, and UTM zone 34S comes first.
 
-That ranking is a heuristic, and the README says how good it is: in a test of 44 places, the right system was first for 30 and in the top three for 41. I would rather publish that than a vaguer claim.
+That ranking is a heuristic, and the README says how good it is: in a test of 44 places, the right zone was first for 30 and in the top three for 41. I would rather publish that than a vaguer claim.
 
 ## What it cannot see
 
 Without a country, geolint can only spot a swapped pair where one order is impossible. Data written latitude first for Perth, Tokyo or Honolulu has a second number above 90, so it is caught. A swap for London, Nairobi or Johannesburg leaves two valid positions, and the rule stays silent. Johannesburg is on that list, which is awkward for something written in Pretoria. Giving it `--region` helps a lot, but you have to know to.
 
-It knows five families of projected system: Web Mercator, UTM, the British National Grid, the Irish grid and Lambert-93. The South African Lo grids are not among them, and neither are State Plane or most national grids. When nothing fits, it says so instead of inventing an answer. I have opened issues for [the Lo grids](https://github.com/MapCairn/geolint/issues/108) and [more national grids](https://github.com/MapCairn/geolint/issues/109), and adding one is a single entry in a list.
+It knows five families of projected system: Web Mercator, UTM, the British National Grid, the Irish grid and Lambert-93. The South African Lo grids are not among them, and neither are State Plane or most national grids. When nothing fits, it says so instead of inventing an answer. I have opened issues for [the Lo grids](https://github.com/MapCairn/geolint/issues/108) and [more national grids](https://github.com/MapCairn/geolint/issues/109), and adding one is a single entry in a list. Update, 13 December: the Lo grids have since been added, along with NZTM2000, SWEREF99 TM and three more national grids, and the first issue is closed.
 
 The country outlines are coarse, from Natural Earth at 1:110 million scale, so a coastline can be tens of kilometres from where the data draws it. Some islands are missing altogether: the Canaries, Réunion, Marion Island. Istanbul falls through a gap in Turkey's outline. The rule that checks countries stays quiet when it cannot place a position, which means it also stays quiet for a feature that really is in the open sea.
 

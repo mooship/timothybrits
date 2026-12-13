@@ -13,7 +13,7 @@ It's an eight-episode series on Prime Video, set fifty years after Blade Runner 
 
 It caught me off guard. I had no idea it was in production, so finding it was a pleasant surprise.
 
-Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human who poses as a replicant to get out from under the life she was born into. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
+Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human fugitive who poses as a replicant. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
 
 The cast won me over first. Yeoh has the presence you'd expect, and Schafer keeps up with her easily. A trans actress and an Asian actress carrying a big sci-fi show is still rare enough to notice, and I enjoyed it.
 
