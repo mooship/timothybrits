@@ -55,7 +55,7 @@ src/
   styles/           tokens, base, typography, shell, code, print
   __mocks__/        Vitest stub for astro:content
 public/             Favicons, _headers and other static files
-e2e/                Playwright seed, site checks and axe scans
+e2e/                Playwright site checks and axe scans
 ```
 
 ## Editing content
