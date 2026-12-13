@@ -1,5 +1,6 @@
 import {
   BoxGeometry,
+  BufferAttribute,
   CanvasTexture,
   CircleGeometry,
   Color,
@@ -13,10 +14,13 @@ import {
   LinearFilter,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshPhongMaterial,
+  MeshStandardMaterial,
   PlaneGeometry,
   RedFormat,
   RepeatWrapping,
+  RingGeometry,
   Shape,
   ShapeGeometry,
   Vector2,
@@ -25,6 +29,7 @@ import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
 import { ISLAND_DEPTH, type Point } from "../lib/island";
+import type { Pose } from "../lib/surfacing";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -367,6 +372,177 @@ export function buildBoat(
       mastGeometry.dispose();
       yardGeometry.dispose();
       sailGeometry.dispose();
+    },
+  };
+}
+
+/** The creature is built at this size and then scaled up, so it stands well above the boat. */
+const SIZE = 1.2;
+
+/**
+A large animal as a few low flat-shaded pieces: a long dark body with a pale
+underside, a tail that bends down to a flat fluke, two small fins and a spout
+that grows and fades. `pose` sets it for a moment and `hide` puts it away.
+*/
+export function buildCreature(colours: {
+  body: Color;
+  belly: Color;
+  spout: Color;
+}): {
+  creature: Group;
+  pose(pose: Pose): void;
+  hide(): void;
+  dispose(): void;
+} {
+  const half = (length: number, height: number, width: number, at: number) => {
+    const geometry = new IcosahedronGeometry(1, 1)
+      .scale(length, height, width)
+      .translate(at, 0, 0);
+    const position = geometry.getAttribute("position");
+    const paint: number[] = [];
+    for (let face = 0; face < position.count; face += 3) {
+      const middle =
+        (position.getY(face) +
+          position.getY(face + 1) +
+          position.getY(face + 2)) /
+        3;
+      const colour = middle < -height / 4 ? colours.belly : colours.body;
+      for (let corner = 0; corner < 3; corner++)
+        paint.push(colour.r, colour.g, colour.b);
+    }
+    geometry.setAttribute(
+      "color",
+      new BufferAttribute(new Float32Array(paint), 3)
+    );
+    return geometry;
+  };
+  const foreGeometry = half(0.038, 0.0155, 0.0175, 0.022);
+  const aftGeometry = half(0.038, 0.014, 0.0145, -0.024);
+  const tailGeometry = new ConeGeometry(0.0085, 0.03, 5)
+    .rotateZ(Math.PI / 2)
+    .translate(-0.015, 0, 0);
+  const lobes = new Shape();
+  lobes.moveTo(0, 0);
+  lobes.lineTo(-0.013, 0.028);
+  lobes.lineTo(-0.009, 0);
+  lobes.lineTo(-0.013, -0.028);
+  lobes.lineTo(0, 0);
+  const flukeGeometry = new ExtrudeGeometry(lobes, {
+    depth: 0.003,
+    bevelEnabled: false,
+  })
+    .rotateX(Math.PI / 2)
+    .translate(-0.028, 0.0015, 0);
+  const finGeometry = new IcosahedronGeometry(1, 0).scale(0.02, 0.0028, 0.0075);
+  const dorsalGeometry = new ConeGeometry(0.0055, 0.014, 4).translate(
+    0,
+    0.007,
+    0
+  );
+  const plumeGeometry = new CylinderGeometry(0.0075, 0.0016, 0.03, 5).translate(
+    0,
+    0.015,
+    0
+  );
+  const skin = new MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.85,
+    flatShading: true,
+  });
+  const dark = new MeshStandardMaterial({
+    color: colours.body,
+    roughness: 0.85,
+    flatShading: true,
+  });
+  const pale = new MeshStandardMaterial({
+    color: colours.belly,
+    roughness: 0.85,
+    flatShading: true,
+  });
+  const ripple = new MeshBasicMaterial({
+    color: colours.spout,
+    transparent: true,
+    opacity: 0,
+  });
+  const spray = new MeshStandardMaterial({
+    color: colours.spout,
+    emissive: colours.spout,
+    emissiveIntensity: 0.35,
+    roughness: 0.9,
+    flatShading: true,
+    transparent: true,
+    opacity: 0.85,
+  });
+  const creature = new Group();
+  const tilt = new Group();
+  const fore = new Group();
+  const aft = new Group();
+  const tail = new Group();
+  tail.position.x = -0.042;
+  tail.add(new Mesh(tailGeometry, dark), new Mesh(flukeGeometry, dark));
+  fore.add(new Mesh(foreGeometry, skin));
+  aft.add(new Mesh(aftGeometry, skin), tail);
+  const dorsal = new Mesh(dorsalGeometry, dark);
+  dorsal.position.set(-0.024, 0.0115, 0);
+  dorsal.rotation.z = 0.3;
+  aft.add(dorsal);
+  for (const side of [-1, 1]) {
+    const fin = new Mesh(finGeometry, pale);
+    fin.position.set(0.018, -0.009, side * 0.019);
+    fin.rotation.set(side * 0.5, side * -0.5, -0.4);
+    fore.add(fin);
+  }
+  tilt.add(fore, aft);
+  tilt.scale.setScalar(SIZE);
+  const ringGeometry = new RingGeometry(0.86, 1, 28).rotateX(-Math.PI / 2);
+  const ring = new Mesh(ringGeometry, ripple);
+  ring.position.y = 0.0032;
+  ring.scale.set(0.082, 1, 0.036);
+  const plume = new Mesh(plumeGeometry, spray);
+  plume.visible = false;
+  creature.add(ring, tilt, plume);
+  creature.visible = false;
+  return {
+    creature,
+    pose(pose) {
+      creature.visible = pose.shown;
+      creature.position.x = pose.x;
+      creature.position.z = pose.z;
+      creature.rotation.y = pose.heading;
+      tilt.position.y = pose.y;
+      tilt.rotation.z = pose.pitch;
+      fore.rotation.z = -pose.arch / 2;
+      aft.rotation.z = pose.arch / 2;
+      tail.rotation.z = pose.fluke;
+      ripple.opacity = 0.4 * Math.min(1, Math.max(0, (pose.y + 0.035) / 0.035));
+      plume.visible = pose.spout > 0;
+      plume.position.set(0.036 * Math.cos(pose.pitch), pose.y + 0.0185, 0);
+      plume.scale.set(
+        0.5 + 0.5 * pose.spout,
+        pose.spout,
+        0.5 + 0.5 * pose.spout
+      );
+    },
+    hide() {
+      creature.visible = false;
+    },
+    dispose() {
+      for (const geometry of [
+        foreGeometry,
+        aftGeometry,
+        tailGeometry,
+        flukeGeometry,
+        finGeometry,
+        dorsalGeometry,
+        plumeGeometry,
+        ringGeometry,
+      ])
+        geometry.dispose();
+      skin.dispose();
+      dark.dispose();
+      spray.dispose();
+      pale.dispose();
+      ripple.dispose();
     },
   };
 }
