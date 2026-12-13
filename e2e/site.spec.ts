@@ -303,14 +303,14 @@ test.describe("layout", () => {
 });
 
 test.describe("home page", () => {
-  test("projects come first, then the island, writing and now", async ({
+  test("the island comes first, then projects, writing and now", async ({
     page,
   }) => {
     await page.goto("/");
     const order = await page
       .locator("#h-projects, #h-island, #h-writing, #h-now")
       .evaluateAll((els) => els.map((el) => el.id));
-    expect(order).toEqual(["h-projects", "h-island", "h-writing", "h-now"]);
+    expect(order).toEqual(["h-island", "h-projects", "h-writing", "h-now"]);
     await expect(
       page.locator("#projects img[src='/img/mapcairn-playground.webp']")
     ).toHaveAttribute("width", "1280");
@@ -624,6 +624,7 @@ test.describe("easter eggs", () => {
     }
 
     await expect(plumbob).toHaveCSS("filter", "none");
+    await page.getByText("Browse as a list").click();
     await page.locator('.island-list [data-place="house"] a').hover();
     await expect(plumbob).toHaveCSS("filter", /drop-shadow/);
   });
@@ -787,6 +788,7 @@ test.describe("the island", () => {
     await expect(
       page.getByRole("list", { name: "Places on the map" })
     ).toBeHidden();
+    await page.getByText("Browse as a list").click();
     await expect(
       page
         .getByRole("list", { name: "Every place, with what is there" })
@@ -794,10 +796,31 @@ test.describe("the island", () => {
     ).toHaveCount(LANDMARKS.length);
   });
 
+  test("the list is folded under the map and opens from the keyboard", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const list = page.getByRole("list", {
+      name: "Every place, with what is there",
+    });
+    await expect(list).toBeHidden();
+    const summary = page.locator(".island-more summary");
+    await expect(summary).toHaveText("Browse as a list");
+    expect((await summary.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(
+      44
+    );
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(list).toBeVisible();
+    await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
+    expect(await scan(page)).toEqual([]);
+  });
+
   test("the list names each place and its page with a pause between", async ({
     page,
   }) => {
     await page.goto("/");
+    await page.getByText("Browse as a list").click();
     const list = page.getByRole("list", {
       name: "Every place, with what is there",
     });

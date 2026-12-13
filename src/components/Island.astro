@@ -17,6 +17,11 @@ as the 3D model, with every landmark's plate a link to part of the site. The
 map and the list under it work without scripts. With scripts, a button raises
 the island in 3D.
 
+The list is folded into a "Browse as a list" disclosure, a native
+<details>, so it works by keyboard, screen reader and without scripts. It
+starts closed at every width, even under 310px where the plates are hidden,
+because opening it with a script would push the rest of the page down.
+
 The plates and the list both link every place. The plates are the map's own
 labels, so a keyboard user can tour the map in its drawn order and a sighted
 reader sees the focus move across it; the list repeats each place with a line
@@ -182,17 +187,20 @@ const places = LANDMARKS.map((landmark) => {
     </div>
   </div>
 
-  <ol class="island-list" aria-label="Every place, with what is there">
-    {places.map((place) => (
-      <li data-place={place.id}>
-        <a href={place.href}>
-          <span class="list-name">{place.name}<span class="name-comma">,</span></span>
-          <span class="list-label">{place.label}</span>
-        </a>
-        <span class="list-blurb">{place.blurb}</span>
-      </li>
-    ))}
-  </ol>
+  <details class="island-more" data-island-list>
+    <summary class="no-print">Browse as a list</summary>
+    <ol class="island-list" aria-label="Every place, with what is there">
+      {places.map((place) => (
+        <li data-place={place.id}>
+          <a href={place.href}>
+            <span class="list-name">{place.name}<span class="name-comma">,</span></span>
+            <span class="list-label">{place.label}</span>
+          </a>
+          <span class="list-blurb">{place.blurb}</span>
+        </li>
+      ))}
+    </ol>
+  </details>
 </section>
 
 <script>
@@ -620,12 +628,28 @@ const places = LANDMARKS.map((landmark) => {
     font-style: normal;
   }
 
+  .island-more {
+    margin: var(--s4) 0 0;
+  }
+
+  .island-more summary {
+    width: fit-content;
+    min-height: var(--target);
+    line-height: var(--target);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    letter-spacing: var(--letter-spacing-meta);
+    text-transform: uppercase;
+    color: var(--link);
+    cursor: pointer;
+  }
+
   .island-list {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 0 var(--s8);
-    margin: var(--s6) 0 0;
+    margin: var(--s2) 0 0;
     padding: 0;
   }
 
