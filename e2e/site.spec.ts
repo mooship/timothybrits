@@ -148,6 +148,23 @@ test.describe("navigation and focus", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Malak");
   });
 
+  test("the footer keeps to one feed link, one email link and no copyright line", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "RSS" })).toHaveCount(1);
+    await expect(footer.getByRole("link", { name: "Atom" })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name: "JSON Feed" })).toHaveCount(
+      0
+    );
+    await expect(
+      footer.getByRole("link", { name: "Copy email" })
+    ).toHaveAttribute("href", /^mailto:/);
+    await expect(footer.getByRole("button", { name: "Copy" })).toHaveCount(0);
+    await expect(footer).not.toContainText("©");
+  });
+
   test("Palestine is linked from the footer, not the island", async ({
     page,
   }) => {
