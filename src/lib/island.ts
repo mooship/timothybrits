@@ -35,7 +35,7 @@ interface Hill {
 }
 
 /** The island's one great cone: it rises steeply to a small summit from a long, gentle skirt. */
-const CONE = { x: 0.02, y: -0.1, radius: 0.6, height: 1.0, steepness: 2 };
+const CONE = { x: 0.04, y: -0.12, radius: 0.6, height: 1.0, steepness: 2 };
 
 /** The top of the cone, where the ground is highest. */
 export const SUMMIT: Point = [CONE.x, CONE.y];
@@ -85,6 +85,8 @@ export function valueNoise(x: number, y: number): number {
 /** The ground under a landmark is levelled flat out to this far, then blends back into the slope by the second. */
 export const PAD_RADII = [0.065, 0.1] as const;
 
+const OUTER_PAD_SQUARED = PAD_RADII[1] ** 2;
+
 function rawHeight(x: number, y: number): number {
   let h = -SEA_LEVEL_OFFSET;
   const slope = Math.max(
@@ -121,8 +123,10 @@ export function heightAt(x: number, y: number): number {
   let h = rawHeight(x, y);
   pads ??= padHeights();
   for (const pad of pads) {
-    const reach = Math.hypot(x - pad.x, y - pad.y);
-    if (reach >= PAD_RADII[1]) continue;
+    const dx = x - pad.x;
+    const dy = y - pad.y;
+    if (dx * dx + dy * dy >= OUTER_PAD_SQUARED) continue;
+    const reach = Math.hypot(dx, dy);
     const t = Math.max(
       0,
       Math.min(1, (reach - PAD_RADII[0]) / (PAD_RADII[1] - PAD_RADII[0]))

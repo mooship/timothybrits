@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   CanvasTexture,
+  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -8,6 +9,7 @@ import {
   ExtrudeGeometry,
   Group,
   IcosahedronGeometry,
+  LatheGeometry,
   LinearFilter,
   type Material,
   Mesh,
@@ -17,6 +19,7 @@ import {
   RepeatWrapping,
   Shape,
   ShapeGeometry,
+  Vector2,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -275,21 +278,22 @@ export function buildPatches(
   return { patches, dispose: () => geometry.dispose() };
 }
 
-/** The hollow at the top of the cone: a low rim of rock with a dark floor set on it. */
+/** The hollow at the top of the cone: a ring of rock that slopes in to a dark floor sunk below its lip. */
 export function buildCrater(
   rim: Material,
   floor: Material
 ): { crater: Group; dispose(): void } {
-  const rimGeometry = new CylinderGeometry(0.05, 0.068, 0.022, 9).translate(
-    0,
-    0.011,
-    0
-  );
-  const floorGeometry = new CylinderGeometry(0.034, 0.034, 0.024, 9).translate(
-    0,
-    0.011,
-    0
-  );
+  const profile = [
+    new Vector2(0.056, 0),
+    new Vector2(0.045, 0.024),
+    new Vector2(0.037, 0.028),
+    new Vector2(0.028, 0.008),
+    new Vector2(0.0, 0.008),
+  ];
+  const rimGeometry = new LatheGeometry(profile, 12);
+  const floorGeometry = new CircleGeometry(0.027, 12)
+    .rotateX(-Math.PI / 2)
+    .translate(0, 0.0085, 0);
   const crater = new Group();
   for (const [geometry, material] of [
     [rimGeometry, rim],

@@ -54,6 +54,26 @@ describe("height field", () => {
     expect(heightAt(...SUMMIT)).toBeGreaterThan(LEVELS.at(-1) as number);
   });
 
+  it("keeps the summit the highest point, even where a landmark pad reaches it", () => {
+    const top = heightAt(...SUMMIT);
+    let highest = -Infinity;
+    for (let x = -1; x <= 1; x += 0.01) {
+      for (let y = -ISLAND_DEPTH; y <= ISLAND_DEPTH; y += 0.01) {
+        const h = heightAt(x, y);
+        if (Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) > 0.02)
+          highest = Math.max(highest, h);
+      }
+    }
+    expect(top).toBeGreaterThan(highest);
+    const near = LANDMARKS.filter(
+      ({ x, y }) =>
+        Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) < PAD_RADII[1] + 0.02
+    );
+    for (const { id, x, y } of near) {
+      expect(top, id).toBeGreaterThan(heightAt(x, y));
+    }
+  });
+
   it("puts every landmark on dry land", () => {
     for (const { id, x, y } of LANDMARKS) {
       expect(heightAt(x, y), id).toBeGreaterThan(0.02);
