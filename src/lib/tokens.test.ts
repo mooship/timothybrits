@@ -29,6 +29,61 @@ const THEME_WORDS = [
   "purple",
 ];
 
+const root = join(__dirname, "../..");
+const read = (path: string) => readFileSync(join(root, path), "utf8");
+const darkStart = css.indexOf("@media (prefers-color-scheme: dark)");
+const day = css.slice(0, darkStart);
+const night = css.slice(darkStart);
+
+/** The value a token has in one sheet of tokens.css. */
+function tokenIn(sheet: string, name: string): string {
+  const match = sheet.match(
+    new RegExp(`${name}:\\s*(#[0-9a-f]{3,8})\\s*;`, "i")
+  );
+  if (!match?.[1]) throw new Error(`${name} not found`);
+  return match[1].toLowerCase();
+}
+
+describe("colours repeated outside tokens.css", () => {
+  const layout = read("src/layouts/Layout.astro");
+  const manifest = JSON.parse(read("public/site.webmanifest"));
+  const og = read("src/pages/og/[slug].png.ts");
+
+  const themeColour = (scheme: string) =>
+    layout
+      .match(
+        new RegExp(
+          `<meta name="theme-color" content="(#[0-9a-f]{6})" media="\\(prefers-color-scheme: ${scheme}\\)"`,
+          "i"
+        )
+      )?.[1]
+      ?.toLowerCase();
+
+  it("gives the theme-color metas the day and night paper", () => {
+    expect(themeColour("light")).toBe(tokenIn(day, "--paper"));
+    expect(themeColour("dark")).toBe(tokenIn(night, "--paper"));
+  });
+
+  it("gives the web manifest the day paper", () => {
+    expect(manifest.background_color.toLowerCase()).toBe(
+      tokenIn(day, "--paper")
+    );
+    expect(manifest.theme_color.toLowerCase()).toBe(tokenIn(day, "--paper"));
+  });
+
+  it("gives the Open Graph cards the night colours", () => {
+    const constant = (name: string) =>
+      og
+        .match(new RegExp(`const ${name} = "(#[0-9a-f]{6})"`, "i"))?.[1]
+        ?.toLowerCase();
+    expect(constant("PAPER")).toBe(tokenIn(night, "--paper"));
+    expect(constant("INK")).toBe(tokenIn(night, "--ink"));
+    expect(constant("MUTED")).toBe(tokenIn(night, "--muted"));
+    expect(constant("CONTOUR")).toBe(tokenIn(night, "--contour"));
+    expect(constant("LILAC")).toBe(tokenIn(night, "--signal"));
+  });
+});
+
 describe("tokens.css", () => {
   it("declares custom properties", () => {
     expect(names.length).toBeGreaterThan(20);

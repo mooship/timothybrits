@@ -3,12 +3,9 @@ import BackLink from "../../../components/BackLink.astro";
 import PostListItem from "../../../components/PostListItem.astro";
 import Layout from "../../../layouts/Layout.astro";
 import PageHead from "../../../components/PageHead.astro";
-import {
-  getBlogPosts,
-  getPostsByTag,
-  getTagPages,
-  SITE_TITLE,
-} from "../../../lib/blog";
+import { SITE_TITLE } from "../../../lib/site";
+import { getPostsByTag, getTagPages } from "../../../lib/tags";
+import { getBlogPosts } from "../../../lib/blog";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();

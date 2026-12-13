@@ -1,7 +1,7 @@
 import rss from "@astrojs/rss";
 import type { APIContext } from "astro";
-import { BLOG_DESCRIPTION, getSiteUrl, SITE_TITLE } from "../lib/blog";
 import { getFeedItems } from "../lib/feed";
+import { BLOG_DESCRIPTION, getSiteUrl, SITE_TITLE } from "../lib/site";
 
 /**
 Serves the `/rss.xml` feed, built from the same items as the Atom and JSON feeds.

@@ -3,10 +3,8 @@ import Contour from "../components/Contour.astro";
 import Island from "../components/Island.astro";
 import PostListItem from "../components/PostListItem.astro";
 import Layout from "../layouts/Layout.astro";
-import {
-  getBlogPosts,
-  SITE_TITLE,
-} from "../lib/blog";
+import { SITE_TITLE } from "../lib/site";
+import { getBlogPosts } from "../lib/blog";
 import { FIELD_NOTES } from "../lib/field-notes";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";

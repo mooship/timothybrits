@@ -1,11 +1,7 @@
 import type { APIContext } from "astro";
-import {
-  BLOG_DESCRIPTION,
-  getBlogPosts,
-  getSiteUrl,
-  SITE_TITLE,
-} from "../lib/blog";
+import { getBlogPosts } from "../lib/blog";
 import { postsToFullText } from "../lib/llm";
+import { BLOG_DESCRIPTION, getSiteUrl, SITE_TITLE } from "../lib/site";
 
 /**
 Serves `/llms-full.txt`, every published post in full as one Markdown file.

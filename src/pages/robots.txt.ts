@@ -1,6 +1,6 @@
 import type { APIContext } from "astro";
-import { getSiteUrl } from "../lib/blog";
 import { buildRobotsTxt } from "../lib/llm";
+import { getSiteUrl } from "../lib/site";
 
 /**
 Serves `/robots.txt`, allowing all crawlers and pointing them at the sitemap.

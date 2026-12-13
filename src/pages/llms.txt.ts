@@ -1,11 +1,6 @@
 import type { APIContext } from "astro";
-import {
-  BLOG_DESCRIPTION,
-  getBlogPosts,
-  getPostUrl,
-  getSiteUrl,
-  SITE_TITLE,
-} from "../lib/blog";
+import { getBlogPosts, getPostUrl } from "../lib/blog";
+import { BLOG_DESCRIPTION, getSiteUrl, SITE_TITLE } from "../lib/site";
 
 /**
 Serves `/llms.txt`, an AI-crawler-friendly Markdown index of every page

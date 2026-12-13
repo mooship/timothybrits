@@ -2,11 +2,9 @@
 import BackLink from "../../../components/BackLink.astro";
 import Layout from "../../../layouts/Layout.astro";
 import PageHead from "../../../components/PageHead.astro";
-import {
-  getBlogPosts,
-  getTagPages,
-  SITE_TITLE,
-} from "../../../lib/blog";
+import { SITE_TITLE } from "../../../lib/site";
+import { getTagPages } from "../../../lib/tags";
+import { getBlogPosts } from "../../../lib/blog";
 
 const posts = await getBlogPosts();
 const tags = getTagPages(posts);

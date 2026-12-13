@@ -1,10 +1,7 @@
 ---
-import {
-  computeReadingTime,
-  formatDate,
-  type getBlogPosts,
-  getPostSlug,
-} from "../lib/blog";
+import { formatDate } from "../lib/dates";
+import { computeReadingTime } from "../lib/markdown";
+import { type getBlogPosts, getPostSlug } from "../lib/blog";
 import TagList from "./TagList.astro";
 
 interface Props {
