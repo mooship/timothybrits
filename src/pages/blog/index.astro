@@ -149,6 +149,7 @@ const hasFeatured = featured.length > 0;
     --pf-font: var(--font-serif);
     --pf-hover: var(--paper-deep);
     --pf-mark: var(--ink);
+    /* 16px keeps iOS Safari from zooming the page when the input is focused. */
     --pf-input-font-size: 16px;
     --pf-outline-focus: var(--signal);
     --pf-outline-offset: 2px;
@@ -164,11 +165,11 @@ const hasFeatured = featured.length > 0;
     }
 
     .search-wrapper :global(.pagefind-ui) {
-      --pf-input-height: 44px;
+      --pf-input-height: var(--target);
     }
 
     .search-start {
-      height: 44px;
+      height: var(--target);
     }
   }
 </style>
