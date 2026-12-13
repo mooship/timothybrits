@@ -1,5 +1,5 @@
 ---
-lastUpdated: "2026-12-12"
+lastUpdated: "2026-12-13"
 ---
 
 ## What I'm doing
@@ -19,6 +19,8 @@ I play Minecraft in survival mode, solo for now. My friends moved on from it lon
 ## What I'm interested in
 
 Eco-socialist thought, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. I also think a lot about who technology serves and what it costs, and whether some of it should be built at all.
+
+I stand with [Palestine](/palestine), and I've written about why.
 
 ## Where I am
 
