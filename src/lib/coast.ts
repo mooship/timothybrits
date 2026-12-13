@@ -1,21 +1,6 @@
 import { traceContours } from "./contours";
 import type { Point } from "./geometry";
-import { LANDMARKS } from "./landmarks";
 import { heightAt } from "./terrain";
-
-/**
-The raised island's colour for each contour layer, from the coast to the
-summit, as token names in tokens.css. The flat map keeps its survey tints.
-*/
-export const TERRAIN_LAYERS = [
-  "--terrain-1",
-  "--terrain-2",
-  "--terrain-2",
-  "--terrain-3",
-  "--terrain-4",
-  "--terrain-5",
-  "--terrain-6",
-] as const;
 
 /**
 How far from the coast, in island units, each band of water ends: the foam
@@ -119,88 +104,4 @@ export function shoreDistances(
     }
   }
   return distances;
-}
-
-export type Vec3 = readonly [number, number, number];
-
-/**
-Where a sun in the direction `light` shines back off the water (y = 0) to an
-eye at `eye`, as an [x, z] point. Null when the eye is under the water or the
-sun is below the horizon.
-*/
-export function glintPoint(eye: Vec3, light: Vec3): Point | null {
-  if (eye[1] <= 0 || light[1] <= 0) return null;
-  const s = eye[1] / light[1];
-  return [eye[0] + s * light[0], eye[2] + s * light[2]];
-}
-
-/** The unit direction of a sun whose glint, seen from `eye`, lands on `glint`. */
-export function sunFor(eye: Vec3, [x, z]: Point): Vec3 {
-  const direction = [x - eye[0], eye[1], z - eye[2]] as const;
-  const length = Math.hypot(...direction);
-  return [direction[0] / length, direction[1] / length, direction[2] / length];
-}
-
-/** Trees grow from just above the waterline to the lower slopes. */
-export const TREE_HEIGHTS = [0.03, 0.2] as const;
-const TREE_REACH = 0.24;
-/** The default space kept between spots, and from every landmark. */
-const SPOT_GAP = 0.055;
-const LANDMARK_GAP = 0.085;
-const STEP = 0.015;
-
-/** Tufts of scrub grow on the middle slopes, above the trees and below the bare rock. */
-export const TUFT_HEIGHTS = [0.06, 0.42] as const;
-
-/** Small fields lie on the broad, level terraces of the middle slopes. */
-export const FIELD_HEIGHTS = [0.15, 0.4] as const;
-
-/** Pale flats lie on the coast, clear of the shore line and the first terrace's edge. */
-export const PAN_HEIGHTS = [0.035, 0.095] as const;
-
-/**
-Up to `count` spots near the given points: on land between `heights` (low land
-by default), clear of every landmark, of the spots in `avoid` and of each
-other by `gap`, nearest first. The same every time.
-*/
-export function scatterSpots(
-  near: readonly Point[],
-  count: number,
-  {
-    heights = TREE_HEIGHTS,
-    avoid = [],
-    gap = SPOT_GAP,
-  }: {
-    heights?: readonly [number, number];
-    avoid?: readonly Point[];
-    gap?: number;
-  } = {}
-): Point[] {
-  const reach = (x: number, y: number) =>
-    Math.min(...near.map(([nx, ny]) => Math.hypot(x - nx, y - ny)));
-  const candidates: { spot: Point; distance: number }[] = [];
-  for (let x = -1; x <= 1; x += STEP) {
-    for (let y = -0.7; y <= 0.7; y += STEP) {
-      const distance = reach(x, y);
-      if (distance > TREE_REACH) continue;
-      const height = heightAt(x, y);
-      if (height < heights[0] || height > heights[1]) continue;
-      const clear =
-        LANDMARKS.every(
-          (landmark) =>
-            Math.hypot(x - landmark.x, y - landmark.y) > LANDMARK_GAP
-        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > gap);
-      if (clear) candidates.push({ spot: [x, y], distance });
-    }
-  }
-  candidates.sort((a, b) => a.distance - b.distance);
-  const spots: Point[] = [];
-  for (const { spot } of candidates) {
-    if (spots.length === count) break;
-    const apart = spots.every(
-      ([sx, sy]) => Math.hypot(spot[0] - sx, spot[1] - sy) > gap
-    );
-    if (apart) spots.push(spot);
-  }
-  return spots;
 }

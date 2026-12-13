@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Vec3 } from "./geometry";
 import {
   accelerations,
   adaptiveStep,
@@ -15,7 +16,6 @@ import {
   startingBodies,
   step,
   trace,
-  type Vec3,
 } from "./three-body";
 
 /** Chenciner and Montgomery's figure eight: three equal masses chasing each other round one curve. */

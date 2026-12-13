@@ -12,6 +12,7 @@ import {
   SphereGeometry,
   WebGLRenderer,
 } from "three";
+import type { Vec3 } from "../lib/geometry";
 import {
   advance,
   type Body,
@@ -19,7 +20,6 @@ import {
   seededRandom,
   startingBodies,
   trace,
-  type Vec3,
 } from "../lib/three-body";
 import { prefersReducedMotion } from "./motion";
 import { cssColour } from "./three-helpers";

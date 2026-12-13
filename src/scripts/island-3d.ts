@@ -28,28 +28,23 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import {
-  FIELD_HEIGHTS,
-  glintPoint,
-  PAN_HEIGHTS,
-  scatterSpots,
-  sunFor,
-  TERRAIN_LAYERS,
-  TUFT_HEIGHTS,
-  type Vec3,
-} from "../lib/coast";
 import { traceContours } from "../lib/contours";
-import type { Point } from "../lib/geometry";
+import type { Point, Vec3 } from "../lib/geometry";
 import {
   BOAT_ROUTE,
   boatAt,
-  daylight,
   footprint,
   occluded,
   placeLabels,
-  sunDirection,
 } from "../lib/island-life";
 import { LANDMARKS, type LandmarkIcon } from "../lib/landmarks";
+import {
+  FIELD_HEIGHTS,
+  PAN_HEIGHTS,
+  scatterSpots,
+  TUFT_HEIGHTS,
+} from "../lib/scatter";
+import { daylight, glintPoint, sunDirection, sunFor } from "../lib/sun";
 import {
   countdown,
   firstDelay,
@@ -77,6 +72,26 @@ import {
   buildTufts,
   buildWater,
 } from "./island-terrain";
+
+/** One string for each entry of a tuple, no more and no fewer. */
+type OnePerLevel<T extends readonly unknown[]> = {
+  readonly [K in keyof T]: string;
+};
+
+/**
+The raised island's colour for each contour layer, from the coast to the
+summit, as token names in tokens.css. The flat map keeps its survey tints. The
+type check fails if the list and `LEVELS` differ in length.
+*/
+const TERRAIN_LAYERS = [
+  "--terrain-1",
+  "--terrain-2",
+  "--terrain-2",
+  "--terrain-3",
+  "--terrain-4",
+  "--terrain-5",
+  "--terrain-6",
+] as const satisfies OnePerLevel<typeof LEVELS>;
 
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.07;
@@ -480,7 +495,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const layer = new Group();
     const material = track(
       new MeshStandardMaterial({
-        color: token(stage, TERRAIN_LAYERS[index] ?? "--land-1"),
+        color: token(stage, TERRAIN_LAYERS[index] as string),
         roughness: 0.95,
         flatShading: true,
       })
