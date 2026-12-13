@@ -12,6 +12,8 @@ I love the history of Palestine, and its culture, food and art. I love tatreez, 
 
 I love hummus, pita, falafel, ka'ak al-Quds and qidreh, the shqa'eq al-nu'man (the red anemone) and the Jaffa orange.
 
-Palestine is personal for me too. I care very much for Malak, a university student in Gaza. You can [read about her and how to help](/malak).
+Palestine is personal for me too. I care very much for Malak, a university student in Gaza.
 
 I'm proud to stand with Palestine, and I believe I'm on the right side of history.
+
+If you'd like to help, please give to [Malak's fundraiser](/malak) first. [Medical Aid for Palestinians](https://www.map.org.uk/) is a good alternative, and I've given to them before.
