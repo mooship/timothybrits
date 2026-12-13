@@ -7,6 +7,7 @@ import {
   getBlogPosts,
   SITE_TITLE,
 } from "../lib/blog";
+import { FIELD_NOTES } from "../lib/field-notes";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 
@@ -44,6 +45,9 @@ const latest = (await getBlogPosts()).slice(0, 2);
       <p class="field-note no-print" data-field-note>
         <span class="meta-label">Field note</span>
         <span class="field-note-text"></span>
+        <span class="field-note-sizers" aria-hidden="true">
+          {FIELD_NOTES.map((note) => <span>{note}</span>)}
+        </span>
       </p>
     </aside>
   </section>
@@ -185,7 +189,7 @@ const latest = (await getBlogPosts()).slice(0, 2);
 
   .field-note {
     margin: var(--s4) 0 0;
-    min-height: 4.1rem;
+    display: grid;
     visibility: hidden;
   }
 
@@ -193,12 +197,24 @@ const latest = (await getBlogPosts()).slice(0, 2);
     visibility: visible;
   }
 
-  .field-note-text {
-    display: block;
+  .field-note-text,
+  .field-note-sizers {
+    grid-area: 2 / 1;
     font-size: 1rem;
     font-style: italic;
     line-height: 1.4;
     color: var(--ink-soft);
+  }
+
+  /* Every note, unseen and stacked in one cell, so the browser reserves the
+     tallest at each width and font. */
+  .field-note-sizers {
+    display: grid;
+    visibility: hidden;
+  }
+
+  .field-note-sizers span {
+    grid-area: 1 / 1;
   }
 
   @media (prefers-reduced-motion: reduce) {
