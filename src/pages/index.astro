@@ -4,22 +4,13 @@ import Island from "../components/Island.astro";
 import PostListItem from "../components/PostListItem.astro";
 import Layout from "../layouts/Layout.astro";
 import {
-  formatMonthYear,
   getBlogPosts,
   SITE_TITLE,
 } from "../lib/blog";
-import { firstSections } from "../lib/section-excerpt";
 import { Content as IntroContent } from "../sections/intro.md";
-import {
-  compiledContent as nowHtml,
-  frontmatter as nowFrontmatter,
-} from "../sections/now.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 
 const latest = (await getBlogPosts()).slice(0, 2);
-const nowDate = new Date(nowFrontmatter.lastUpdated as string);
-/** What he's doing and reading; the Now page has the rest. */
-const nowExcerpt = firstSections(await nowHtml(), 2);
 ---
 
 <Layout
@@ -89,19 +80,6 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     </div>
   </section>
 
-  <section class="sheet" aria-labelledby="h-now">
-    <div class="sheet-rail">
-      <p class="meta-label">Base camp</p>
-      <p class="rail-title" id="h-now">Now</p>
-      <p class="meta-label">
-        Updated <time datetime={nowDate.toISOString().slice(0, 10)}>{formatMonthYear(nowDate)}</time>
-      </p>
-    </div>
-    <div class="sheet-body now">
-      <Fragment set:html={nowExcerpt} />
-      <p class="more"><a href="/now">More on the Now page</a></p>
-    </div>
-  </section>
   <section class="badges no-print" aria-labelledby="h-badges">
     <h2 id="h-badges" class="meta-label">Buttons</h2>
     {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
@@ -353,47 +331,5 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-  }
-
-  .now {
-    display: grid;
-    grid-template-columns: minmax(140px, 200px) 1fr;
-    column-gap: var(--s6);
-    align-content: start;
-  }
-
-  .now :global(h2) {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 400;
-    letter-spacing: var(--letter-spacing-meta);
-    text-transform: uppercase;
-    color: var(--muted);
-    border-top: 1px solid var(--hairline);
-    padding: var(--s4) 0 0 0;
-    margin: 0;
-  }
-
-  .now :global(p:not(.more)) {
-    border-top: 1px solid var(--hairline);
-    padding: var(--s3) 0 var(--s4) 0;
-    margin: 0;
-    font-size: 1.125rem;
-    line-height: 1.5;
-  }
-
-  .now .more {
-    grid-column: 1 / -1;
-  }
-
-  @media (max-width: 640px) {
-    .now {
-      grid-template-columns: 1fr;
-    }
-
-    .now :global(p:not(.more)) {
-      border-top: 0;
-      padding-top: var(--s1);
-    }
   }
 </style>
