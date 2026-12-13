@@ -10,8 +10,7 @@
       "Bash(git push -u origin claude/*)",
       "Bash(git push origin claude/*)",
       "Bash(gh api repos/mooship/timothybrits/pulls *)",
-      "Bash(gh api -X POST repos/mooship/timothybrits/pulls *)",
-      "Bash(gh api -X PUT repos/mooship/timothybrits/pulls/*/merge *)"
+      "Bash(gh api -X POST repos/mooship/timothybrits/pulls *)"
     ]
   }
 }
