@@ -1,15 +1,13 @@
 import { type PerspectiveCamera, Vector3 } from "three";
 import type { Vec3 } from "../lib/geometry";
 import {
-  type Box,
   type LabelView,
   occluded,
   placeLabels,
   terraceLookup,
   viewChanged,
 } from "../lib/island-life";
-import { rise, topAt } from "../lib/layers";
-import { craterLip, LEVELS, SUMMIT } from "../lib/terrain";
+import { rise } from "../lib/layers";
 import type { Props } from "./island-props";
 
 /** A raised plate's stalk in pixels, shorter on a phone, and the space kept between plates and inside the canvas's edges. */
@@ -63,37 +61,6 @@ export function bindLabels(
     li.style.setProperty("--top", "0px");
   }
   const projected = new Vector3();
-  const lipRadius = craterLip();
-  /** The rectangle on the canvas the crater and its lip cover, with room round it, that no plate may cover. */
-  const craterOnScreen = (
-    eased: number,
-    width: number,
-    height: number
-  ): Box => {
-    const box = {
-      left: Infinity,
-      right: -Infinity,
-      top: Infinity,
-      bottom: -Infinity,
-    };
-    for (let i = 0; i < 12; i++) {
-      const angle = (i / 12) * Math.PI * 2;
-      projected
-        .set(
-          SUMMIT[0] + (lipRadius + 0.02) * Math.cos(angle),
-          topAt(LEVELS.length, eased),
-          SUMMIT[1] + (lipRadius + 0.02) * Math.sin(angle)
-        )
-        .project(camera);
-      const x = ((projected.x + 1) / 2) * width;
-      const y = ((1 - projected.y) / 2) * height;
-      box.left = Math.min(box.left, x);
-      box.right = Math.max(box.right, x);
-      box.top = Math.min(box.top, y);
-      box.bottom = Math.max(box.bottom, y);
-    }
-    return box;
-  };
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
@@ -144,8 +111,7 @@ export function bindLabels(
         })),
         stalk,
         LABEL_GAP,
-        { width, height, margin: LABEL_GAP },
-        [craterOnScreen(eased, width, height)]
+        { width, height, margin: LABEL_GAP }
       );
       labels.forEach((li, index) => {
         const at = screen[index];

@@ -8,6 +8,9 @@ export interface Composer {
   dispose(): void;
 }
 
+/** Only light brighter than this blooms: the lit greens and the white foam sit just under it, and the sun's glint and the lamps go over. */
+const BLOOM_THRESHOLD = 1.6;
+
 /**
 Loads the bloom the "2004" look draws with. The code is a separate chunk, so
 it is fetched only when the look is first switched on.
@@ -34,7 +37,7 @@ export async function loadBloom(
   built.setPixelRatio(renderer.getPixelRatio());
   built.addPass(new RenderPass(scene, camera));
   built.addPass(
-    new UnrealBloomPass(new Vector2(width, height), 0.8, 0.5, 0.78)
+    new UnrealBloomPass(new Vector2(width, height), 0.7, 0.5, BLOOM_THRESHOLD)
   );
   built.addPass(new OutputPass());
   built.setSize(width, height);

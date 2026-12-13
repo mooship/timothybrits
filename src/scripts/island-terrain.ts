@@ -1,9 +1,8 @@
 import {
   BoxGeometry,
   BufferAttribute,
-  BufferGeometry,
+  type BufferGeometry,
   CanvasTexture,
-  CircleGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -27,10 +26,9 @@ import {
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
-import { type Flow, flowPoints, flowWidth } from "../lib/flows";
-import type { Point, Vec3 } from "../lib/geometry";
+import type { Point } from "../lib/geometry";
 import type { Pose } from "../lib/surfacing";
-import { BOARD, heightAt, terraceAt } from "../lib/terrain";
+import { BOARD } from "../lib/terrain";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -186,48 +184,99 @@ export function buildWater(colours: WaterColours): {
   return { mesh, swell, shore, lap, glint };
 }
 
-const TREE_HEIGHT = 0.05;
+/** What the two kinds of tree are made of: a trunk, and the foliage of each kind. */
+export interface TreeMaterials {
+  trunk: Material;
+  /** The long, drooping leaves of the tall kind. */
+  frond: Material;
+  /** The round, leafy crown of the broad kind. */
+  leaf: Material;
+}
+
+const TREE_TALL_HEIGHT = 0.095;
+const TREE_TALL_LEAN = 0.14;
+const TREE_BROAD_HEIGHT = 0.04;
+const FRONDS = 7;
+
+/** The tall tree's crown: a ring of long flat leaves drooping from the top of the trunk, round a small bud. */
+function frondCrown(): BufferGeometry {
+  const top = [Math.sin(TREE_TALL_LEAN) * TREE_TALL_HEIGHT, TREE_TALL_HEIGHT];
+  const parts: BufferGeometry[] = [new IcosahedronGeometry(0.0058, 0)];
+  for (let i = 0; i < FRONDS; i++) {
+    parts.push(
+      new ConeGeometry(0.0062, 0.042, 4)
+        .translate(0, 0.021, 0)
+        .scale(1, 1, 0.3)
+        .rotateZ(-Math.PI / 2 - (i % 2 ? 0.75 : 0.35))
+        .rotateY((i / FRONDS) * Math.PI * 2)
+        .toNonIndexed()
+    );
+  }
+  const crown = mergeGeometries(parts, false).translate(
+    top[0] as number,
+    top[1] as number,
+    0
+  );
+  for (const part of parts) part.dispose();
+  return crown;
+}
+
+/** The broad tree's crown: three overlapping round puffs of leaves on a short trunk. */
+function leafCrown(): BufferGeometry {
+  const puff = (x: number, y: number, z: number, size: number) =>
+    new IcosahedronGeometry(0.024 * size, 0).translate(x, y, z);
+  const parts = [
+    puff(0, TREE_BROAD_HEIGHT + 0.012, 0, 1),
+    puff(0.017, TREE_BROAD_HEIGHT + 0.004, 0.006, 0.72),
+    puff(-0.014, TREE_BROAD_HEIGHT + 0.006, -0.01, 0.78),
+  ];
+  const crown = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  return crown;
+}
 
 /**
-Low dry trees: a short, crooked trunk under a wide, flat crown. Each is turned
-and sized a little differently.
+Two kinds of tree, alternating: a tall one with a leaning trunk under a ring of
+drooping leaves, and a broad one with a short trunk under a round, leafy
+crown. Each is two meshes (trunk and foliage) and is turned and sized a little
+differently.
 */
 export function buildTrees(
   spots: readonly Point[],
-  trunk: Material,
-  foliage: Material
+  { trunk, frond, leaf }: TreeMaterials
 ): { trees: Group[]; dispose(): void } {
-  const trunkGeometry = new CylinderGeometry(0.0022, 0.0042, TREE_HEIGHT, 5)
-    .translate(0, TREE_HEIGHT / 2, 0)
-    .rotateZ(0.12);
-  const crownGeometry = new IcosahedronGeometry(0.024, 0).scale(1, 0.45, 1);
-  const crown = [
-    [0.004, TREE_HEIGHT, 0, 1],
-    [0.02, TREE_HEIGHT - 0.007, 0.008, 0.68],
-    [-0.012, TREE_HEIGHT - 0.004, -0.01, 0.74],
-  ] as const;
+  const tallTrunk = new CylinderGeometry(0.0022, 0.0042, TREE_TALL_HEIGHT, 5)
+    .translate(0, TREE_TALL_HEIGHT / 2, 0)
+    .rotateZ(-TREE_TALL_LEAN);
+  const broadTrunk = new CylinderGeometry(
+    0.003,
+    0.0048,
+    TREE_BROAD_HEIGHT,
+    5
+  ).translate(0, TREE_BROAD_HEIGHT / 2, 0);
+  const fronds = frondCrown();
+  const crown = leafCrown();
   const trees = spots.map((_, index) => {
+    const tall = index % 2 === 0;
     const tree = new Group();
-    const stem = new Mesh(trunkGeometry, trunk);
-    stem.castShadow = true;
-    tree.add(stem);
-    for (const [x, y, z, size] of crown) {
-      const puff = new Mesh(crownGeometry, foliage);
-      puff.position.set(x, y, z);
-      puff.scale.setScalar(size);
-      puff.castShadow = true;
-      puff.receiveShadow = true;
-      tree.add(puff);
+    for (const [geometry, material] of [
+      [tall ? tallTrunk : broadTrunk, trunk],
+      [tall ? fronds : crown, tall ? frond : leaf],
+    ] as const) {
+      const mesh = new Mesh(geometry, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      tree.add(mesh);
     }
     tree.rotation.y = index * 1.9;
-    tree.scale.setScalar(0.85 + ((index * 0.53) % 1) * 0.3);
+    tree.scale.setScalar(0.85 + ((index * 0.53) % 1) * 0.35);
     return tree;
   });
   return {
     trees,
     dispose() {
-      trunkGeometry.dispose();
-      crownGeometry.dispose();
+      for (const geometry of [tallTrunk, broadTrunk, fronds, crown])
+        geometry.dispose();
     },
   };
 }
@@ -239,16 +288,17 @@ const BLADES = [
   [0.45, 2.6, 0.9],
   [0.55, 3.9, 0.7],
   [0.4, 5.1, 0.85],
+  [0.3, 0.7, 0.6],
 ] as const;
 
-/** Tufts of scrub: five spiky blades in one mesh each, turned and sized a little differently. */
+/** Tufts of scrub: soft blades in one mesh each, turned and sized a little differently. */
 export function buildTufts(
   spots: readonly Point[],
   foliage: Material
 ): { tufts: Mesh[]; dispose(): void } {
   const blades = BLADES.map(([lean, turn, length]) =>
-    new ConeGeometry(0.0034, 0.024 * length, 4, 1)
-      .translate(0, 0.012 * length, 0)
+    new ConeGeometry(0.0038, 0.026 * length, 4, 1)
+      .translate(0, 0.013 * length, 0)
       .rotateZ(lean)
       .rotateY(turn)
   );
@@ -262,6 +312,31 @@ export function buildTufts(
     return tuft;
   });
   return { tufts, dispose: () => geometry.dispose() };
+}
+
+/** Clumps of small flowers on short stems, one mesh each: five little round heads close to the ground, in the material of each clump. */
+export function buildBlooms(
+  spots: readonly Point[],
+  heads: readonly Material[]
+): { blooms: Mesh[]; dispose(): void } {
+  const head = (x: number, y: number, z: number, size: number) =>
+    new IcosahedronGeometry(0.0034 * size, 0).translate(x, y, z);
+  const parts = [
+    head(0, 0.008, 0, 1.1),
+    head(0.009, 0.005, 0.004, 0.95),
+    head(-0.008, 0.006, 0.006, 1),
+    head(0.002, 0.004, -0.009, 0.9),
+    head(-0.004, 0.009, -0.004, 0.85),
+  ];
+  const geometry = mergeGeometries(parts, false);
+  for (const part of parts) part.dispose();
+  const blooms = spots.map((_, index) => {
+    const bloom = new Mesh(geometry, heads[index % heads.length]);
+    bloom.rotation.y = index * 1.7;
+    bloom.scale.setScalar(0.9 + ((index * 0.37) % 1) * 0.5);
+    return bloom;
+  });
+  return { blooms, dispose: () => geometry.dispose() };
 }
 
 /**
@@ -281,165 +356,6 @@ export function buildPatches(
     return patch;
   });
   return { patches, dispose: () => geometry.dispose() };
-}
-
-/**
-The crater: a dark floor on the terrace the bowl bottoms out on, a pale wall
-sloping up from it and a pale lip laid round the top, `drop` above the floor.
-The group stands on the floor's terrace at the summit. `bowl` is the wall,
-whose height follows the rise of the layers, and `rim` is the lip, which rides
-the top of the wall.
-*/
-export function buildCrater(
-  rim: Material,
-  floor: Material,
-  { lip, drop }: { lip: number; drop: number }
-): { crater: Group; bowl: Group; rim: Mesh; dispose(): void } {
-  const inset = 0.022;
-  const rimGeometry = new RingGeometry(lip - 0.004, lip + 0.024, 40)
-    .rotateX(-Math.PI / 2)
-    .translate(0, 0.002, 0);
-  const wallGeometry = new CylinderGeometry(
-    lip - 0.004,
-    lip - inset,
-    drop,
-    40,
-    1,
-    true
-  ).translate(0, drop / 2, 0);
-  const floorGeometry = new CircleGeometry(lip - inset, 40)
-    .rotateX(-Math.PI / 2)
-    .translate(0, 0.002, 0);
-  const crater = new Group();
-  const bowl = new Group();
-  const lipMesh = new Mesh(rimGeometry, rim);
-  lipMesh.receiveShadow = true;
-  crater.add(bowl, lipMesh);
-  for (const [geometry, material] of [
-    [wallGeometry, rim],
-    [floorGeometry, floor],
-  ] as const) {
-    const mesh = new Mesh(geometry, material);
-    mesh.receiveShadow = true;
-    bowl.add(mesh);
-  }
-  return {
-    crater,
-    bowl,
-    rim: lipMesh,
-    dispose() {
-      rimGeometry.dispose();
-      wallGeometry.dispose();
-      floorGeometry.dispose();
-    },
-  };
-}
-
-/**
-Streaks of dark rock laid over the terraces down one flank. Each is a ribbon
-that follows the stepped ground: flat on every tread, and up a short wall
-where it crosses a terrace edge, which is found exactly so no dark stray hangs
-over the drop. `rise(count)` is the height of the top of terrace `count`.
-Heights are measured from the top of the lowest terrace, so the group stands
-`rise(1)` up and its vertical scale follows the rise of the layers.
-*/
-export function buildFlows(
-  flows: readonly Flow[],
-  surface: Material,
-  rise: (count: number) => number
-): { streaks: Group; dispose(): void } {
-  const stepAt = ([x, z]: Point) => terraceAt(heightAt(x, z));
-  const geometries: BufferGeometry[] = [];
-  const streaks = new Group();
-  for (const flow of flows) {
-    const path = flowPoints(flow);
-    const edges = (at: Point, index: number): [Point, Point] => {
-      const before = path[Math.max(0, index - 1)] as Point;
-      const after = path[Math.min(path.length - 1, index + 1)] as Point;
-      const length =
-        Math.hypot(after[0] - before[0], after[1] - before[1]) || 1;
-      const half = flowWidth(flow, index / (path.length - 1)) / 2;
-      const nx = (-(after[1] - before[1]) / length) * half;
-      const nz = ((after[0] - before[0]) / length) * half;
-      return [
-        [at[0] + nx, at[1] + nz],
-        [at[0] - nx, at[1] - nz],
-      ];
-    };
-    const positions: number[] = [];
-    const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) =>
-      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
-    const tread = (
-      [la, ra]: [Point, Point],
-      [lb, rb]: [Point, Point],
-      step: number
-    ) => {
-      const y = rise(step) - rise(1);
-      quad(
-        [la[0], y, la[1]],
-        [ra[0], y, ra[1]],
-        [rb[0], y, rb[1]],
-        [lb[0], y, lb[1]]
-      );
-    };
-    const lerp = (a: Point, b: Point, f: number): Point => [
-      a[0] + (b[0] - a[0]) * f,
-      a[1] + (b[1] - a[1]) * f,
-    ];
-    const mix = (
-      [la, ra]: [Point, Point],
-      [lb, rb]: [Point, Point],
-      f: number
-    ): [Point, Point] => [lerp(la, lb, f), lerp(ra, rb, f)];
-    for (let i = 0; i < path.length - 1; i++) {
-      const here = edges(path[i] as Point, i);
-      const next = edges(path[i + 1] as Point, i + 1);
-      const from = stepAt(path[i] as Point);
-      const to = stepAt(path[i + 1] as Point);
-      if (from === to) {
-        tread(here, next, from);
-        continue;
-      }
-      let [low, high] = [0, 1];
-      for (let k = 0; k < 12; k++) {
-        const middle = (low + high) / 2;
-        const at = mix(here, next, middle);
-        const centre: Point = [
-          (at[0][0] + at[1][0]) / 2,
-          (at[0][1] + at[1][1]) / 2,
-        ];
-        if (stepAt(centre) === from) low = middle;
-        else high = middle;
-      }
-      const edge = mix(here, next, (low + high) / 2);
-      tread(here, edge, from);
-      tread(edge, next, to);
-      const [top, bottom] = [Math.max(from, to), Math.min(from, to)];
-      const [l, r] = edge;
-      quad(
-        [l[0], rise(top) - rise(1), l[1]],
-        [r[0], rise(top) - rise(1), r[1]],
-        [r[0], rise(bottom) - rise(1), r[1]],
-        [l[0], rise(bottom) - rise(1), l[1]]
-      );
-    }
-    const geometry = new BufferGeometry();
-    geometry.setAttribute(
-      "position",
-      new BufferAttribute(new Float32Array(positions), 3)
-    );
-    geometry.computeVertexNormals();
-    geometries.push(geometry);
-    const mesh = new Mesh(geometry, surface);
-    mesh.receiveShadow = true;
-    streaks.add(mesh);
-  }
-  return {
-    streaks,
-    dispose() {
-      for (const geometry of geometries) geometry.dispose();
-    },
-  };
 }
 
 /**

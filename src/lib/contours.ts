@@ -1,12 +1,5 @@
 import type { Point } from "./geometry";
-import {
-  craterLip,
-  heightAt,
-  ISLAND_DEPTH,
-  ISLAND_WIDTH,
-  LEVELS,
-  SUMMIT,
-} from "./terrain";
+import { heightAt, ISLAND_DEPTH, ISLAND_WIDTH, LEVELS } from "./terrain";
 
 /** Pixels per island unit in the map's viewBox. */
 export const MAP_SCALE = 400;
@@ -208,27 +201,4 @@ export function nestRings(
       },
     ];
   });
-}
-
-/** How many hachure ticks ring the crater, and how far in they reach, as a share of its radius. */
-const TICKS = 16;
-const TICK_REACH = 0.3;
-
-/**
-The crater as a surveyor draws a pit: a ring at the lip with short ticks
-pointing down into it. One path, in map pixels, from the same lip the raised
-model's rim is built on.
-*/
-export function craterMark(): string {
-  const [cx, cy] = toMap(SUMMIT);
-  const radius = craterLip() * MAP_SCALE;
-  const at = (reach: number, turn: number) =>
-    `${(cx + reach * Math.cos(turn)).toFixed(1)} ${(cy + reach * Math.sin(turn)).toFixed(1)}`;
-  const ring = `M${at(radius, 0)}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 1 1 ${at(radius, Math.PI)}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 1 1 ${at(radius, 0)}Z`;
-  let ticks = "";
-  for (let i = 0; i < TICKS; i++) {
-    const turn = ((i + 0.5) / TICKS) * Math.PI * 2;
-    ticks += `M${at(radius, turn)}L${at(radius * (1 - TICK_REACH), turn)}`;
-  }
-  return ring + ticks;
 }

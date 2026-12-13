@@ -1,6 +1,5 @@
 import {
   BufferGeometry,
-  DoubleSide,
   ExtrudeGeometry,
   Group,
   LineBasicMaterial,
@@ -12,11 +11,9 @@ import {
   Vector3,
 } from "three";
 import { nestRings, traceContours } from "../lib/contours";
-import { FLOWS } from "../lib/flows";
 import type { Point } from "../lib/geometry";
-import { bowlAt, layerBase, layerThickness, rise } from "../lib/layers";
-import { craterLip, heightAt, LEVELS, SUMMIT, terraceAt } from "../lib/terrain";
-import { buildCrater, buildFlows } from "./island-terrain";
+import { layerBase, layerThickness } from "../lib/layers";
+import { LEVELS } from "../lib/terrain";
 import { cssColour, type Track } from "./three-helpers";
 
 /** One string for each entry of a tuple, no more and no fewer. */
@@ -32,7 +29,6 @@ type check fails if the list and `LEVELS` differ in length.
 const TERRAIN_LAYERS = [
   "--terrain-1",
   "--terrain-2",
-  "--terrain-2",
   "--terrain-3",
   "--terrain-4",
   "--terrain-5",
@@ -40,7 +36,6 @@ const TERRAIN_LAYERS = [
   "--terrain-7",
   "--terrain-8",
   "--terrain-9",
-  "--terrain-10",
 ] as const satisfies OnePerLevel<typeof LEVELS>;
 
 /**
@@ -79,7 +74,7 @@ function ringLine(
   return new LineLoop(new BufferGeometry().setFromPoints(points), material);
 }
 
-/** The raised terrain: one layer for each contour level, the crater cut into the top and the streaks of rock down one flank. */
+/** The raised terrain: one layer for each contour level. */
 export interface Relief {
   /** Each layer's material, so a plinth can match the step it stands on. */
   faces: readonly Material[];
@@ -91,8 +86,7 @@ export interface Relief {
 export function buildRelief(
   stage: Element,
   model: Group,
-  track: Track,
-  matte: (name: string, roughness?: number, flatShading?: boolean) => Material
+  track: Track
 ): Relief {
   const contourInk = track(
     new LineBasicMaterial({ color: cssColour(stage, "--contour-ink") })
@@ -133,55 +127,12 @@ export function buildRelief(
     model.add(layer);
   });
 
-  const floorTerrace = terraceAt(heightAt(...SUMMIT));
-  const bowlDepth = rise(LEVELS.length) - rise(floorTerrace);
-  const hollow = track(
-    buildCrater(
-      track(
-        new MeshStandardMaterial({
-          color: cssColour(stage, "--terrain-rim"),
-          roughness: 0.95,
-          flatShading: true,
-          side: DoubleSide,
-        })
-      ),
-      matte("--terrain-hollow", 1),
-      { lip: craterLip(), drop: bowlDepth }
-    )
-  );
-  hollow.crater.position.x = SUMMIT[0];
-  hollow.crater.position.z = SUMMIT[1];
-  model.add(hollow.crater);
-  const rock = track(
-    buildFlows(
-      FLOWS,
-      track(
-        new MeshStandardMaterial({
-          color: cssColour(stage, "--terrain-flow"),
-          roughness: 0.95,
-          flatShading: true,
-          side: DoubleSide,
-        })
-      ),
-      rise
-    )
-  );
-  rock.streaks.position.y = rise(1) + 0.002;
-  model.add(rock.streaks);
-
   return {
     faces,
     rise(eased) {
       layers.forEach((layer, index) => {
         layer.position.y = layerBase(index) * eased;
       });
-      // The streaks scale from the top of the lowest terrace, so on the thinner upper terraces they float a little above their tread until the rise ends.
-      rock.streaks.scale.y = Math.max(eased, 1e-3);
-      // The floor rides the top of its own terrace and the lip the top of the highest one.
-      const { floorTop, lipRise } = bowlAt(floorTerrace, eased);
-      hollow.crater.position.y = floorTop;
-      hollow.rim.position.y = lipRise;
-      hollow.bowl.scale.y = Math.max(lipRise / bowlDepth, 1e-3);
     },
   };
 }

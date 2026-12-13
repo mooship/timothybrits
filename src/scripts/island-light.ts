@@ -1,6 +1,6 @@
 import {
   AmbientLight,
-  Color,
+  type Color,
   DirectionalLight,
   HemisphereLight,
   type MeshStandardMaterial,
@@ -43,7 +43,11 @@ export function buildLighting(
   backlightFrom: Vec3,
   lampColour: Color
 ): Lighting {
-  const sky = new HemisphereLight(0xffffff, cssColour(stage, "--land-11"), 1.1);
+  const sky = new HemisphereLight(
+    cssColour(stage, "--light-sky"),
+    cssColour(stage, "--land-9"),
+    1.1
+  );
   scene.add(sky);
   const ambient = new AmbientLight(0xffffff, 0.35);
   scene.add(ambient);
@@ -70,7 +74,8 @@ export function buildLighting(
   );
   scene.add(backlight);
   const beacon = new PointLight(lampColour, 0, 0.7, 2);
-  const white = new Color(0xffffff);
+  const noon = cssColour(stage, "--light-day");
+  const skyDay = cssColour(stage, "--light-sky");
   const dawn = cssColour(stage, "--light-horizon");
   const moonlight = cssColour(stage, "--light-night");
 
@@ -82,14 +87,14 @@ export function buildLighting(
       const night = 1 - day.strength;
       sun.visible = day.strength > 0;
       sun.intensity = 2.2 * day.strength;
-      sun.color.copy(white).lerp(dawn, day.warmth * 0.85);
+      sun.color.copy(noon).lerp(dawn, day.warmth * 0.85);
       sun.position
         .set(...sunDirection(Math.max(day.elevation, 5 * DEGREE), day.azimuth))
         .multiplyScalar(3);
       moon.intensity = 0.9 * night;
-      sky.color.copy(white).lerp(moonlight, night);
+      sky.color.copy(skyDay).lerp(moonlight, night);
       sky.intensity = 0.45 + 0.65 * day.strength;
-      ambient.intensity = 0.2 + 0.15 * day.strength;
+      ambient.intensity = 0.26 + 0.2 * day.strength;
       lit.lamp.emissiveIntensity = 0.15 + 1.6 * night;
       lit.panes.emissiveIntensity = 0.7 * night;
       beacon.intensity = 0.05 * night;

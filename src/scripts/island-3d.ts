@@ -56,6 +56,8 @@ const DRIFT_MS = 100;
 const SHADOW_STEP = 0.004;
 /** The marker's shadow is drawn again each time it has turned this far (radians). */
 const SHADOW_TURN = 0.3;
+/** With motion reduced, the scenery stands still at this moment of its show: the sails, smoke and balloon wherever they are then. */
+const STILL_TIME = 120;
 /** With motion reduced, the creature shows one still shape for this long. */
 const STILL_SECONDS = 6;
 /** How often the light catches up with the sun over Pretoria. */
@@ -128,7 +130,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   model.add(water.mesh);
 
   const { matte, kit, lamp, panes, lampColour } = buildMaterials(stage, track);
-  const relief = buildRelief(stage, model, track, matte);
+  const relief = buildRelief(stage, model, track);
   const props = placeProps(model, kit, relief.faces, track, matte);
 
   const sail = track(
@@ -302,6 +304,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const eased = 1 - (1 - t) ** 3;
     relief.rise(eased);
     props.settle(eased);
+    props.animate(reduceMotion ? STILL_TIME : (now - started) / 1000, eased);
     if (marker && !reduceMotion) marker.rotation.y = now * 0.0012;
     if (!reduceMotion)
       sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
