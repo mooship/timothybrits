@@ -4,8 +4,13 @@ new count. Used to vary easter-egg messages (e.g. the 404 page) across
 repeat interactions within a browser session.
 */
 export function incrementSessionCount(key: string): number {
-  const count = Number(sessionStorage.getItem(key) ?? "0") + 1;
-  sessionStorage.setItem(key, String(count));
+  let count = 1;
+  try {
+    count = Number(sessionStorage.getItem(key) ?? "0") + 1;
+    sessionStorage.setItem(key, String(count));
+  } catch {
+    // Without storage every visit counts as the first.
+  }
   return count;
 }
 

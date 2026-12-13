@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   advanceSequence,
   BELLA_LINE,
@@ -14,6 +14,10 @@ import {
   pickMessage,
   rareMissingLine,
 } from "./easter-eggs";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 beforeEach(() => {
   sessionStorage.clear();
@@ -36,6 +40,14 @@ describe("incrementSessionCount", () => {
     incrementSessionCount("b");
     expect(incrementSessionCount("a")).toBe(3);
     expect(incrementSessionCount("b")).toBe(2);
+  });
+
+  it("still counts when sessionStorage throws", () => {
+    const blocked = () => {
+      throw new Error("blocked");
+    };
+    vi.stubGlobal("sessionStorage", { getItem: blocked, setItem: blocked });
+    expect(incrementSessionCount("test-key")).toBe(1);
   });
 
   it("persists the count in sessionStorage", () => {
