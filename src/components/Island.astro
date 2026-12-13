@@ -249,6 +249,9 @@ const places = LANDMARKS.map((landmark) => {
     position: relative;
     container-type: inline-size;
     aspect-ratio: 800 / 560;
+    /* Short of the heading, frame and legend (14rem), the map is as tall as the screen, so the whole plate fits without scrolling; never under 36rem wide on a short window. */
+    width: min(100%, max(36rem, calc((100svh - 14rem) * 800 / 560)));
+    margin-inline: auto;
     border: 1px solid var(--hairline);
     overflow: hidden;
     background: var(--sea);
