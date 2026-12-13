@@ -1,6 +1,6 @@
 ---
 title: "Sweat the Small Stuff: remark-smartypants"
-description: "How a tiny remark plugin turns dumb punctuation into proper typography, and why it matters."
+description: "How the remark-smartypants plugin turns straight quotes, double hyphens and three dots into proper typography at build time, with no extra effort."
 pubDate: 2026-03-25
 tags:
   - "software"
@@ -22,7 +22,7 @@ That's the entire pitch. There's one option (`dashes`) if you care which dash `-
 
 ## Why bother?
 
-Curly quotes and proper dashes show up in every printed book but almost never on the web. Good defaults in your build pipeline mean better output without having to think about it.
+Curly quotes and proper dashes show up in nearly every printed book but rarely on the web. Good defaults in your build pipeline mean better output without having to think about it.
 
 ## Using it in Astro
 
@@ -40,6 +40,4 @@ export default defineConfig({
 
 Every Markdown file Astro processes (blog posts, content collections, standalone pages) gets proper typographic punctuation for free.
 
-Under the hood, remark-smartypants uses [retext-smartypants](https://github.com/retextjs/retext-smartypants), which itself is a port of John Gruber's [SmartyPants](https://daringfireball.net/projects/smartypants/), the same algorithm that's been cleaning up punctuation since 2003. Whatever edge case you're worried about, it has almost certainly seen it.
-
-One line of config, and every dash and quote you publish from here on is correct.
+Under the hood, remark-smartypants uses [retext-smartypants](https://github.com/retextjs/retext-smartypants), which itself is a port of John Gruber's [SmartyPants](https://daringfireball.net/projects/smartypants/), the same algorithm that's been cleaning up punctuation since 2003. That is a long time to have met edge cases.

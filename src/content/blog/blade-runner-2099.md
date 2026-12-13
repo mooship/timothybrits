@@ -11,7 +11,7 @@ I've just finished Blade Runner 2099 and I'm still thinking about it. It's one o
 
 It's an eight-episode series on Prime Video, set fifty years after Blade Runner 2049, with Ridley Scott as an executive producer and Silka Luisa as its creator and showrunner.
 
-It caught me off guard, too. I had no idea it was in production, so finding it was a pleasant surprise.
+It caught me off guard. I had no idea it was in production, so finding it was a pleasant surprise.
 
 Michelle Yeoh plays Olwen, a replicant Blade Runner nearing the end of her life. Hunter Schafer plays Cora, a human who poses as a replicant to get out from under the life she was born into. I'll leave the plot there, since it's a show that's nicer to walk into without much warning.
 

@@ -1,5 +1,5 @@
 ---
-title: "Looking back from a birthday"
+title: "Looking Back from a Birthday"
 description: "A birthday, a look back at matric and the years since: the exams, the pressure and the decisions that felt like they would define everything."
 pubDate: 2026-03-26
 tags:
@@ -18,6 +18,6 @@ Not all of it was good, either. I made many, many mistakes: the kind you can see
 
 The thing I actually learned, more than anything else, is how much family matters. That sounds obvious enough to cross-stitch onto a cushion, but I didn't really understand it in matric. I thought independence was the whole point. Turns out the people who were there before you had any of the answers are usually the ones still there after you've run out of them.
 
-What gets me about those years is how slowly they moved, so slowly I didn't notice it happening, and now when I look back the gap is enormous, with no single moment I can point to. I just ended up here.
+What gets me about those years is how gradually they passed. I didn't notice it happening, and now the gap is enormous, with no single moment I can point to. I just ended up here.
 
 It was a nothing birthday. Nobody writes songs about it. But it's the first one where I've really felt time, felt it as something that moves whether you're paying attention or not. The years ahead will go just as fast. I don't know what to do with that except pay better attention.
