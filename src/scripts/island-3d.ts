@@ -872,7 +872,12 @@ export function raiseIsland(stage: HTMLElement): () => void {
       const top = tops.get(id);
       if (!base || !top) return { x: -1e4, y: -1e4, behind: false, index };
       const y = base.y * eased + (top.y - base.y);
-      const behind = occluded([eye.x, eye.y, eye.z], [top.x, y, top.z], ground);
+      const behind = occluded(
+        [eye.x, eye.y, eye.z],
+        [top.x, y, top.z],
+        ground,
+        160
+      );
       projected.set(top.x, y, top.z).project(camera);
       return {
         x: ((projected.x + 1) / 2) * width,
