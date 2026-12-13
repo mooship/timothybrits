@@ -1,4 +1,5 @@
 import {
+  BoxGeometry,
   CanvasTexture,
   Color,
   ConeGeometry,
@@ -12,15 +13,13 @@ import {
   Mesh,
   MeshPhongMaterial,
   PlaneGeometry,
-  QuadraticBezierCurve3,
   RedFormat,
   RepeatWrapping,
   Shape,
   ShapeGeometry,
-  TubeGeometry,
-  Vector3,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
 import { ISLAND_DEPTH, type Point } from "../lib/island";
 
@@ -176,81 +175,28 @@ export function buildWater(colours: WaterColours): {
   glint(false);
   const mesh = new Mesh(geometry, material);
   mesh.position.y = 0.0015;
-  mesh.receiveShadow = true;
   return { mesh, swell, shore, lap, glint };
 }
 
-const TREE_HEIGHT = 0.068;
-
-/** Low-poly trees: a leaning trunk and six drooping fronds, turned and sized a little differently each. */
-export function buildTrees(
-  spots: readonly Point[],
-  trunk: Material,
-  frond: Material
-): { trees: Group[]; dispose(): void } {
-  const trunkGeometry = new TubeGeometry(
-    new QuadraticBezierCurve3(
-      new Vector3(0, 0, 0),
-      new Vector3(0, TREE_HEIGHT * 0.55, 0),
-      new Vector3(0.016, TREE_HEIGHT, 0)
-    ),
-    5,
-    0.0032,
-    5,
-    false
-  );
-  const frondGeometry = new ConeGeometry(0.007, 0.05, 4, 1)
-    .translate(0, 0.025, 0)
-    .scale(1, 1, 0.3)
-    .rotateZ(-1.95);
-  const trees = spots.map((_, index) => {
-    const tree = new Group();
-    const stem = new Mesh(trunkGeometry, trunk);
-    stem.castShadow = true;
-    tree.add(stem);
-    for (let i = 0; i < 6; i++) {
-      const leaf = new Mesh(frondGeometry, frond);
-      leaf.position.set(0.016, TREE_HEIGHT, 0);
-      leaf.rotation.y = (i * Math.PI) / 3 + index;
-      leaf.castShadow = true;
-      tree.add(leaf);
-    }
-    tree.rotation.y = index * 2.4;
-    tree.scale.setScalar(0.85 + ((index * 0.37) % 1) * 0.3);
-    return tree;
-  });
-  return {
-    trees,
-    dispose() {
-      trunkGeometry.dispose();
-      frondGeometry.dispose();
-    },
-  };
-}
-
-const ACCENT_TREE_HEIGHT = 0.05;
+const TREE_HEIGHT = 0.05;
 
 /**
-Accent trees: a short trunk under a wide, flat crown in the accent tint, the
-way they stand over Pretoria's streets in October. Each is turned and sized a
-little differently.
+Low dry trees: a short, crooked trunk under a wide, flat crown. Each is turned
+and sized a little differently.
 */
-export function buildAccentTrees(
+export function buildTrees(
   spots: readonly Point[],
   trunk: Material,
   foliage: Material
 ): { trees: Group[]; dispose(): void } {
-  const trunkGeometry = new CylinderGeometry(
-    0.0026,
-    0.0042,
-    ACCENT_TREE_HEIGHT,
-    5
-  ).translate(0, ACCENT_TREE_HEIGHT / 2, 0);
-  const crownGeometry = new IcosahedronGeometry(0.026, 0).scale(1, 0.5, 1);
+  const trunkGeometry = new CylinderGeometry(0.0022, 0.0042, TREE_HEIGHT, 5)
+    .translate(0, TREE_HEIGHT / 2, 0)
+    .rotateZ(0.12);
+  const crownGeometry = new IcosahedronGeometry(0.024, 0).scale(1, 0.45, 1);
   const crown = [
-    [0, ACCENT_TREE_HEIGHT, 0, 1],
-    [0.016, ACCENT_TREE_HEIGHT - 0.006, 0.008, 0.7],
-    [-0.014, ACCENT_TREE_HEIGHT - 0.004, -0.01, 0.75],
+    [0.004, TREE_HEIGHT, 0, 1],
+    [0.02, TREE_HEIGHT - 0.007, 0.008, 0.68],
+    [-0.012, TREE_HEIGHT - 0.004, -0.01, 0.74],
   ] as const;
   const trees = spots.map((_, index) => {
     const tree = new Group();
@@ -266,7 +212,7 @@ export function buildAccentTrees(
       tree.add(puff);
     }
     tree.rotation.y = index * 1.9;
-    tree.scale.setScalar(0.9 + ((index * 0.53) % 1) * 0.25);
+    tree.scale.setScalar(0.85 + ((index * 0.53) % 1) * 0.3);
     return tree;
   });
   return {
@@ -278,15 +224,105 @@ export function buildAccentTrees(
   };
 }
 
-/** A small sailing boat with its bow along +x: a wooden hull, a mast and one white sail. */
+/** Blades leaning out of one tuft of scrub: a lean, a turn and a length for each. */
+const BLADES = [
+  [0, 0, 1],
+  [0.5, 1.3, 0.8],
+  [0.45, 2.6, 0.9],
+  [0.55, 3.9, 0.7],
+  [0.4, 5.1, 0.85],
+] as const;
+
+/** Tufts of scrub: five spiky blades in one mesh each, turned and sized a little differently. */
+export function buildTufts(
+  spots: readonly Point[],
+  foliage: Material
+): { tufts: Mesh[]; dispose(): void } {
+  const blades = BLADES.map(([lean, turn, length]) =>
+    new ConeGeometry(0.0034, 0.024 * length, 4, 1)
+      .translate(0, 0.012 * length, 0)
+      .rotateZ(lean)
+      .rotateY(turn)
+  );
+  const geometry = mergeGeometries(blades, false);
+  for (const blade of blades) blade.dispose();
+  const tufts = spots.map((_, index) => {
+    const tuft = new Mesh(geometry, foliage);
+    tuft.castShadow = true;
+    tuft.rotation.y = index * 2.3;
+    tuft.scale.setScalar(0.8 + ((index * 0.41) % 1) * 0.6);
+    return tuft;
+  });
+  return { tufts, dispose: () => geometry.dispose() };
+}
+
+/**
+Flat patches laid on the ground, such as pale flats and fields: thin rectangles
+of `width` by `depth`, each turned a little differently.
+*/
+export function buildPatches(
+  spots: readonly Point[],
+  surface: Material,
+  [width, depth]: readonly [number, number]
+): { patches: Mesh[]; dispose(): void } {
+  const geometry = new BoxGeometry(width, 0.002, depth);
+  const patches = spots.map((_, index) => {
+    const patch = new Mesh(geometry, surface);
+    patch.receiveShadow = true;
+    patch.rotation.y = index * 0.55;
+    return patch;
+  });
+  return { patches, dispose: () => geometry.dispose() };
+}
+
+/** The hollow at the top of the cone: a low rim of rock with a dark floor set on it. */
+export function buildCrater(
+  rim: Material,
+  floor: Material
+): { crater: Group; dispose(): void } {
+  const rimGeometry = new CylinderGeometry(0.05, 0.068, 0.022, 9).translate(
+    0,
+    0.011,
+    0
+  );
+  const floorGeometry = new CylinderGeometry(0.034, 0.034, 0.024, 9).translate(
+    0,
+    0.011,
+    0
+  );
+  const crater = new Group();
+  for (const [geometry, material] of [
+    [rimGeometry, rim],
+    [floorGeometry, floor],
+  ] as const) {
+    const mesh = new Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    crater.add(mesh);
+  }
+  return {
+    crater,
+    dispose() {
+      rimGeometry.dispose();
+      floorGeometry.dispose();
+    },
+  };
+}
+
+/**
+A small fishing boat with its bow along +x: a painted hull, a short raked mast
+and a triangular sail slung from a long yard that slopes up and aft from the
+bow.
+*/
 export function buildBoat(
   hull: Material,
+  spars: Material,
   sail: Material
 ): { boat: Group; dispose(): void } {
   const outline = new Shape();
   outline.moveTo(-0.03, -0.009);
   outline.lineTo(0.016, -0.009);
-  outline.quadraticCurveTo(0.03, -0.006, 0.036, 0);
+  outline.quadraticCurveTo(0.03, -0.006, 0.038, 0);
   outline.quadraticCurveTo(0.03, 0.006, 0.016, 0.009);
   outline.lineTo(-0.03, 0.009);
   outline.lineTo(-0.03, -0.009);
@@ -294,21 +330,27 @@ export function buildBoat(
     depth: 0.008,
     bevelEnabled: false,
   }).rotateX(-Math.PI / 2);
-  const mastGeometry = new CylinderGeometry(0.0012, 0.0012, 0.056, 4).translate(
-    0,
-    0.036,
-    0
-  );
+  const mastGeometry = new CylinderGeometry(0.0013, 0.0016, 0.03, 4)
+    .translate(0, 0.023, 0)
+    .rotateZ(-0.12);
+  const tack = [0.03, 0.01] as const;
+  const peak = [-0.014, 0.066] as const;
+  const clew = [-0.034, 0.012] as const;
+  const yardLength = Math.hypot(peak[0] - tack[0], peak[1] - tack[1]);
+  const yardGeometry = new CylinderGeometry(0.0009, 0.0009, yardLength, 4)
+    .rotateZ(Math.atan2(peak[1] - tack[1], peak[0] - tack[0]) - Math.PI / 2)
+    .translate((tack[0] + peak[0]) / 2, (tack[1] + peak[1]) / 2, 0);
   const canvas = new Shape();
-  canvas.moveTo(0.002, 0.012);
-  canvas.lineTo(0.002, 0.06);
-  canvas.lineTo(-0.026, 0.012);
-  canvas.lineTo(0.002, 0.012);
+  canvas.moveTo(tack[0], tack[1]);
+  canvas.lineTo(peak[0], peak[1]);
+  canvas.lineTo(clew[0], clew[1]);
+  canvas.lineTo(tack[0], tack[1]);
   const sailGeometry = new ShapeGeometry(canvas);
   const boat = new Group();
   for (const [geometry, material] of [
     [hullGeometry, hull],
-    [mastGeometry, hull],
+    [mastGeometry, spars],
+    [yardGeometry, spars],
     [sailGeometry, sail],
   ] as const) {
     const mesh = new Mesh(geometry, material);
@@ -320,6 +362,7 @@ export function buildBoat(
     dispose() {
       hullGeometry.dispose();
       mastGeometry.dispose();
+      yardGeometry.dispose();
       sailGeometry.dispose();
     },
   };

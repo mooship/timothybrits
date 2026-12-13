@@ -16,12 +16,14 @@ import {
   MIN_PLATE_HEIGHT,
   MINOR_LEVELS,
   markBox,
+  PAD_RADII,
   type PlateLayout,
   pageLandmarks,
   plateBox,
   plateName,
   plateSize,
   ringPath,
+  SUMMIT,
   saddlePairs,
   terraceAt,
   toMap,
@@ -49,7 +51,7 @@ describe("height field", () => {
     expect(heightAt(1, 0)).toBeLessThan(0);
     expect(heightAt(0, -ISLAND_DEPTH)).toBeLessThan(0);
     expect(heightAt(0, ISLAND_DEPTH)).toBeLessThan(0);
-    expect(heightAt(0.05, -0.06)).toBeGreaterThan(LEVELS.at(-1) as number);
+    expect(heightAt(...SUMMIT)).toBeGreaterThan(LEVELS.at(-1) as number);
   });
 
   it("puts every landmark on dry land", () => {
@@ -66,7 +68,7 @@ describe("contours", () => {
     for (const ring of rings) {
       expect(ring.length).toBeGreaterThan(2);
       for (const [x, y] of ring) {
-        expect(Math.abs(heightAt(x, y))).toBeLessThan(0.08);
+        expect(Math.abs(heightAt(x, y))).toBeLessThan(0.12);
       }
     }
   });
@@ -144,6 +146,30 @@ describe("landmarks", () => {
     const ids = LANDMARKS.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const { href } of LANDMARKS) expect(href).toMatch(/^\//);
+  });
+});
+
+describe("the pad under each landmark", () => {
+  it("is flat out to the inner radius, on one terrace", () => {
+    for (const { id, x, y } of LANDMARKS) {
+      const terrace = terraceAt(heightAt(x, y));
+      for (const angle of [0, 1, 2, 3, 4, 5]) {
+        const reach = PAD_RADII[0] * 0.95;
+        const at = heightAt(
+          x + reach * Math.cos(angle),
+          y + reach * Math.sin(angle)
+        );
+        expect(terraceAt(at), id).toBe(terrace);
+      }
+    }
+  });
+
+  it("blends back into the slope with no jump at the outer radius", () => {
+    for (const { x, y } of LANDMARKS) {
+      const inside = heightAt(x + PAD_RADII[1] - 1e-4, y);
+      const outside = heightAt(x + PAD_RADII[1] + 1e-4, y);
+      expect(Math.abs(inside - outside)).toBeLessThan(0.002);
+    }
   });
 });
 

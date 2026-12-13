@@ -18,8 +18,11 @@ export const MAP_HEIGHT = 2 * ISLAND_DEPTH * MAP_SCALE;
 /** Contour levels, from the coastline up. Each one is a filled band. */
 export const LEVELS = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72] as const;
 
+/** Half the gap between two levels. */
+const HALF_STEP = 0.06;
+
 /** Thin contours between the filled bands. */
-export const MINOR_LEVELS = LEVELS.slice(1).map((level) => level - 0.06);
+export const MINOR_LEVELS = LEVELS.slice(1).map((level) => level - HALF_STEP);
 
 /** Depth lines offshore. */
 export const DEPTHS = [-0.05, -0.12] as const;
@@ -31,18 +34,25 @@ interface Hill {
   height: number;
 }
 
+/** The island's one great cone: it rises steeply to a small summit from a long, gentle skirt. */
+const CONE = { x: 0.02, y: -0.1, radius: 0.6, height: 1.0, steepness: 2 };
+
+/** The top of the cone, where the ground is highest. */
+export const SUMMIT: Point = [CONE.x, CONE.y];
+
+/** Lower, rounder hills around the cone, and the hollows between them. */
 const HILLS: readonly Hill[] = [
-  { x: 0.04, y: -0.08, radius: 0.22, height: 0.92 },
-  { x: -0.16, y: 0.02, radius: 0.2, height: 0.5 },
-  { x: -0.45, y: 0.04, radius: 0.19, height: 0.52 },
-  { x: 0.42, y: -0.18, radius: 0.17, height: 0.62 },
-  { x: 0.64, y: 0.08, radius: 0.15, height: 0.46 },
-  { x: 0.2, y: 0.12, radius: 0.18, height: 0.42 },
-  { x: 0.12, y: 0.34, radius: 0.15, height: 0.36 },
-  { x: -0.3, y: 0.3, radius: 0.15, height: 0.3 },
+  { x: -0.45, y: 0.04, radius: 0.19, height: 0.34 },
+  { x: -0.42, y: -0.14, radius: 0.13, height: 0.3 },
+  { x: 0.56, y: -0.06, radius: 0.12, height: 0.3 },
+  { x: 0.42, y: -0.2, radius: 0.15, height: 0.34 },
+  { x: 0.66, y: 0.1, radius: 0.16, height: 0.46 },
+  { x: 0.2, y: 0.14, radius: 0.18, height: 0.3 },
+  { x: 0.08, y: 0.34, radius: 0.18, height: 0.44 },
+  { x: -0.3, y: 0.3, radius: 0.15, height: 0.28 },
   { x: -0.62, y: 0.24, radius: 0.12, height: 0.28 },
   { x: -0.78, y: 0.32, radius: 0.09, height: 0.26 },
-  { x: -0.18, y: -0.32, radius: 0.15, height: 0.34 },
+  { x: -0.18, y: -0.32, radius: 0.15, height: 0.22 },
   { x: 0.4, y: 0.4, radius: 0.13, height: -0.45 },
   { x: -0.5, y: -0.28, radius: 0.12, height: -0.3 },
   { x: 0.8, y: -0.36, radius: 0.06, height: 0.3 },
@@ -72,9 +82,16 @@ export function valueNoise(x: number, y: number): number {
   return top * (1 - ty) + bottom * ty;
 }
 
-/** Height of the island at a point. Negative is sea. */
-export function heightAt(x: number, y: number): number {
+/** The ground under a landmark is levelled flat out to this far, then blends back into the slope by the second. */
+export const PAD_RADII = [0.065, 0.1] as const;
+
+function rawHeight(x: number, y: number): number {
   let h = -SEA_LEVEL_OFFSET;
+  const slope = Math.max(
+    0,
+    1 - Math.hypot(x - CONE.x, y - CONE.y) / CONE.radius
+  );
+  h += CONE.height * slope ** CONE.steepness;
   for (const hill of HILLS) {
     const d2 = (x - hill.x) ** 2 + (y - hill.y) ** 2;
     h += hill.height * Math.exp(-d2 / hill.radius ** 2);
@@ -83,6 +100,35 @@ export function heightAt(x: number, y: number): number {
   h += (valueNoise(x * 13 + 3, y * 13 + 7) - 0.5) * ROUGHNESS;
   const edge = Math.max(Math.abs(x), Math.abs(y) / ISLAND_DEPTH);
   if (edge > 0.9) h -= (edge - 0.9) * 4;
+  return h;
+}
+
+/**
+The middle of the terrace each landmark stands on, where the ground is levelled
+so the model has a flat pad and never hangs over a step.
+*/
+function padHeights(): { x: number; y: number; height: number }[] {
+  return LANDMARKS.map(({ x, y }) => {
+    const floor = LEVELS[terraceAt(rawHeight(x, y)) - 1] as number;
+    return { x, y, height: floor + HALF_STEP };
+  });
+}
+
+let pads: ReturnType<typeof padHeights> | undefined;
+
+/** Height of the island at a point. Negative is sea. */
+export function heightAt(x: number, y: number): number {
+  let h = rawHeight(x, y);
+  pads ??= padHeights();
+  for (const pad of pads) {
+    const reach = Math.hypot(x - pad.x, y - pad.y);
+    if (reach >= PAD_RADII[1]) continue;
+    const t = Math.max(
+      0,
+      Math.min(1, (reach - PAD_RADII[0]) / (PAD_RADII[1] - PAD_RADII[0]))
+    );
+    h += (pad.height - h) * (1 - smooth(t));
+  }
   return h;
 }
 

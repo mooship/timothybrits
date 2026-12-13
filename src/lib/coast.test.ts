@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACCENT_TREE_HEIGHTS,
+  FIELD_HEIGHTS,
   glintPoint,
   LAP,
+  PAN_HEIGHTS,
   SHORE_BANDS,
   SHORE_REACH,
+  scatterSpots,
   shoreDistances,
   sunFor,
   TERRAIN_LAYERS,
   TREE_HEIGHTS,
-  treeSpots,
+  TUFT_HEIGHTS,
 } from "./coast";
 import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 
 describe("TERRAIN_LAYERS", () => {
-  it("names one colour for each contour layer, from the beach up", () => {
+  it("names one colour for each contour layer, from the coast up", () => {
     expect(TERRAIN_LAYERS).toHaveLength(LEVELS.length);
     expect(TERRAIN_LAYERS[0]).toBe("--terrain-1");
     expect(TERRAIN_LAYERS.at(-1)).toBe("--terrain-6");
@@ -109,15 +111,15 @@ describe("sunFor", () => {
   });
 });
 
-describe("treeSpots", () => {
+describe("scatterSpots", () => {
   const harbour = LANDMARKS.find((l) => l.id === "harbour");
   if (!harbour) throw new Error("The map has no harbour");
   const near: Point[] = [[harbour.x, harbour.y]];
-  const spots = treeSpots(near, 5);
+  const spots = scatterSpots(near, 5);
 
   it("finds the number of trees asked for, and the same ones every time", () => {
     expect(spots).toHaveLength(5);
-    expect(treeSpots(near, 5)).toEqual(spots);
+    expect(scatterSpots(near, 5)).toEqual(spots);
   });
 
   it("plants them on low land near the places asked for", () => {
@@ -143,28 +145,64 @@ describe("treeSpots", () => {
   });
 
   it("finds none in open water", () => {
-    expect(treeSpots([[0.95, 0.65]], 3)).toEqual([]);
+    expect(scatterSpots([[0.95, 0.65]], 3)).toEqual([]);
   });
 
   it("grows trees in another band of height when asked", () => {
     const camp = LANDMARKS.find((l) => l.id === "camp");
     if (!camp) throw new Error("The map has no camp");
-    const accents = treeSpots([[camp.x, camp.y]], 3, {
-      heights: ACCENT_TREE_HEIGHTS,
+    const accents = scatterSpots([[camp.x, camp.y]], 3, {
+      heights: TUFT_HEIGHTS,
     });
     expect(accents).toHaveLength(3);
     for (const [x, y] of accents) {
       const height = heightAt(x, y);
-      expect(height).toBeGreaterThanOrEqual(ACCENT_TREE_HEIGHTS[0]);
-      expect(height).toBeLessThanOrEqual(ACCENT_TREE_HEIGHTS[1]);
+      expect(height).toBeGreaterThanOrEqual(TUFT_HEIGHTS[0]);
+      expect(height).toBeLessThanOrEqual(TUFT_HEIGHTS[1]);
     }
   });
 
+  it("packs spots closer together when given a smaller gap", () => {
+    const wide = scatterSpots(near, 40);
+    const tight = scatterSpots(near, 40, { gap: 0.025 });
+    expect(tight.length).toBeGreaterThan(wide.length);
+    tight.forEach(([x, y], i) => {
+      for (const [ox, oy] of tight.slice(i + 1)) {
+        expect(Math.hypot(x - ox, y - oy)).toBeGreaterThan(0.025);
+      }
+    });
+  });
+
   it("keeps clear of the spots it is told to avoid", () => {
-    const others = treeSpots(near, 5, { avoid: spots });
+    const others = scatterSpots(near, 5, { avoid: spots });
     for (const [x, y] of others) {
       for (const [ax, ay] of spots) {
         expect(Math.hypot(x - ax, y - ay)).toBeGreaterThan(0.05);
+      }
+    }
+  });
+});
+
+describe("height bands for what lies on the ground", () => {
+  const bands = { TREE_HEIGHTS, TUFT_HEIGHTS, PAN_HEIGHTS, FIELD_HEIGHTS };
+  const harbour = LANDMARKS.find((l) => l.id === "harbour");
+  if (!harbour) throw new Error("The map has no harbour");
+
+  it("run from low to high and stay above the waterline", () => {
+    for (const [name, [low, high]] of Object.entries(bands)) {
+      expect(low, name).toBeGreaterThan(0);
+      expect(high, name).toBeGreaterThan(low);
+    }
+  });
+
+  it("find room for pans and fields on the land they are meant for", () => {
+    const near: Point[] = [[harbour.x, harbour.y]];
+    for (const heights of [PAN_HEIGHTS, FIELD_HEIGHTS]) {
+      const spots = scatterSpots(near, 3, { heights });
+      expect(spots.length).toBeGreaterThan(0);
+      for (const [x, y] of spots) {
+        expect(heightAt(x, y)).toBeGreaterThanOrEqual(heights[0]);
+        expect(heightAt(x, y)).toBeLessThanOrEqual(heights[1]);
       }
     }
   });

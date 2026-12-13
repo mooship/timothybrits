@@ -29,11 +29,13 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
-  ACCENT_TREE_HEIGHTS,
+  FIELD_HEIGHTS,
   glintPoint,
+  PAN_HEIGHTS,
+  scatterSpots,
   sunFor,
   TERRAIN_LAYERS,
-  treeSpots,
+  TUFT_HEIGHTS,
   type Vec3,
 } from "../lib/coast";
 import {
@@ -43,6 +45,7 @@ import {
   type LandmarkIcon,
   LEVELS,
   type Point,
+  SUMMIT,
   terraceAt,
   traceContours,
 } from "../lib/island";
@@ -56,23 +59,28 @@ import {
   sunDirection,
 } from "../lib/island-life";
 import {
-  buildAccentTrees,
   buildBoat,
+  buildCrater,
   buildFlare,
+  buildPatches,
   buildTrees,
+  buildTufts,
   buildWater,
 } from "./island-terrain";
 
 /** Thickness of one laser-cut layer, in island units. */
-const LAYER = 0.045;
+const LAYER = 0.07;
 const RAISE_MS = 1100;
 /** With a mouse, the model turns by itself this long after it rises, then rests until dragged. */
 const AUTO_ROTATE_MS = 15000;
 const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
-const TREES = 7;
-const ACCENT_TREES = 5;
+const TREES = 5;
+const TUFTS = 16;
+const PANS = 3;
+const FIELDS = 9;
+const COTTAGES = 11;
 /** Where the boat sits when motion is reduced: off the front of the island, in view. */
 const BOAT_REST = 0.3;
 /** With only the boat moving, frames come this far apart: it moves less than a pixel between them. */
@@ -127,6 +135,8 @@ function ringLine(
 /** The materials the landmark models are made of, one per token. */
 interface Kit {
   wall: Material;
+  /** The three pastel washes the houses are painted in, besides the whitewash. */
+  washes: readonly [Material, Material, Material];
   roof: Material;
   stone: Material;
   glass: Material;
@@ -150,7 +160,7 @@ A small coloured model for each landmark, so the place reads at a glance:
 a striped lighthouse, a library with columns, a workshop with a chimney, a
 domed observatory with its telescope out, a tent by a campfire, broken
 columns, a house under the marker, a keep with a flag and a glasshouse with
-its beds. The model stands at y = 0 and faces the front of the board (+z).
+its beds. Houses are whitewashed or in a pastel wash, under tiled roofs. The model stands at y = 0 and faces the front of the board (+z).
 */
 function building(icon: LandmarkIcon, kit: Kit): Group {
   const group = new Group();
@@ -205,7 +215,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       break;
     case "library":
       add(box(7.4, 0.5, 4.8), kit.stone, 0, S * 0.25);
-      add(box(6.6, 3, 3.6), kit.wall, 0, S * 2, -S * 0.3);
+      add(box(6.6, 3, 3.6), kit.washes[0], 0, S * 2, -S * 0.3);
       for (const x of [-2.6, -0.9, 0.9, 2.6]) {
         add(post(0.32, 2.8), kit.stone, S * x, S * 1.9, S * 1.9);
       }
@@ -215,7 +225,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(1, 1.2, 0.1), kit.window, S * 1.8, S * 2, S * 1.52);
       break;
     case "workshop":
-      add(box(6, 3, 4), kit.wall, 0, S * 1.5);
+      add(box(6, 3, 4), kit.washes[1], 0, S * 1.5);
       add(gable(6.6, 1.8, 4.6), kit.roof, 0, S * 3.9);
       add(box(1, 3.4, 1), kit.stone, S * 2, S * 3.9, -S * 1);
       add(box(2, 2.2, 0.15), kit.wood, -S * 1, S * 1.1, S * 2.02);
@@ -268,7 +278,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
         Math.PI / 2;
       break;
     case "house": {
-      add(box(4.4, 3, 3.6), kit.wall, 0, S * 1.5);
+      add(box(4.4, 3, 3.6), kit.washes[2], 0, S * 1.5);
       add(gable(4.9, 2, 4.1), kit.roof, 0, S * 4);
       add(box(0.9, 1.8, 0.12), kit.wood, 0, S * 0.9, S * 1.82);
       add(box(0.9, 0.9, 0.1), kit.window, -S * 1.4, S * 1.7, S * 1.82);
@@ -339,6 +349,32 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       }
       break;
   }
+  return group;
+}
+
+const COTTAGE_WALL = new BoxGeometry(S * 2.6, S * 1.7, S * 2.2).translate(
+  0,
+  S * 0.85,
+  0
+);
+const COTTAGE_ROOF = new ConeGeometry(S * 2, S * 1.1, 4, 1)
+  .rotateY(Math.PI / 4)
+  .scale(1, 1, 0.84)
+  .translate(0, S * 2.25, 0);
+
+/** A small house in a wash, under a tiled hip roof, turned to face a different way each time. */
+function cottage(wash: Material, roof: Material, index: number): Group {
+  const group = new Group();
+  for (const [geometry, material] of [
+    [COTTAGE_WALL, wash],
+    [COTTAGE_ROOF, roof],
+  ] as const) {
+    const mesh = new Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  group.rotation.y = index * 1.3;
   return group;
 }
 
@@ -427,6 +463,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     new LineBasicMaterial({ color: token(stage, "--contour-ink") })
   );
   const layers: Group[] = [];
+  const faces: Material[] = [];
   LEVELS.forEach((level, index) => {
     const layer = new Group();
     const material = track(
@@ -436,6 +473,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
         flatShading: true,
       })
     );
+    faces.push(material);
     for (const ring of traceContours(level, 90)) {
       const geometry = track(
         new ExtrudeGeometry(ringShape(ring), {
@@ -479,6 +517,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const panes = glow("--model-glass");
   const kit: Kit = {
     wall: matte("--model-wall"),
+    washes: [
+      matte("--model-wash-1"),
+      matte("--model-wash-2"),
+      matte("--model-wash-3"),
+    ],
     roof: matte("--model-roof"),
     stone: matte("--model-stone", 0.95),
     glass: track(
@@ -495,7 +538,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     wood: matte("--tree-trunk", 0.9),
     pin: matte("--pin", 0.6, false),
     gem: matte("--marker", 0.4, false),
-    leaf: matte("--terrain-2"),
+    leaf: matte("--tuft-leaf"),
   };
   /** Where each model's base sits, and the top of each landmark, where its label's stalk ends. */
   const anchors = new Map<string, Vector3>();
@@ -506,14 +549,14 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const { low, high } = footprint(landmark.x, landmark.y, FOOTPRINT);
     const base = high * LAYER;
     const house = building(landmark.icon, kit);
-    // On a terrace edge the model stands on the higher step, on a plinth of rock down to the lower one.
+    // On a terrace edge the model stands on the higher step, on a retaining wall of that step's own colour down to the lower one.
     if (high > low) {
       const drop = (high - low) * LAYER;
       // Sunk below the step's top and into the lower step, so no face of the plinth shares a plane with the terrain.
       const depth = drop + 2 * SINK;
       const plinth = new Mesh(
         new CylinderGeometry(FOOTPRINT * 0.95, FOOTPRINT, depth, 14),
-        kit.stone
+        faces[high - 1] ?? kit.stone
       );
       plinth.position.y = -drop / 2 - SINK;
       plinth.castShadow = true;
@@ -543,33 +586,93 @@ export function raiseIsland(stage: HTMLElement): () => void {
       (landmark): Point => [landmark.x, landmark.y]
     );
   const trunk = matte("--tree-trunk", 0.9);
-  const spots = treeSpots(near("harbour", "greenhouse"), TREES);
-  const grove = track(buildTrees(spots, trunk, matte("--terrain-4", 0.8)));
+  const spots = scatterSpots(near("harbour", "greenhouse", "house"), TREES);
+  const grove = track(buildTrees(spots, trunk, matte("--tree-leaf", 0.85)));
   spots.forEach((spot, index) => {
     const tree = grove.trees[index];
     if (tree) plant(`tree-${index}`, tree, spot);
   });
-  const accentSpots = treeSpots(
-    near("camp", "library", "greenhouse"),
-    ACCENT_TREES,
-    { heights: ACCENT_TREE_HEIGHTS, avoid: spots }
+  const tuftSpots = scatterSpots(
+    near("camp", "library", "greenhouse", "harbour", "house"),
+    TUFTS,
+    { heights: TUFT_HEIGHTS, avoid: spots, gap: 0.03 }
   );
-  const accents = track(
-    buildAccentTrees(accentSpots, trunk, matte("--accent-tint", 0.8))
+  const scrub = track(buildTufts(tuftSpots, matte("--tuft-leaf", 0.9)));
+  tuftSpots.forEach((spot, index) => {
+    const tuft = scrub.tufts[index];
+    if (tuft) plant(`tuft-${index}`, tuft, spot);
+  });
+  /** Spots on level ground only: a pan or a house over a terrace edge would hang in the air. */
+  const level = (found: Point[], count: number, radius: number) =>
+    found
+      .filter(([x, z]) => {
+        const { low, high } = footprint(x, z, radius);
+        return low === high;
+      })
+      .slice(0, count);
+  const panSpots = level(
+    scatterSpots(near("harbour", "house", "keep"), PANS * 6, {
+      heights: PAN_HEIGHTS,
+      gap: 0.09,
+    }),
+    PANS,
+    0.022
   );
-  accentSpots.forEach((spot, index) => {
-    const tree = accents.trees[index];
-    if (tree) plant(`accent-tree-${index}`, tree, spot);
+  const pans = track(
+    buildPatches(panSpots, matte("--terrain-pan", 0.7, false), [0.04, 0.024])
+  );
+  panSpots.forEach((spot, index) => {
+    const pan = pans.patches[index];
+    if (pan) plant(`pan-${index}`, pan, spot);
+  });
+  const fieldSpots = level(
+    scatterSpots(near("harbour", "house", "greenhouse", "keep"), FIELDS * 5, {
+      heights: FIELD_HEIGHTS,
+      gap: 0.075,
+    }),
+    FIELDS,
+    0.03
+  );
+  const fields = track(
+    buildPatches(
+      fieldSpots,
+      matte("--terrain-field", 0.95, false),
+      [0.07, 0.04]
+    )
+  );
+  fieldSpots.forEach((spot, index) => {
+    const field = fields.patches[index];
+    if (field) plant(`field-${index}`, field, spot);
+  });
+  const hollow = track(
+    buildCrater(matte("--terrain-5", 0.95), matte("--terrain-hollow", 1))
+  );
+  plant("crater", hollow.crater, SUMMIT);
+  const cottageSpots = level(
+    scatterSpots(near("harbour", "house", "greenhouse", "keep"), COTTAGES * 4, {
+      heights: [0.04, 0.3],
+      avoid: [...spots, ...tuftSpots, ...panSpots, ...fieldSpots],
+      gap: 0.045,
+    }),
+    COTTAGES,
+    0.02
+  );
+  const washes = [kit.wall, ...kit.washes];
+  cottageSpots.forEach((spot, index) => {
+    const wash = washes[index % washes.length] as Material;
+    plant(`cottage-${index}`, cottage(wash, kit.roof, index), spot);
   });
 
   const sail = track(
     new MeshStandardMaterial({
       color: token(stage, "--model-wall"),
+      emissive: token(stage, "--model-wall"),
+      emissiveIntensity: 0.3,
       roughness: 0.9,
       side: DoubleSide,
     })
   );
-  const vessel = track(buildBoat(kit.wood, sail));
+  const vessel = track(buildBoat(kit.washes[2], kit.wood, sail));
   const boat = vessel.boat;
   boat.position.y = 0.002;
   model.add(boat);
