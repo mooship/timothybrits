@@ -96,7 +96,7 @@ export default defineConfig({
   ],
   cacheDir: "./.astro-cache",
   build: {
-    inlineStylesheets: "never",
+    inlineStylesheets: "always",
   },
   vite: {
     build: {
