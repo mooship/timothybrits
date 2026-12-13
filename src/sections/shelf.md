@@ -49,7 +49,7 @@ These days I play *The Sims 4*. It's a lot of fun, and in some ways it's closer 
 
 *Age of Empires II: Definitive Edition* is the strategy game I always go back to. I first played it around 2002 off a magazine demo disc and lost almost every match, then picked it up again in 2019 with friends. I've [written about why it has lasted](/blog/age-of-empires-ii).
 
-*Crusader Kings III* is the other one I love. I'm between strategy games at the moment, but these are the two I'd reach for.
+*Crusader Kings III* is the other one I love: think of it as *The Sims* for history nerds. I'm between strategy games at the moment, but these are the two I'd reach for.
 
 <h2 id="other-games">Other favourites</h2>
 
