@@ -59,8 +59,19 @@ import {
   sunDirection,
 } from "../lib/island-life";
 import {
+  countdown,
+  firstDelay,
+  nextGap,
+  planSurfacing,
+  SURFACING,
+  type Surfacing,
+  stillPose,
+  whalePose,
+} from "../lib/surfacing";
+import {
   buildBoat,
   buildCrater,
+  buildCreature,
   buildFlare,
   buildPatches,
   buildTrees,
@@ -85,6 +96,8 @@ const COTTAGES = 11;
 const BOAT_REST = 0.3;
 /** With only the boat moving, frames come this far apart: it moves less than a pixel between them. */
 const DRIFT_MS = 100;
+/** With motion reduced, the creature shows one still shape for this long. */
+const STILL_SECONDS = 6;
 /** How often the light catches up with the sun over Pretoria. */
 const DAYLIGHT_MS = 5 * 60 * 1000;
 /** The stalk under each label in the raised view, in pixels, before any lift. */
@@ -691,6 +704,15 @@ export function raiseIsland(stage: HTMLElement): () => void {
   }
   sailTo(BOAT_REST);
 
+  const swimmer = track(
+    buildCreature({
+      body: token(stage, "--creature-body"),
+      belly: token(stage, "--creature-belly"),
+      spout: token(stage, "--creature-spout"),
+    })
+  );
+  model.add(swimmer.creature);
+
   const beacon = new PointLight(lampColour, 0, 0.7, 2);
   beacon.position.y = S * 9;
   buildings.get("harbour")?.add(beacon);
@@ -819,11 +841,52 @@ export function raiseIsland(stage: HTMLElement): () => void {
   let drift = 0;
   let onScreen = true;
   let gone = false;
+  /*
+  A large animal surfaces in the open water now and then: first 20 to 60
+  seconds after the island is raised, then after long gaps. The wait only runs
+  while the model is on screen in a visible tab. With motion reduced it shows
+  one still shape, once.
+  */
+  const random = Math.random;
+  let wait = countdown(firstDelay(random) * 1000);
+  let whaleTimer = 0;
+  let stillTimer = 0;
+  let plan: Surfacing | undefined;
+  let swimStart = 0;
+  let surfaced = false;
+  function watching(): void {
+    clearTimeout(whaleTimer);
+    const now = performance.now();
+    const waiting =
+      !gone &&
+      onScreen &&
+      document.visibilityState === "visible" &&
+      !plan &&
+      !(reduceMotion && surfaced);
+    if (!waiting) {
+      wait.pause(now);
+      return;
+    }
+    wait.run(now);
+    whaleTimer = window.setTimeout(surface, wait.left(now));
+  }
+  function surface(): void {
+    plan = planSurfacing(random);
+    swimStart = performance.now();
+    surfaced = true;
+    wait = countdown(nextGap(random) * 1000);
+    if (reduceMotion)
+      stillTimer = window.setTimeout(wake, STILL_SECONDS * 1000);
+    wake();
+  }
+  document.addEventListener("visibilitychange", watching);
+
   function wake(): void {
     if (frame === 0 && onScreen && !gone) frame = requestAnimationFrame(render);
   }
   const visibility = new IntersectionObserver(([entry]) => {
     onScreen = entry?.isIntersecting ?? true;
+    watching();
     wake();
   });
   visibility.observe(stage);
@@ -851,6 +914,18 @@ export function raiseIsland(stage: HTMLElement): () => void {
       sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
     if (!reduceMotion) water.lap((now - started) / 1000);
     if (loud && !reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
+    let swimming = false;
+    if (plan) {
+      const seconds = (performance.now() - swimStart) / 1000;
+      swimming = seconds < (reduceMotion ? STILL_SECONDS : SURFACING.seconds);
+      if (swimming)
+        swimmer.pose(reduceMotion ? stillPose(plan) : whalePose(plan, seconds));
+      else {
+        swimmer.hide();
+        plan = undefined;
+        watching();
+      }
+    }
     const moved = controls.update();
     eye.copy(camera.position);
     const glint = glintPoint([eye.x, eye.y, eye.z], BACKLIGHT);
@@ -915,7 +990,13 @@ export function raiseIsland(stage: HTMLElement): () => void {
       li.style.transform = transform;
     });
     // In the "2004" look the water keeps shimmering while the model is on screen, unless motion is reduced.
-    if (t < 1 || controls.autoRotate || moved || (loud && !reduceMotion))
+    if (
+      t < 1 ||
+      controls.autoRotate ||
+      moved ||
+      (loud && !reduceMotion) ||
+      (swimming && !reduceMotion)
+    )
       wake();
     // Otherwise only the boat and the sea's lap move, a pixel or so a second, so a few frames a second are plenty.
     else if (!reduceMotion && drift === 0)
@@ -972,6 +1053,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   stage.addEventListener("island-2004", toggleEra);
 
   stage.toggleAttribute("data-raised", true);
+  watching();
   wake();
 
   return () => {
@@ -982,6 +1064,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
     delete stage.dataset.era;
     cancelAnimationFrame(frame);
     clearTimeout(drift);
+    clearTimeout(whaleTimer);
+    clearTimeout(stillTimer);
+    document.removeEventListener("visibilitychange", watching);
     clearInterval(clock);
     observer.disconnect();
     visibility.disconnect();

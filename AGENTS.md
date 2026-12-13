@@ -188,6 +188,7 @@ Workers static assets reads `public/_headers` and `public/_redirects` natively. 
 - The list that links every place is a native `<details>` ("Browse as a list"), closed at every width, since opening it from a script would move the page. Under a 310px map the plates are hidden and the list is the way in.
 - Typing "2004" restyles the island as a game from that year, with shimmering water, a lens flare and bloom. The bloom code loads only then, and the shimmer is off under reduced motion.
 - The star map egg takes its planets from the landmarks, so a new landmark appears there too.
+- A large animal surfaces in the deep open water (`src/lib/surfacing.ts`): first 20 to 60 seconds after the raise, then minutes apart, with the wait running only while the model is on screen in a visible tab. It is decorative, adds to the frames that draw at full rate for its few seconds, and shows one still shape under reduced motion.
 
 **SEO:** `Layout.astro` accepts `title`, `description`, `image`, `robots` and `type` props, and generates Open Graph tags, Twitter card tags and hand-built JSON-LD.
 
