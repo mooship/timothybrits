@@ -1,13 +1,13 @@
 import { heightAt, LANDMARKS, type Point, traceContours } from "./island";
 
 /**
-The raised island's colour for each contour layer, from the beach to the
+The raised island's colour for each contour layer, from the coast to the
 summit, as token names in tokens.css. The flat map keeps its survey tints.
 */
 export const TERRAIN_LAYERS = [
   "--terrain-1",
   "--terrain-2",
-  "--terrain-3",
+  "--terrain-2",
   "--terrain-3",
   "--terrain-4",
   "--terrain-5",
@@ -139,27 +139,39 @@ export function sunFor(eye: Vec3, [x, z]: Point): Vec3 {
 }
 
 /** Trees grow from just above the waterline to the lower slopes. */
-export const TREE_HEIGHTS = [0.015, 0.26] as const;
+export const TREE_HEIGHTS = [0.03, 0.2] as const;
 const TREE_REACH = 0.24;
-const TREE_GAP = 0.055;
+/** The default space kept between spots, and from every landmark. */
+const SPOT_GAP = 0.055;
 const LANDMARK_GAP = 0.085;
 const STEP = 0.015;
 
-/** Accent trees grow on the gentle middle slopes, above the lowland trees and below the rock. */
-export const ACCENT_TREE_HEIGHTS = [0.2, 0.5] as const;
+/** Tufts of scrub grow on the middle slopes, above the trees and below the bare rock. */
+export const TUFT_HEIGHTS = [0.06, 0.42] as const;
+
+/** Small fields lie on the broad, level terraces of the middle slopes. */
+export const FIELD_HEIGHTS = [0.15, 0.4] as const;
+
+/** Pale flats lie on the coast, clear of the shore line and the first terrace's edge. */
+export const PAN_HEIGHTS = [0.035, 0.095] as const;
 
 /**
-Up to `count` spots for trees near the given points: on land between
-`heights` (low land by default), clear of every landmark, of the
-spots in `avoid` and of each other, nearest first. The same every time.
+Up to `count` spots near the given points: on land between `heights` (low land
+by default), clear of every landmark, of the spots in `avoid` and of each
+other by `gap`, nearest first. The same every time.
 */
-export function treeSpots(
+export function scatterSpots(
   near: readonly Point[],
   count: number,
   {
     heights = TREE_HEIGHTS,
     avoid = [],
-  }: { heights?: readonly [number, number]; avoid?: readonly Point[] } = {}
+    gap = SPOT_GAP,
+  }: {
+    heights?: readonly [number, number];
+    avoid?: readonly Point[];
+    gap?: number;
+  } = {}
 ): Point[] {
   const reach = (x: number, y: number) =>
     Math.min(...near.map(([nx, ny]) => Math.hypot(x - nx, y - ny)));
@@ -174,7 +186,7 @@ export function treeSpots(
         LANDMARKS.every(
           (landmark) =>
             Math.hypot(x - landmark.x, y - landmark.y) > LANDMARK_GAP
-        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > TREE_GAP);
+        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > gap);
       if (clear) candidates.push({ spot: [x, y], distance });
     }
   }
@@ -183,7 +195,7 @@ export function treeSpots(
   for (const { spot } of candidates) {
     if (spots.length === count) break;
     const apart = spots.every(
-      ([sx, sy]) => Math.hypot(spot[0] - sx, spot[1] - sy) > TREE_GAP
+      ([sx, sy]) => Math.hypot(spot[0] - sx, spot[1] - sy) > gap
     );
     if (apart) spots.push(spot);
   }
