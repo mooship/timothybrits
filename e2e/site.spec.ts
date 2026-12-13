@@ -71,6 +71,9 @@ async function settledLabelBoxes(
   return settled;
 }
 
+/** A press that starts WebGL blocks the page while software rendering warms up. */
+const RENDER = { timeout: 30_000 };
+
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 async function scan(page: Page) {
@@ -703,7 +706,7 @@ test.describe("easter eggs", () => {
     const before = await stage.boundingBox();
     await expect(stage.locator("canvas")).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Watch three suns" }).click();
+    await page.getByRole("button", { name: "Watch three suns" }).click(RENDER);
     const stop = page.getByRole("button", { name: "Stop the suns" });
     await expect(stop).toBeVisible();
     await expect(stop).toBeFocused();
@@ -718,7 +721,7 @@ test.describe("easter eggs", () => {
     expect(after?.height).toBe(before?.height);
     expect(await scan(page)).toEqual([]);
 
-    await stop.click();
+    await stop.click(RENDER);
     await expect(stage.locator("canvas")).toHaveCount(0);
     await expect(page.locator(".three-body-sketch")).toBeVisible();
     await expect(
@@ -834,16 +837,15 @@ test.describe("easter eggs", () => {
     await page.goto("/");
     await requireWebgl(page);
     const stage = page.locator("[data-island-stage]");
-    const slow = { timeout: 20_000 };
     await page.keyboard.type("2004");
-    await expect(stage).toHaveAttribute("data-raised", slow);
-    await expect(stage).toHaveAttribute("data-era", "2004", slow);
+    await expect(stage).toHaveAttribute("data-raised", RENDER);
+    await expect(stage).toHaveAttribute("data-era", "2004", RENDER);
     await expect(page.locator(".egg-toast")).toContainText(
       "Bloom: maximum",
-      slow
+      RENDER
     );
     await page.keyboard.type("2004");
-    await expect(stage).not.toHaveAttribute("data-era", slow);
+    await expect(stage).not.toHaveAttribute("data-era", RENDER);
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
@@ -956,16 +958,16 @@ test.describe("the island", () => {
   test("raising the island keeps focus on its button", async ({ page }) => {
     await page.goto("/");
     await requireWebgl(page);
-    await page.getByRole("button", { name: "Raise the island" }).click();
+    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
     const flatten = page.getByRole("button", { name: "Flatten it" });
-    await expect(flatten).toBeFocused();
+    await expect(flatten).toBeFocused(RENDER);
     await expect(page.locator("[data-island-stage]")).toHaveAttribute(
       "data-raised"
     );
-    await flatten.click();
+    await flatten.click(RENDER);
     await expect(
       page.getByRole("button", { name: "Raise the island" })
-    ).toBeFocused();
+    ).toBeFocused(RENDER);
   });
 
   test("raised, the labels stand clear of one another and stay links", async ({
@@ -975,9 +977,9 @@ test.describe("the island", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await requireWebgl(page);
-    await page.getByRole("button", { name: "Raise the island" }).click();
+    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
     const stage = page.locator("[data-island-stage]");
-    await expect(stage).toHaveAttribute("data-raised");
+    await expect(stage).toHaveAttribute("data-raised", RENDER);
     const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
     expect(boxes).toHaveLength(LANDMARKS.length);
     for (let a = 0; a < boxes.length; a++) {
@@ -1003,9 +1005,11 @@ test.describe("the island", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
       await requireWebgl(page);
-      await page.getByRole("button", { name: "Raise the island" }).click();
+      await page
+        .getByRole("button", { name: "Raise the island" })
+        .click(RENDER);
       const stage = page.locator("[data-island-stage]");
-      await expect(stage).toHaveAttribute("data-raised");
+      await expect(stage).toHaveAttribute("data-raised", RENDER);
       const frame = await stage.locator("canvas").boundingBox();
       if (!frame) throw new Error("The raised island has no canvas");
       const boxes = await settledLabelBoxes(stage, { visibleOnly: true });
