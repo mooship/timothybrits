@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { BELLA_LINE, KONAMI } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { LANDMARKS, plateName } from "../src/lib/island";
+import { requireWebgl } from "./helpers";
 
 const PAGES = [
   "/",
@@ -585,13 +586,7 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/shelf");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(
-      !webgl,
-      "this browser has no WebGL 2, so the button stays hidden"
-    );
+    await requireWebgl(page);
     const stage = page.locator("[data-three-body-stage]");
     const before = await stage.boundingBox();
     await expect(stage.locator("canvas")).toHaveCount(0);
@@ -725,10 +720,7 @@ test.describe("easter eggs", () => {
     page,
   }) => {
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
+    await requireWebgl(page);
     const stage = page.locator("[data-island-stage]");
     await page.keyboard.type("2004");
     await expect(stage).toHaveAttribute("data-raised");
@@ -858,10 +850,7 @@ test.describe("the island", () => {
 
   test("raising the island keeps focus on its button", async ({ page }) => {
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
+    await requireWebgl(page);
     await page.getByRole("button", { name: "Raise the island" }).click();
     const flatten = page.getByRole("button", { name: "Flatten it" });
     await expect(flatten).toBeFocused();
@@ -880,10 +869,7 @@ test.describe("the island", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
+    await requireWebgl(page);
     await page.getByRole("button", { name: "Raise the island" }).click();
     const stage = page.locator("[data-island-stage]");
     await expect(stage).toHaveAttribute("data-raised");
@@ -919,10 +905,7 @@ test.describe("the island", () => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/");
-      const webgl = await page.evaluate(
-        () => document.createElement("canvas").getContext("webgl2") !== null
-      );
-      test.skip(!webgl, "WebGL is not available");
+      await requireWebgl(page);
       await page.getByRole("button", { name: "Raise the island" }).click();
       const stage = page.locator("[data-island-stage]");
       await expect(stage).toHaveAttribute("data-raised");
