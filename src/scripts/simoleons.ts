@@ -1,5 +1,5 @@
-import { countUp, formatSimoleons } from "../lib/easter-eggs";
 import { safeStorage } from "../lib/safe-storage";
+import { countUp, formatSimoleons } from "../lib/simoleons";
 
 const KEY = "simoleons";
 let badge: HTMLElement | undefined;

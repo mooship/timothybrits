@@ -1,12 +1,10 @@
 import {
   advanceSequence,
   CHEATS,
-  isPetalSeason,
   isTypingTarget,
   KONAMI,
-  PETAL_PASS_SECONDS,
-  petal,
-} from "../lib/easter-eggs";
+} from "../lib/key-sequence";
+import { isPetalSeason, PETAL_PASS_SECONDS, petal } from "../lib/petals";
 import { safeStorage } from "../lib/safe-storage";
 import { initSoundToggle, play } from "./sound";
 
