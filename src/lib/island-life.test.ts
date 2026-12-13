@@ -6,7 +6,7 @@ import {
   daylight,
   footprint,
   occluded,
-  spreadLabels,
+  placeLabels,
   sunDirection,
 } from "./island-life";
 
@@ -57,29 +57,57 @@ describe("occluded", () => {
   });
 });
 
-describe("spreadLabels", () => {
+describe("placeLabels", () => {
+  const roomy = { width: 1000, height: 1000, margin: 4 };
+  type Label = { x: number; y: number; width: number; height: number };
+  const boxes = (
+    labels: Label[],
+    stalk: number,
+    places: ReturnType<typeof placeLabels>
+  ) =>
+    labels.map((label, i) => {
+      const { lift, shift, below } = places[i] as (typeof places)[number];
+      const left = label.x - label.width / 2 + shift;
+      const top = below
+        ? label.y + stalk + lift
+        : label.y - stalk - lift - label.height;
+      return {
+        left,
+        right: left + label.width,
+        top,
+        bottom: top + label.height,
+      };
+    });
+
   it("leaves labels that do not overlap where they are", () => {
     expect(
-      spreadLabels(
+      placeLabels(
         [
           { x: 100, y: 100, width: 60, height: 20 },
           { x: 300, y: 100, width: 60, height: 20 },
         ],
-        4
+        12,
+        4,
+        roomy
       )
-    ).toEqual([0, 0]);
+    ).toEqual([
+      { lift: 0, shift: 0, below: false },
+      { lift: 0, shift: 0, below: false },
+    ]);
   });
 
   it("lifts the farther of two overlapping labels clear of the nearer", () => {
-    const lifts = spreadLabels(
+    const places = placeLabels(
       [
         { x: 100, y: 90, width: 80, height: 20 },
         { x: 120, y: 100, width: 80, height: 20 },
       ],
-      4
+      0,
+      4,
+      roomy
     );
-    expect(lifts[1]).toBe(0);
-    expect(lifts[0]).toBe(14);
+    expect(places[1]).toEqual({ lift: 0, shift: 0, below: false });
+    expect(places[0]).toEqual({ lift: 14, shift: 0, below: false });
   });
 
   it("stacks three in a row without any of them touching", () => {
@@ -89,23 +117,82 @@ describe("spreadLabels", () => {
       width: 90,
       height: 22,
     }));
-    const lifts = spreadLabels(labels, 4);
-    const boxes = labels.map((label, i) => ({
-      top: label.y - label.height - (lifts[i] as number),
-      bottom: label.y - (lifts[i] as number),
-    }));
-    for (let a = 0; a < boxes.length; a++) {
-      for (let b = a + 1; b < boxes.length; b++) {
-        const one = boxes[a] as { top: number; bottom: number };
-        const two = boxes[b] as { top: number; bottom: number };
+    const placed = boxes(labels, 12, placeLabels(labels, 12, 4, roomy));
+    for (let a = 0; a < placed.length; a++) {
+      for (let b = a + 1; b < placed.length; b++) {
+        const one = placed[a] as (typeof placed)[number];
+        const two = placed[b] as (typeof placed)[number];
         const apart = one.bottom + 4 <= two.top || two.bottom + 4 <= one.top;
         expect(apart).toBe(true);
       }
     }
   });
 
+  it("slides a label in from either side of the frame", () => {
+    const frame = { width: 200, height: 200, margin: 4 };
+    const [left, right] = placeLabels(
+      [
+        { x: 10, y: 100, width: 60, height: 20 },
+        { x: 195, y: 160, width: 60, height: 20 },
+      ],
+      12,
+      4,
+      frame
+    );
+    expect(left?.shift).toBe(24);
+    expect(right?.shift).toBe(-29);
+  });
+
+  it("hangs a label below its landmark when there is no room above", () => {
+    expect(
+      placeLabels([{ x: 100, y: 20, width: 60, height: 20 }], 12, 4, roomy)
+    ).toEqual([{ lift: 0, shift: 0, below: true }]);
+  });
+
+  it("hangs a label below when stacking would push it off the top", () => {
+    const labels = [
+      { x: 100, y: 40, width: 80, height: 20 },
+      { x: 110, y: 41, width: 80, height: 20 },
+    ];
+    const places = placeLabels(labels, 12, 4, roomy);
+    expect(places[1]).toEqual({ lift: 0, shift: 0, below: false });
+    expect(places[0]).toEqual({ lift: 0, shift: 0, below: true });
+  });
+
+  it("keeps every label in a crowded frame inside it", () => {
+    const frame = { width: 160, height: 90, margin: 4 };
+    const labels = [0, 1, 2, 3, 4, 5].map((i) => ({
+      x: 20 + i * 24,
+      y: 10 + ((i * 37) % 80),
+      width: 70,
+      height: 22,
+    }));
+    for (const box of boxes(labels, 12, placeLabels(labels, 12, 4, frame))) {
+      expect(box.left).toBeGreaterThanOrEqual(4);
+      expect(box.right).toBeLessThanOrEqual(156);
+      expect(box.top).toBeGreaterThanOrEqual(4);
+      expect(box.bottom).toBeLessThanOrEqual(86);
+    }
+  });
+
+  it("pins a label wider than the frame to its left margin", () => {
+    const [place] = placeLabels(
+      [{ x: 50, y: 80, width: 120, height: 20 }],
+      12,
+      4,
+      { width: 100, height: 100, margin: 4 }
+    );
+    expect(place?.shift).toBe(14);
+  });
+
+  it("leaves a label whose landmark is off the frame alone", () => {
+    expect(
+      placeLabels([{ x: -50, y: 100, width: 60, height: 20 }], 12, 4, roomy)
+    ).toEqual([{ lift: 0, shift: 0, below: false }]);
+  });
+
   it("returns nothing for no labels", () => {
-    expect(spreadLabels([], 4)).toEqual([]);
+    expect(placeLabels([], 12, 4, roomy)).toEqual([]);
   });
 });
 

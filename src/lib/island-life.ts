@@ -49,7 +49,7 @@ export function occluded(
   return false;
 }
 
-/** A label on screen: centred on x, with its bottom edge at y. */
+/** A label's landmark on screen, at x and y, and the size of its plate. */
 export interface ScreenLabel {
   x: number;
   y: number;
@@ -57,42 +57,96 @@ export interface ScreenLabel {
   height: number;
 }
 
+/** The canvas the labels must stay inside, and how far in from its edges. */
+export interface LabelFrame {
+  width: number;
+  height: number;
+  margin: number;
+}
+
 /**
-How far to lift each label so none overlaps another by less than `gap`. The
-label lowest on the screen, nearest the eye, stays put and the ones behind
-rise above it.
+Where a plate goes: `lift` lengthens its stalk (or shortens it, when negative),
+`shift` slides it sideways off the stalk, and `below` hangs it under the
+landmark when there is no room above.
 */
-export function spreadLabels(
+export interface LabelPlacement {
+  lift: number;
+  shift: number;
+  below: boolean;
+}
+
+interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const clamp = (value: number, low: number, high: number) =>
+  Math.max(low, Math.min(value, high));
+
+/**
+Places each label on a stalk of `stalk` pixels so none overlaps another by
+less than `gap` and every one stays inside the frame. The label lowest on the
+screen, nearest the eye, is placed first; the ones behind rise above it, or
+hang below their landmark where rising would leave the frame. In a frame too
+crowded for that, a label keeps to the frame and may cover another.
+*/
+export function placeLabels(
   labels: readonly ScreenLabel[],
-  gap: number
-): number[] {
-  const lifts = labels.map(() => 0);
+  stalk: number,
+  gap: number,
+  frame: LabelFrame
+): LabelPlacement[] {
+  const { width, height, margin } = frame;
+  const places = labels.map(() => ({ lift: 0, shift: 0, below: false }));
   const order = labels
     .map((label, index) => ({ label, index }))
     .sort((a, b) => b.label.y - a.label.y || a.index - b.index);
-  const placed: { left: number; right: number; top: number; bottom: number }[] =
-    [];
+  const placed: Box[] = [];
   for (const { label, index } of order) {
-    const left = label.x - label.width / 2;
-    const right = label.x + label.width / 2;
-    let bottom = label.y;
-    let moved = true;
-    while (moved) {
-      moved = false;
-      for (const box of placed) {
-        const across = left < box.right + gap && box.left < right + gap;
-        const top = bottom - label.height;
-        const down = top < box.bottom + gap && box.top < bottom + gap;
-        if (across && down) {
-          bottom = box.top - gap;
-          moved = true;
-        }
+    if (label.x < 0 || label.x > width || label.y < 0 || label.y > height)
+      continue;
+    const natural = label.x - label.width / 2;
+    const left = Math.max(
+      margin,
+      Math.min(natural, width - margin - label.width)
+    );
+    const right = left + label.width;
+    const clash = (top: number) =>
+      placed.find(
+        (box) =>
+          left < box.right + gap &&
+          box.left < right + gap &&
+          top < box.bottom + gap &&
+          box.top < top + label.height + gap
+      );
+    const highest = label.y - stalk - label.height;
+    let top = highest;
+    for (let box = clash(top); box; box = clash(top))
+      top = box.top - gap - label.height;
+    let below = false;
+    if (top < margin) {
+      below = true;
+      top = label.y + stalk;
+      for (let box = clash(top); box; box = clash(top)) top = box.bottom + gap;
+      if (top + label.height > height - margin) {
+        below = highest < margin;
+        top = clamp(
+          below ? label.y + stalk : margin,
+          margin,
+          height - margin - label.height
+        );
       }
     }
-    lifts[index] = label.y - bottom;
-    placed.push({ left, right, top: bottom - label.height, bottom });
+    places[index] = {
+      lift: below ? top - label.y - stalk : highest - top,
+      shift: left - natural,
+      below,
+    };
+    placed.push({ left, right, top, bottom: top + label.height });
   }
-  return lifts;
+  return places;
 }
 
 /**

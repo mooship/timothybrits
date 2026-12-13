@@ -918,6 +918,43 @@ test.describe("the island", () => {
     await expect(stage.getByRole("link", { name: /Star Wars/ })).toBeVisible();
   });
 
+  for (const width of [320, 390, 430]) {
+    test(`raised at ${width}px, every label stays inside the canvas`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      const webgl = await page.evaluate(
+        () => document.createElement("canvas").getContext("webgl2") !== null
+      );
+      test.skip(!webgl, "WebGL is not available");
+      await page.getByRole("button", { name: "Raise the island" }).click();
+      const stage = page.locator("[data-island-stage]");
+      await expect(stage).toHaveAttribute("data-raised");
+      await page.waitForTimeout(500);
+      const frame = await stage.locator("canvas").boundingBox();
+      if (!frame) throw new Error("The raised island has no canvas");
+      const boxes = await stage
+        .locator(".island-labels .plate")
+        .evaluateAll((plates) =>
+          plates
+            .filter((plate) => plate.checkVisibility())
+            .map((plate) => {
+              const { left, right, top, bottom } =
+                plate.getBoundingClientRect();
+              return { left, right, top, bottom };
+            })
+        );
+      for (const box of boxes) {
+        expect(box.left).toBeGreaterThanOrEqual(frame.x - 0.5);
+        expect(box.right).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+        expect(box.top).toBeGreaterThanOrEqual(frame.y - 0.5);
+        expect(box.bottom).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
+      }
+    });
+  }
+
   test("without a WebGL context the button explains and hands focus on", async ({
     page,
   }) => {
