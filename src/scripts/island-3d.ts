@@ -68,7 +68,6 @@ import {
   stillPose,
   whalePose,
 } from "../lib/surfacing";
-import { seededRandom } from "../lib/three-body";
 import {
   buildBoat,
   buildCrater,
@@ -848,7 +847,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   while the model is on screen in a visible tab. With motion reduced it shows
   one still shape, once.
   */
-  const random = seededRandom(Math.floor(Math.random() * 2 ** 32));
+  const random = Math.random;
   let wait = countdown(firstDelay(random) * 1000);
   let whaleTimer = 0;
   let stillTimer = 0;

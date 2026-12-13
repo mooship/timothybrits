@@ -49,13 +49,13 @@ export function countdown(milliseconds: number): {
 
 /** How the creature is built and moves, in island units and seconds. */
 export const SURFACING = { seconds: 7.4, travel: 0.04 } as const;
-/** Half the creature's length, nose or tail to its middle. */
+/** How far any part of the creature reaches from its origin: the nose is at +0.072 and the fluke tip at about -0.1 once built at its size. */
 export const BODY_HALF = 0.1;
 /** The reach of one swim from its middle: half the body and half the travel. */
 export const REACH = BODY_HALF + SURFACING.travel / 2;
 /** The nearest a swim's middle may be to the boat's route: the body, the boat's hull and half the travel. */
 export const ROUTE_CLEAR = BODY_HALF + 0.04 + SURFACING.travel / 2;
-/** The nearest a swim's middle may be to a landmark. */
+/** The nearest a swim's middle may be to a landmark: the raised labels stand over the landmarks, so this keeps the swim well clear of them too. */
 const LANDMARK_CLEAR = 0.2;
 /** The back of the island is hidden from the first view, so swims keep in front of this. */
 const FRONT = -0.2;
