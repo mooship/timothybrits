@@ -53,12 +53,6 @@ function whenRaised(event: string, then?: (stage: HTMLElement) => void): void {
 }
 
 const WORDS: Record<string, () => void> = {
-  1968() {
-    void import("./globe").then(({ showGlobe }) => {
-      if (!showGlobe(still)) return;
-      void import("./toast").then(({ say }) => say("The world in 1968"));
-    });
-  },
   2004() {
     whenRaised("island-2004", (stage) => {
       if (stage.dataset.era !== "2004") return;
