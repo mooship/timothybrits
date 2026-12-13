@@ -7,6 +7,7 @@ import {
   PETAL_PASS_SECONDS,
   petal,
 } from "../lib/easter-eggs";
+import { safeStorage } from "../lib/safe-storage";
 import { initSoundToggle, play } from "./sound";
 
 console.log(
@@ -102,14 +103,12 @@ document.addEventListener("keydown", (event) => {
 const PETALS = 14;
 const PETALS_KEY = "timothybrits:petals";
 
+const session = safeStorage(() => sessionStorage);
+
 /** True the first time it is asked in a browser session, and when storage is off. */
 function firstThisSession(key: string): boolean {
-  try {
-    if (sessionStorage.getItem(key)) return false;
-    sessionStorage.setItem(key, "1");
-  } catch {
-    // Without storage every page gets its one short pass.
-  }
+  if (session.get(key)) return false;
+  session.set(key, "1");
   return true;
 }
 
