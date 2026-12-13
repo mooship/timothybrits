@@ -936,20 +936,14 @@ test.describe("the island", () => {
     );
   });
 
-  test("visited places get a tick and nothing is greyed out", async ({
+  test("the island keeps no record of visits and greys nothing out", async ({
     page,
   }) => {
     await page.goto("/work");
     await page.goto("/");
-    await expect(page.locator("[data-explored]")).toHaveText(
-      `Explored 1 of ${LANDMARKS.length}`
-    );
-    const harbour = page.locator('.island-list [data-place="harbour"]');
-    await expect(harbour).toHaveClass(/visited/);
-    await expect(harbour.locator(".tick")).toBeVisible();
-    await expect(
-      page.locator('.island-list [data-place="library"] .tick')
-    ).toBeHidden();
+    await expect(page.getByText(/Explored \d+ of/)).toHaveCount(0);
+    await expect(page.locator(".island .visited")).toHaveCount(0);
+    await expect(page.locator(".island")).not.toContainText("✓");
     await expect(page.locator("[data-fog]")).toHaveCount(0);
     for (const plate of await page.locator(".plate").all()) {
       await expect(plate).toHaveCSS("opacity", "1");

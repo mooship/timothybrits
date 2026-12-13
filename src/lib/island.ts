@@ -545,45 +545,6 @@ export function boxesOverlap(a: Box, b: Box): boolean {
   );
 }
 
-/**
-The landmark a page belongs to, for the explored count: a visit to any page
-under a landmark's address marks it visited. `/shelf` pages match on the hash, which
-the server never sees, so the caller passes `location.hash` too.
-*/
-export function landmarkForPath(
-  pathname: string,
-  hash = ""
-): string | undefined {
-  const here = `${pathname}${hash}`;
-  const match = LANDMARKS.find(({ href }) => {
-    if (href.includes("#")) return here === href;
-    return pathname === href || pathname.startsWith(`${href}/`);
-  });
-  return match?.id;
-}
-
-/** Where visited landmarks are kept, in this browser only. */
-export const VISITS_KEY = "island-visits";
-
-/** The stored list of visited landmarks, ignoring anything unrecognised. */
-export function parseVisited(raw: string | null): Set<string> {
-  const ids = new Set(LANDMARKS.map(({ id }) => id));
-  if (!raw) return new Set();
-  return new Set(raw.split(",").filter((id) => ids.has(id)));
-}
-
-/** Adds a visit and returns the value to store. */
-export function recordVisit(raw: string | null, id: string): string {
-  const visited = parseVisited(raw);
-  visited.add(id);
-  return [...parseVisited([...visited].join(","))].sort().join(",");
-}
-
-/** "Explored 3 of 9", for the sheet strip. */
-export function exploredLabel(visited: ReadonlySet<string>): string {
-  return `Explored ${visited.size} of ${LANDMARKS.length}`;
-}
-
 /** Every landmark that lives on a page, matching its address without the anchor. */
 export function pageLandmarks(pathname: string): Landmark[] {
   const path = pathname.replace(/\/+$/, "") || "/";
