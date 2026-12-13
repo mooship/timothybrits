@@ -758,7 +758,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   transform, which the browser can do without laying the page out again. It
   stands on a stalk over its landmark, or hangs from one under it near the top
   of the canvas (--stalk, --shift, data-below), so no label covers another or
-  leaves the canvas; one whose landmark a hill hides is dimmed (data-behind)
+  leaves the canvas; one whose landmark a hill hides is marked data-behind
   but still takes focus.
   */
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
