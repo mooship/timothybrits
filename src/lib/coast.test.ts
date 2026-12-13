@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 import {
-  BLOOM_HEIGHTS,
+  ACCENT_TREE_HEIGHTS,
   glintPoint,
   LAP,
-  PALM_HEIGHTS,
-  palmSpots,
   SHORE_BANDS,
   SHORE_REACH,
   shoreDistances,
   sunFor,
-  TROPIC_LAYERS,
-} from "./tropic";
+  TERRAIN_LAYERS,
+  TREE_HEIGHTS,
+  treeSpots,
+} from "./coast";
+import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 
-describe("TROPIC_LAYERS", () => {
+describe("TERRAIN_LAYERS", () => {
   it("names one colour for each contour layer, from the beach up", () => {
-    expect(TROPIC_LAYERS).toHaveLength(LEVELS.length);
-    expect(TROPIC_LAYERS[0]).toBe("--tropic-sand");
-    expect(TROPIC_LAYERS.at(-1)).toBe("--tropic-peak");
+    expect(TERRAIN_LAYERS).toHaveLength(LEVELS.length);
+    expect(TERRAIN_LAYERS[0]).toBe("--terrain-1");
+    expect(TERRAIN_LAYERS.at(-1)).toBe("--terrain-6");
   });
 });
 
@@ -109,22 +109,22 @@ describe("sunFor", () => {
   });
 });
 
-describe("palmSpots", () => {
+describe("treeSpots", () => {
   const harbour = LANDMARKS.find((l) => l.id === "harbour");
   if (!harbour) throw new Error("The map has no harbour");
   const near: Point[] = [[harbour.x, harbour.y]];
-  const spots = palmSpots(near, 5);
+  const spots = treeSpots(near, 5);
 
-  it("finds the number of palms asked for, and the same ones every time", () => {
+  it("finds the number of trees asked for, and the same ones every time", () => {
     expect(spots).toHaveLength(5);
-    expect(palmSpots(near, 5)).toEqual(spots);
+    expect(treeSpots(near, 5)).toEqual(spots);
   });
 
   it("plants them on low land near the places asked for", () => {
     for (const [x, y] of spots) {
       const height = heightAt(x, y);
-      expect(height).toBeGreaterThanOrEqual(PALM_HEIGHTS[0]);
-      expect(height).toBeLessThanOrEqual(PALM_HEIGHTS[1]);
+      expect(height).toBeGreaterThanOrEqual(TREE_HEIGHTS[0]);
+      expect(height).toBeLessThanOrEqual(TREE_HEIGHTS[1]);
       expect(Math.hypot(x - harbour.x, y - harbour.y)).toBeLessThan(0.25);
     }
   });
@@ -143,23 +143,25 @@ describe("palmSpots", () => {
   });
 
   it("finds none in open water", () => {
-    expect(palmSpots([[0.95, 0.65]], 3)).toEqual([]);
+    expect(treeSpots([[0.95, 0.65]], 3)).toEqual([]);
   });
 
   it("grows trees in another band of height when asked", () => {
     const camp = LANDMARKS.find((l) => l.id === "camp");
     if (!camp) throw new Error("The map has no camp");
-    const blooms = palmSpots([[camp.x, camp.y]], 3, { heights: BLOOM_HEIGHTS });
-    expect(blooms).toHaveLength(3);
-    for (const [x, y] of blooms) {
+    const accents = treeSpots([[camp.x, camp.y]], 3, {
+      heights: ACCENT_TREE_HEIGHTS,
+    });
+    expect(accents).toHaveLength(3);
+    for (const [x, y] of accents) {
       const height = heightAt(x, y);
-      expect(height).toBeGreaterThanOrEqual(BLOOM_HEIGHTS[0]);
-      expect(height).toBeLessThanOrEqual(BLOOM_HEIGHTS[1]);
+      expect(height).toBeGreaterThanOrEqual(ACCENT_TREE_HEIGHTS[0]);
+      expect(height).toBeLessThanOrEqual(ACCENT_TREE_HEIGHTS[1]);
     }
   });
 
   it("keeps clear of the spots it is told to avoid", () => {
-    const others = palmSpots(near, 5, { avoid: spots });
+    const others = treeSpots(near, 5, { avoid: spots });
     for (const [x, y] of others) {
       for (const [ax, ay] of spots) {
         expect(Math.hypot(x - ax, y - ay)).toBeGreaterThan(0.05);

@@ -4,14 +4,14 @@ import { heightAt, LANDMARKS, type Point, traceContours } from "./island";
 The raised island's colour for each contour layer, from the beach to the
 summit, as token names in tokens.css. The flat map keeps its survey tints.
 */
-export const TROPIC_LAYERS = [
-  "--tropic-sand",
-  "--tropic-grass",
-  "--tropic-jungle",
-  "--tropic-jungle",
-  "--tropic-canopy",
-  "--tropic-rock",
-  "--tropic-peak",
+export const TERRAIN_LAYERS = [
+  "--terrain-1",
+  "--terrain-2",
+  "--terrain-3",
+  "--terrain-3",
+  "--terrain-4",
+  "--terrain-5",
+  "--terrain-6",
 ] as const;
 
 /**
@@ -138,26 +138,26 @@ export function sunFor(eye: Vec3, [x, z]: Point): Vec3 {
   return [direction[0] / length, direction[1] / length, direction[2] / length];
 }
 
-/** Palms grow from just above the waterline to the lower slopes. */
-export const PALM_HEIGHTS = [0.015, 0.26] as const;
-const PALM_REACH = 0.24;
-const PALM_GAP = 0.055;
+/** Trees grow from just above the waterline to the lower slopes. */
+export const TREE_HEIGHTS = [0.015, 0.26] as const;
+const TREE_REACH = 0.24;
+const TREE_GAP = 0.055;
 const LANDMARK_GAP = 0.085;
 const STEP = 0.015;
 
-/** Jacarandas grow on the gentle middle slopes, above the palms and below the rock. */
-export const BLOOM_HEIGHTS = [0.2, 0.5] as const;
+/** Accent trees grow on the gentle middle slopes, above the lowland trees and below the rock. */
+export const ACCENT_TREE_HEIGHTS = [0.2, 0.5] as const;
 
 /**
 Up to `count` spots for trees near the given points: on land between
-`heights` (low land for palms by default), clear of every landmark, of the
+`heights` (low land by default), clear of every landmark, of the
 spots in `avoid` and of each other, nearest first. The same every time.
 */
-export function palmSpots(
+export function treeSpots(
   near: readonly Point[],
   count: number,
   {
-    heights = PALM_HEIGHTS,
+    heights = TREE_HEIGHTS,
     avoid = [],
   }: { heights?: readonly [number, number]; avoid?: readonly Point[] } = {}
 ): Point[] {
@@ -167,14 +167,14 @@ export function palmSpots(
   for (let x = -1; x <= 1; x += STEP) {
     for (let y = -0.7; y <= 0.7; y += STEP) {
       const distance = reach(x, y);
-      if (distance > PALM_REACH) continue;
+      if (distance > TREE_REACH) continue;
       const height = heightAt(x, y);
       if (height < heights[0] || height > heights[1]) continue;
       const clear =
         LANDMARKS.every(
           (landmark) =>
             Math.hypot(x - landmark.x, y - landmark.y) > LANDMARK_GAP
-        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > PALM_GAP);
+        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > TREE_GAP);
       if (clear) candidates.push({ spot: [x, y], distance });
     }
   }
@@ -183,7 +183,7 @@ export function palmSpots(
   for (const { spot } of candidates) {
     if (spots.length === count) break;
     const apart = spots.every(
-      ([sx, sy]) => Math.hypot(spot[0] - sx, spot[1] - sy) > PALM_GAP
+      ([sx, sy]) => Math.hypot(spot[0] - sx, spot[1] - sy) > TREE_GAP
     );
     if (apart) spots.push(spot);
   }

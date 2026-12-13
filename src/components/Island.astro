@@ -149,12 +149,12 @@ const places = LANDMARKS.map((landmark) => {
             </g>
             {place.id === "house" && (
               // biome-ignore lint/a11y/noAriaHiddenOnFocusable: an SVG group never takes focus; this keeps the drawing out of the accessibility tree even if the map's own aria-hidden goes
-              <g class="plumbob no-print" aria-hidden="true" data-plumbob>
-                <g class="plumbob-bob">
-                  <g class="plumbob-spin">
+              <g class="marker no-print" aria-hidden="true" data-marker>
+                <g class="marker-bob">
+                  <g class="marker-spin">
                     <path d="M0-26L-4.5-18L0-12Z" />
                     <path d="M0-26L4.5-18L0-12Z" />
-                    <path class="plumbob-shade" d="M0-26L4.5-18L0-12Z" />
+                    <path class="marker-shade" d="M0-26L4.5-18L0-12Z" />
                   </g>
                 </g>
               </g>
@@ -408,79 +408,79 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   /*
-  A plumbob over the house, like the one over a Sim's head. The spin is faked
+  A marker over the house. The spin is faked
   by flipping it across its own width. It turns twice when the page opens and
   then rests, and turns again, glowing, while the house's plate or list link
   is pointed at or focused.
   */
-  .landmark .plumbob path {
-    fill: var(--plumbob);
+  .landmark .marker path {
+    fill: var(--marker);
     stroke: var(--ink);
     stroke-width: 0.8;
   }
 
-  .landmark .plumbob .plumbob-shade {
+  .landmark .marker .marker-shade {
     fill: var(--ink);
     stroke: none;
     opacity: 0.22;
   }
 
-  .plumbob {
+  .marker {
     transition: filter 0.2s ease;
   }
 
-  .plumbob-bob,
-  .plumbob-spin {
+  .marker-bob,
+  .marker-spin {
     transform-box: fill-box;
     transform-origin: center;
   }
 
-  .island:has([data-place="house"] a:hover) .plumbob,
-  .island:has([data-place="house"] a:focus-visible) .plumbob {
-    filter: drop-shadow(0 0 2px var(--plumbob)) drop-shadow(0 0 5px var(--plumbob));
+  .island:has([data-place="house"] a:hover) .marker,
+  .island:has([data-place="house"] a:focus-visible) .marker {
+    filter: drop-shadow(0 0 2px var(--marker)) drop-shadow(0 0 5px var(--marker));
   }
 
-  .island:has([data-place="house"] a:hover) .landmark .plumbob path,
-  .island:has([data-place="house"] a:focus-visible) .landmark .plumbob path {
+  .island:has([data-place="house"] a:hover) .landmark .marker path,
+  .island:has([data-place="house"] a:focus-visible) .landmark .marker path {
     stroke-width: 1.3;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .plumbob-spin {
-      animation: plumbob-spin 5s ease-in-out 2;
+    .marker-spin {
+      animation: marker-spin 5s ease-in-out 2;
     }
 
-    .plumbob-bob {
-      animation: plumbob-bob 2.5s ease-in-out 4 alternate;
+    .marker-bob {
+      animation: marker-bob 2.5s ease-in-out 4 alternate;
     }
 
-    .island:has([data-place="house"] a:hover) .plumbob-spin,
-    .island:has([data-place="house"] a:focus-visible) .plumbob-spin {
-      animation: plumbob-turn 2.5s ease-in-out 1;
+    .island:has([data-place="house"] a:hover) .marker-spin,
+    .island:has([data-place="house"] a:focus-visible) .marker-spin {
+      animation: marker-turn 2.5s ease-in-out 1;
     }
   }
 
-  @keyframes plumbob-spin {
+  @keyframes marker-spin {
     50% {
       transform: scaleX(-1);
     }
   }
 
   /* The same turn under another name, so pointing at the house starts it afresh. */
-  @keyframes plumbob-turn {
+  @keyframes marker-turn {
     50% {
       transform: scaleX(-1);
     }
   }
 
-  @keyframes plumbob-bob {
+  @keyframes marker-bob {
     to {
       transform: translateY(-1.5px);
     }
   }
 
   .landmark-shadow {
-    fill: var(--bloom);
+    fill: var(--accent-tint);
     opacity: 0.6;
   }
 
@@ -667,7 +667,7 @@ const places = LANDMARKS.map((landmark) => {
   .plate:focus-visible {
     border-color: var(--link);
     color: var(--link);
-    background: color-mix(in srgb, var(--bloom) 25%, var(--paper));
+    background: color-mix(in srgb, var(--accent-tint) 25%, var(--paper));
   }
 
   .island-legend {

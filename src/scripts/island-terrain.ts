@@ -21,8 +21,8 @@ import {
   Vector3,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
+import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
 import { ISLAND_DEPTH, type Point } from "../lib/island";
-import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/tropic";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -180,19 +180,19 @@ export function buildWater(colours: WaterColours): {
   return { mesh, swell, shore, lap, glint };
 }
 
-const PALM_HEIGHT = 0.068;
+const TREE_HEIGHT = 0.068;
 
-/** Low-poly palms: a leaning trunk and six drooping fronds, turned and sized a little differently each. */
-export function buildPalms(
+/** Low-poly trees: a leaning trunk and six drooping fronds, turned and sized a little differently each. */
+export function buildTrees(
   spots: readonly Point[],
   trunk: Material,
   frond: Material
-): { palms: Group[]; dispose(): void } {
+): { trees: Group[]; dispose(): void } {
   const trunkGeometry = new TubeGeometry(
     new QuadraticBezierCurve3(
       new Vector3(0, 0, 0),
-      new Vector3(0, PALM_HEIGHT * 0.55, 0),
-      new Vector3(0.016, PALM_HEIGHT, 0)
+      new Vector3(0, TREE_HEIGHT * 0.55, 0),
+      new Vector3(0.016, TREE_HEIGHT, 0)
     ),
     5,
     0.0032,
@@ -203,24 +203,24 @@ export function buildPalms(
     .translate(0, 0.025, 0)
     .scale(1, 1, 0.3)
     .rotateZ(-1.95);
-  const palms = spots.map((_, index) => {
-    const palm = new Group();
+  const trees = spots.map((_, index) => {
+    const tree = new Group();
     const stem = new Mesh(trunkGeometry, trunk);
     stem.castShadow = true;
-    palm.add(stem);
+    tree.add(stem);
     for (let i = 0; i < 6; i++) {
       const leaf = new Mesh(frondGeometry, frond);
-      leaf.position.set(0.016, PALM_HEIGHT, 0);
+      leaf.position.set(0.016, TREE_HEIGHT, 0);
       leaf.rotation.y = (i * Math.PI) / 3 + index;
       leaf.castShadow = true;
-      palm.add(leaf);
+      tree.add(leaf);
     }
-    palm.rotation.y = index * 2.4;
-    palm.scale.setScalar(0.85 + ((index * 0.37) % 1) * 0.3);
-    return palm;
+    tree.rotation.y = index * 2.4;
+    tree.scale.setScalar(0.85 + ((index * 0.37) % 1) * 0.3);
+    return tree;
   });
   return {
-    palms,
+    trees,
     dispose() {
       trunkGeometry.dispose();
       frondGeometry.dispose();
@@ -228,29 +228,29 @@ export function buildPalms(
   };
 }
 
-const BLOOM_HEIGHT = 0.05;
+const ACCENT_TREE_HEIGHT = 0.05;
 
 /**
-Jacarandas: a short trunk under a wide, flat crown of purple, the way they
-stand over Pretoria's streets in October. Each is turned and sized a little
-differently.
+Accent trees: a short trunk under a wide, flat crown in the accent tint, the
+way they stand over Pretoria's streets in October. Each is turned and sized a
+little differently.
 */
-export function buildJacarandas(
+export function buildAccentTrees(
   spots: readonly Point[],
   trunk: Material,
-  bloom: Material
+  foliage: Material
 ): { trees: Group[]; dispose(): void } {
   const trunkGeometry = new CylinderGeometry(
     0.0026,
     0.0042,
-    BLOOM_HEIGHT,
+    ACCENT_TREE_HEIGHT,
     5
-  ).translate(0, BLOOM_HEIGHT / 2, 0);
+  ).translate(0, ACCENT_TREE_HEIGHT / 2, 0);
   const crownGeometry = new IcosahedronGeometry(0.026, 0).scale(1, 0.5, 1);
   const crown = [
-    [0, BLOOM_HEIGHT, 0, 1],
-    [0.016, BLOOM_HEIGHT - 0.006, 0.008, 0.7],
-    [-0.014, BLOOM_HEIGHT - 0.004, -0.01, 0.75],
+    [0, ACCENT_TREE_HEIGHT, 0, 1],
+    [0.016, ACCENT_TREE_HEIGHT - 0.006, 0.008, 0.7],
+    [-0.014, ACCENT_TREE_HEIGHT - 0.004, -0.01, 0.75],
   ] as const;
   const trees = spots.map((_, index) => {
     const tree = new Group();
@@ -258,7 +258,7 @@ export function buildJacarandas(
     stem.castShadow = true;
     tree.add(stem);
     for (const [x, y, z, size] of crown) {
-      const puff = new Mesh(crownGeometry, bloom);
+      const puff = new Mesh(crownGeometry, foliage);
       puff.position.set(x, y, z);
       puff.scale.setScalar(size);
       puff.castShadow = true;

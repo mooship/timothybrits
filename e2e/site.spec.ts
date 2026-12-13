@@ -519,7 +519,7 @@ test.describe("easter eggs", () => {
     await expect(page.locator("[data-simoleons]")).toHaveCount(0);
   });
 
-  test("jacaranda petals fall in season only, and not with reduced motion", async ({
+  test("petals fall in season only, and not with reduced motion", async ({
     browser,
   }) => {
     const visit = async (
@@ -619,21 +619,21 @@ test.describe("easter eggs", () => {
     ).toBeFocused();
   });
 
-  test("a plumbob hovers over the island's house and glows when the house is pointed at", async ({
+  test("a marker hovers over the island's house and glows when the house is pointed at", async ({
     page,
   }) => {
     await page.goto("/");
     const house = page.locator('[data-landmark="house"]');
-    const plumbob = house.locator("[data-plumbob]");
-    await expect(plumbob).toHaveCount(1);
-    await expect(plumbob).toHaveAttribute("aria-hidden", "true");
-    await expect(plumbob).toHaveClass(/no-print/);
+    const marker = house.locator("[data-marker]");
+    await expect(marker).toHaveCount(1);
+    await expect(marker).toHaveAttribute("aria-hidden", "true");
+    await expect(marker).toHaveClass(/no-print/);
 
     const walls = await house
       .locator(".landmark-body path")
       .first()
       .boundingBox();
-    const gem = await plumbob.boundingBox();
+    const gem = await marker.boundingBox();
     expect(walls).not.toBeNull();
     expect(gem).not.toBeNull();
     if (walls && gem) {
@@ -643,31 +643,31 @@ test.describe("easter eggs", () => {
       ).toBeLessThan(3);
     }
 
-    await expect(plumbob).toHaveCSS("filter", "none");
+    await expect(marker).toHaveCSS("filter", "none");
     await page.getByText("Browse as a list").click();
     await page.locator('.island-list [data-place="house"] a').hover();
-    await expect(plumbob).toHaveCSS("filter", /drop-shadow/);
+    await expect(marker).toHaveCSS("filter", /drop-shadow/);
   });
 
-  test("the plumbob turns a couple of times and then rests", async ({
+  test("the marker turns a couple of times and then rests", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.locator(".plumbob-spin")).toHaveCSS(
+    await expect(page.locator(".marker-spin")).toHaveCSS(
       "animation-iteration-count",
       "2"
     );
-    await expect(page.locator(".plumbob-bob")).toHaveCSS(
+    await expect(page.locator(".marker-bob")).toHaveCSS(
       "animation-iteration-count",
       "4"
     );
   });
 
-  test("the plumbob holds still with reduced motion", async ({ browser }) => {
+  test("the marker holds still with reduced motion", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/");
-    await expect(page.locator(".plumbob-spin")).toHaveCSS(
+    await expect(page.locator(".marker-spin")).toHaveCSS(
       "animation-name",
       "none"
     );
