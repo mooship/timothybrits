@@ -187,16 +187,6 @@ overrides:
 importers:
 
   .:
-    dependencies:
-      '@fontsource/jetbrains-mono':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/newsreader':
-        specifier: 5.3.1
-        version: 5.3.1
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
     devDependencies:
       '@astrojs/cloudflare':
         specifier: 15.0.0-beta.6
@@ -225,6 +215,12 @@ importers:
       '@eslint/markdown':
         specifier: ^9.0.0
         version: 9.0.0(supports-color@10.2.2)
+      '@fontsource/jetbrains-mono':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/newsreader':
+        specifier: 5.3.1
+        version: 5.3.1
       '@lhci/cli':
         specifier: ^0.16.1
         version: 0.16.1(@types/node@26.6.11)(supports-color@10.2.2)
@@ -297,6 +293,9 @@ importers:
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.11)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
       typescript:
         specifier: 7.1.0-beta
         version: 7.1.0-beta
