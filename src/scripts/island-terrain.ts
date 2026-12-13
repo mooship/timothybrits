@@ -28,8 +28,9 @@ import {
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
-import { ISLAND_DEPTH, type Point } from "../lib/island";
+import type { Point } from "../lib/geometry";
 import type { Pose } from "../lib/surfacing";
+import { ISLAND_DEPTH } from "../lib/terrain";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");

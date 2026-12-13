@@ -1,5 +1,7 @@
-import { DEPTHS, heightAt, LANDMARKS, type Point } from "./island";
+import type { Point } from "./geometry";
 import { boatAt } from "./island-life";
+import { LANDMARKS } from "./landmarks";
+import { DEPTHS, heightAt } from "./terrain";
 
 /** Seconds after the island is raised that the first surfacing comes, so most visitors who linger see it. */
 export const FIRST_WINDOW = [20, 60] as const;

@@ -13,7 +13,9 @@ import {
   TREE_HEIGHTS,
   TUFT_HEIGHTS,
 } from "./coast";
-import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
+import type { Point } from "./geometry";
+import { LANDMARKS } from "./landmarks";
+import { heightAt, LEVELS } from "./terrain";
 
 describe("TERRAIN_LAYERS", () => {
   it("names one colour for each contour layer, from the coast up", () => {

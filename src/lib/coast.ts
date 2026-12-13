@@ -1,4 +1,7 @@
-import { heightAt, LANDMARKS, type Point, traceContours } from "./island";
+import { traceContours } from "./contours";
+import type { Point } from "./geometry";
+import { LANDMARKS } from "./landmarks";
+import { heightAt } from "./terrain";
 
 /**
 The raised island's colour for each contour layer, from the coast to the

@@ -38,17 +38,8 @@ import {
   TUFT_HEIGHTS,
   type Vec3,
 } from "../lib/coast";
-import {
-  heightAt,
-  ISLAND_DEPTH,
-  LANDMARKS,
-  type LandmarkIcon,
-  LEVELS,
-  type Point,
-  SUMMIT,
-  terraceAt,
-  traceContours,
-} from "../lib/island";
+import { traceContours } from "../lib/contours";
+import type { Point } from "../lib/geometry";
 import {
   BOAT_ROUTE,
   boatAt,
@@ -58,6 +49,7 @@ import {
   placeLabels,
   sunDirection,
 } from "../lib/island-life";
+import { LANDMARKS, type LandmarkIcon } from "../lib/landmarks";
 import {
   countdown,
   firstDelay,
@@ -68,6 +60,13 @@ import {
   stillPose,
   whalePose,
 } from "../lib/surfacing";
+import {
+  heightAt,
+  ISLAND_DEPTH,
+  LEVELS,
+  SUMMIT,
+  terraceAt,
+} from "../lib/terrain";
 import {
   buildBoat,
   buildCrater,

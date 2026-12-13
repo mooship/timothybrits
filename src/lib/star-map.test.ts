@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LANDMARKS } from "./island";
+import { LANDMARKS } from "./landmarks";
 import { planetAt, planetLayout, starField } from "./star-map";
 
 describe("planetLayout", () => {

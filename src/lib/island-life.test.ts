@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { heightAt, LANDMARKS, terraceAt } from "./island";
 import {
   BOAT_ROUTE,
   boatAt,
@@ -9,6 +8,8 @@ import {
   placeLabels,
   sunDirection,
 } from "./island-life";
+import { LANDMARKS } from "./landmarks";
+import { heightAt, terraceAt } from "./terrain";
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 /** A time in Pretoria (UTC+2) on a given day, as a Date. */

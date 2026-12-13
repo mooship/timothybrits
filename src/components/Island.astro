@@ -1,15 +1,13 @@
 ---
 import {
   contourPaths,
-  DEPTHS,
-  LANDMARK_ICONS,
-  LANDMARKS,
-  LEVELS,
   MAP_HEIGHT,
   MAP_WIDTH,
   MINOR_LEVELS,
   toMap,
-} from "../lib/island";
+} from "../lib/contours";
+import { LANDMARK_ICONS, LANDMARKS } from "../lib/landmarks";
+import { DEPTHS, LEVELS } from "../lib/terrain";
 
 /**
 The island on the home page: a contour map drawn from the same height field
@@ -491,9 +489,9 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   /*
-  Each plate sits on the side of its pictogram that island.ts picked, and
-  island.test.ts checks that every plate stays on land and clear of the
-  others. --clear is the pictogram's half-width (MARK_RADIUS, 2.25% of the
+  Each plate sits on the side of its pictogram that landmarks.ts picked, and
+  landmarks.test.ts checks that every plate stays on land and clear of the
+  others. --clear is the pictogram's half-width (MARK_RADIUS in that test, 2.25% of the
   map's width) plus PLATE_GAP. Below FULL_PLATE_WIDTH the plate shows one
   short word at MIN_PLATE_HEIGHT, a 24px target; from there up, the name and
   what it opens. Under 310px (a phone narrower than 360px) the plates cannot

@@ -1,5 +1,6 @@
 import type { Vec3 } from "./coast";
-import { heightAt, type Point, terraceAt } from "./island";
+import type { Point } from "./geometry";
+import { heightAt, terraceAt } from "./terrain";
 
 /**
 The lowest and highest terrace under a building of the given radius centred on
