@@ -569,14 +569,13 @@ const places = LANDMARKS.map((landmark) => {
   Raised, each plate stands on a stalk with a dot on its landmark's roof.
   island-3d.ts sets the stalk's length (--stalk), slides the plate sideways to
   keep it inside the canvas (--shift), hangs it below the landmark where there
-  is no room above (data-below), and dims one whose landmark is behind a hill
-  (data-behind); a dim plate still takes focus, and comes back in full on
-  hover or focus.
+  is no room above (data-below). A plate whose landmark is behind a hill
+  (data-behind) keeps its full contrast and shows it with a dashed stalk and a
+  hollow dot instead.
   */
   .island-stage[data-raised] .island-labels li {
     --stalk: 12px;
     --shift: 0px;
-    transition: opacity 0.25s;
   }
 
   .island-stage[data-raised] .island-labels li::before,
@@ -617,13 +616,16 @@ const places = LANDMARKS.map((landmark) => {
     transform: translate(calc(-50% + var(--shift)), var(--stalk));
   }
 
-  .island-stage[data-raised] .island-labels li[data-behind] {
-    opacity: 0.4;
+  .island-stage[data-raised] .island-labels li[data-behind]::before {
+    box-sizing: border-box;
+    background: none;
+    border-left: 1px dashed var(--pin);
   }
 
-  .island-stage[data-raised] .island-labels li[data-behind]:hover,
-  .island-stage[data-raised] .island-labels li[data-behind]:focus-within {
-    opacity: 1;
+  .island-stage[data-raised] .island-labels li[data-behind]::after {
+    box-sizing: border-box;
+    background: var(--paper);
+    border: 1px solid var(--pin);
   }
 
   .plate-short,

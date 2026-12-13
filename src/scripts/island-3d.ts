@@ -352,15 +352,15 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
   return group;
 }
 
-const COTTAGE_WALL = new BoxGeometry(S * 2.6, S * 1.7, S * 2.2).translate(
+const COTTAGE_WALL = new BoxGeometry(S * 2.8, S * 2.1, S * 2.4).translate(
   0,
-  S * 0.85,
+  S * 1.05,
   0
 );
-const COTTAGE_ROOF = new ConeGeometry(S * 2, S * 1.1, 4, 1)
+const COTTAGE_ROOF = new ConeGeometry(S * 1.9, S * 0.8, 4, 1)
   .rotateY(Math.PI / 4)
-  .scale(1, 1, 0.84)
-  .translate(0, S * 2.25, 0);
+  .scale(1, 1, 0.86)
+  .translate(0, S * 2.5, 0);
 
 /** A small house in a wash, under a tiled hip roof, turned to face a different way each time. */
 function cottage(wash: Material, roof: Material, index: number): Group {
@@ -657,7 +657,14 @@ export function raiseIsland(stage: HTMLElement): () => void {
     COTTAGES,
     0.02
   );
-  const washes = [kit.wall, ...kit.washes];
+  const washes = [
+    kit.wall,
+    kit.washes[0],
+    kit.wall,
+    kit.washes[1],
+    kit.wall,
+    kit.washes[2],
+  ] as Material[];
   cottageSpots.forEach((spot, index) => {
     const wash = washes[index % washes.length] as Material;
     plant(`cottage-${index}`, cottage(wash, kit.roof, index), spot);
@@ -751,7 +758,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   transform, which the browser can do without laying the page out again. It
   stands on a stalk over its landmark, or hangs from one under it near the top
   of the canvas (--stalk, --shift, data-below), so no label covers another or
-  leaves the canvas; one whose landmark a hill hides is dimmed (data-behind)
+  leaves the canvas; one whose landmark a hill hides is marked data-behind
   but still takes focus.
   */
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
@@ -865,7 +872,12 @@ export function raiseIsland(stage: HTMLElement): () => void {
       const top = tops.get(id);
       if (!base || !top) return { x: -1e4, y: -1e4, behind: false, index };
       const y = base.y * eased + (top.y - base.y);
-      const behind = occluded([eye.x, eye.y, eye.z], [top.x, y, top.z], ground);
+      const behind = occluded(
+        [eye.x, eye.y, eye.z],
+        [top.x, y, top.z],
+        ground,
+        160
+      );
       projected.set(top.x, y, top.z).project(camera);
       return {
         x: ((projected.x + 1) / 2) * width,
