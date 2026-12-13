@@ -41,8 +41,8 @@ describe("contours", () => {
   });
 
   it("resolves both saddle cases without dropping a ring", () => {
-    for (const level of [0.2, 0.3, 0.4, 0.5]) {
-      for (const columns of [24, 31, 47]) {
+    for (const level of [0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]) {
+      for (const columns of [24, 31, 47, 60, 75, 90, 113]) {
         expect(traceContours(level, columns).length).toBeGreaterThan(0);
       }
     }

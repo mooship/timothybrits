@@ -97,7 +97,7 @@ function moundHeight(x: number, y: number): number {
   return crown + skirt;
 }
 
-/** Lower, rounder hills around the cone, and the hollows between them. */
+/** Lower, rounder hills around the mound, and the hollows between them. */
 const HILLS: readonly Hill[] = [
   { x: -0.45, y: 0.04, radius: 0.19, height: 0.23 },
   { x: -0.42, y: -0.14, radius: 0.13, height: 0.2 },
