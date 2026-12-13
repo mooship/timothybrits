@@ -86,11 +86,11 @@ export default defineConfig({
       cssVariable: "--font-serif",
       fallbacks: ["Georgia", "serif"],
       options: {
-        variants: fontsourceVariants(
-          "newsreader",
-          [400, 500, 600],
-          ["normal", "italic"]
-        ),
+        // Italic is used at 400 only (the greeting, notes, quotes).
+        variants: [
+          ...fontsourceVariants("newsreader", [400], ["normal", "italic"]),
+          ...fontsourceVariants("newsreader", [500, 600], ["normal"]),
+        ],
       },
     },
   ],
