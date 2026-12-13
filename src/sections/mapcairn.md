@@ -1,7 +1,7 @@
 MapCairn is an open-source SDK that puts a finished interface on top of MapLibre GL JS. The interface is a single standard custom element, `<mapcairn-map>`, so it works in any framework or in none. It is built on MapLibre and Lit, written in TypeScript and licensed under Apache-2.0.
 
 <figure>
-  <img src="/img/mapcairn-playground.webp" width="1280" height="800" decoding="async" alt="The MapCairn playground showing Pretoria on a light street map with suburb names. The Directions panel at the left lists two stops, A at Union Buildings and B at Menlyn Park Shopping Centre, with a blue driving route between them of 12.8 kilometres and 24 minutes. The search box and the Layers, Directions, Draw and Settings toolbar are above the panel.">
+  <img src="/img/mapcairn-playground.webp" width="1280" height="800" decoding="async" alt="A driving route across Pretoria in the MapCairn playground, with 12.8 kilometres and 24 minutes shown in the Directions panel.">
   <figcaption>The playground planning a drive across Pretoria, with the distance and time shown in the Directions panel.</figcaption>
 </figure>
 

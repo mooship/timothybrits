@@ -1,7 +1,6 @@
 import {
   AmbientLight,
   BufferGeometry,
-  Color,
   Float32BufferAttribute,
   LineBasicMaterial,
   LineLoop,
@@ -28,12 +27,9 @@ import {
 } from "../lib/star-map";
 import css from "../styles/star-map.css?inline";
 import { adoptStyles } from "./adopt-styles";
+import { cssColour } from "./three-helpers";
 
 adoptStyles(css);
-
-function token(element: Element, name: string): Color {
-  return new Color(getComputedStyle(element).getPropertyValue(name).trim());
-}
 
 /** The dialog's markup: a title, a Close button, the sky and a list of links to the same pages. */
 function buildDialog(planets: readonly Planet[]): HTMLDialogElement {
@@ -111,13 +107,13 @@ function drawSky(
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
   const scene = new Scene();
-  scene.background = token(sky, "--star-sky");
+  scene.background = cssColour(sky, "--star-sky");
   const camera = new PerspectiveCamera(42, 1.6, 0.1, 100);
   camera.position.set(0, 7.2, 5.6);
   camera.lookAt(0, -0.4, 0);
 
   scene.add(new AmbientLight(0xffffff, 0.5));
-  scene.add(new PointLight(token(sky, "--sun-core"), 30, 0, 1.6));
+  scene.add(new PointLight(cssColour(sky, "--sun-core"), 30, 0, 1.6));
 
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(thing: T) => {
@@ -128,7 +124,7 @@ function drawSky(
   scene.add(
     new Mesh(
       track(new SphereGeometry(0.32, 32, 16)),
-      track(new MeshBasicMaterial({ color: token(sky, "--sun-core") }))
+      track(new MeshBasicMaterial({ color: cssColour(sky, "--sun-core") }))
     )
   );
 
@@ -142,7 +138,7 @@ function drawSky(
       dust,
       track(
         new PointsMaterial({
-          color: token(sky, "--star-label"),
+          color: cssColour(sky, "--star-label"),
           size: 0.09,
           sizeAttenuation: true,
         })
@@ -151,10 +147,10 @@ function drawSky(
   );
 
   const orbitLine = track(
-    new LineBasicMaterial({ color: token(sky, "--star-line") })
+    new LineBasicMaterial({ color: cssColour(sky, "--star-line") })
   );
   const colours = ["--star-planet", "--star-planet-alt", "--sun-rim"].map(
-    (name) => track(new MeshStandardMaterial({ color: token(sky, name) }))
+    (name) => track(new MeshStandardMaterial({ color: cssColour(sky, name) }))
   );
   const hitMaterial = track(new MeshBasicMaterial({ visible: false }));
   const hitGeometry = track(new SphereGeometry(0.4, 8, 6));

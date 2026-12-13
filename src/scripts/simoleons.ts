@@ -1,32 +1,20 @@
-import { countUp, formatSimoleons } from "../lib/easter-eggs";
+import { safeStorage } from "../lib/safe-storage";
+import { countUp, formatSimoleons } from "../lib/simoleons";
 
 const KEY = "simoleons";
 let badge: HTMLElement | undefined;
 let timer: number | undefined;
-let held = 0;
+const session = safeStorage(() => sessionStorage);
 
 function balance(): number {
-  try {
-    return Number(sessionStorage.getItem(KEY) ?? "0") || 0;
-  } catch {
-    return held;
-  }
-}
-
-function keep(amount: number): void {
-  held = amount;
-  try {
-    sessionStorage.setItem(KEY, String(amount));
-  } catch {
-    // Without storage the balance lasts until the page is left.
-  }
+  return Number(session.get(KEY) ?? "0") || 0;
 }
 
 /** Adds to the visitor's Simoleon balance for this visit and shows it counting up. */
 export function addSimoleons(amount: number, still: boolean): void {
   const from = balance();
   const to = from + amount;
-  keep(to);
+  session.set(KEY, String(to));
   if (!badge) {
     badge = document.createElement("p");
     badge.className = "simoleons no-print";

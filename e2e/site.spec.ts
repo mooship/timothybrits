@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { BELLA_LINE, KONAMI, petal } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { LANDMARKS, plateName } from "../src/lib/island";
+import { KONAMI } from "../src/lib/key-sequence";
+import { BELLA_LINE } from "../src/lib/missing-page";
+import { petal } from "../src/lib/petals";
 import { requireWebgl } from "./helpers";
 
 const PAGES = [

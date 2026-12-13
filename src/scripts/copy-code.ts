@@ -1,22 +1,4 @@
-const RESET_DELAY_MS = 2000;
-
-const copyResetTimers = new WeakMap<
-  HTMLElement,
-  ReturnType<typeof setTimeout>
->();
-
-function flash(button: HTMLElement, message: string) {
-  clearTimeout(copyResetTimers.get(button));
-  button.textContent = message;
-  const status = document.querySelector("[data-copy-status]");
-  if (status) status.textContent = message;
-  copyResetTimers.set(
-    button,
-    setTimeout(() => {
-      button.textContent = "Copy";
-    }, RESET_DELAY_MS)
-  );
-}
+import { flash } from "./flash";
 
 /**
 Marks the edges a block can still scroll towards, so a fade can hint that
@@ -45,9 +27,9 @@ for (const pre of document.querySelectorAll<HTMLElement>(".page pre")) {
   button.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(code.textContent ?? "");
-      flash(button, "Copied!");
+      flash(button, "Copied!", "Copy");
     } catch {
-      flash(button, "Failed");
+      flash(button, "Failed", "Copy");
     }
   });
   const block = document.createElement("div");

@@ -44,9 +44,24 @@ describe("markdownPathFor", () => {
     ["/blog/geolint.md", undefined],
     ["/og/default.png", undefined],
     ["/rss.xml", undefined],
+    ["//host/x", "/host/x.md"],
+    ["///host", "/host.md"],
+    ["//", "/index.md"],
   ])("%s -> %s", (pathname, expected) => {
     expect(markdownPathFor(pathname)).toBe(expected);
   });
+});
+
+describe("markdownPathFor on the same origin", () => {
+  it.each(["//host/x", "///host/x", "//host", "/\\/host/x"])(
+    "%s resolves on the request's own host",
+    (pathname) => {
+      const path = markdownPathFor(pathname);
+      expect(path).toBeDefined();
+      const url = new URL(path as string, "https://example.test/");
+      expect(url.origin).toBe("https://example.test");
+    }
+  );
 });
 
 describe("markdownFileForHtml", () => {

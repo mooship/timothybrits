@@ -15,7 +15,7 @@ The palette is warm paper and ink with one accent, jacaranda violet, after Preto
 
 ### Performance and privacy
 
-No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site.
+No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site. Cloudflare, which hosts the site, keeps request logs that include details such as your IP address and the page you asked for, with the query string removed. The site also stores a few small things in your browser, such as the sound setting, and they never leave it.
 
 ### Source
 

@@ -8,6 +8,7 @@ import "../styles/print.css";
 import { Font } from "astro:assets";
 import { SITE_AUTHOR, SITE_TITLE } from "../lib/blog";
 import { COORDINATES } from "../lib/contour";
+import { jsonLdScript } from "../lib/json-ld";
 import { Content as PersonalContent } from "../sections/personal.md";
 
 /** The header keeps to what most visitors want, on one line on a phone. */
@@ -218,13 +219,13 @@ const jsonLd = {
     <script
       is:inline
       type="application/ld+json"
-      set:html={JSON.stringify(jsonLd)}
+      set:html={jsonLdScript(jsonLd)}
     />
     {breadcrumbs && (
       <script
         is:inline
         type="application/ld+json"
-        set:html={JSON.stringify(breadcrumbs)}
+        set:html={jsonLdScript(breadcrumbs)}
       />
     )}
   </head>

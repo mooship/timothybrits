@@ -21,6 +21,8 @@ import {
   trace,
   type Vec3,
 } from "../lib/three-body";
+import { prefersReducedMotion } from "./motion";
+import { cssColour } from "./three-helpers";
 
 /** Points kept in each trail: about eight seconds of path at 60 frames a second. */
 const TRAIL = 480;
@@ -29,10 +31,6 @@ const TIME_PER_SECOND = 0.72;
 const STEPS_PER_SECOND = TIME_PER_SECOND / DEFAULTS.dt;
 /** A long first look for reduced motion, drawn at once instead of played: 12 time units. */
 const STILL_STEPS = 12 / DEFAULTS.dt;
-
-function token(element: Element, name: string): Color {
-  return new Color(getComputedStyle(element).getPropertyValue(name).trim());
-}
 
 interface Sun {
   readonly mesh: Group;
@@ -47,7 +45,7 @@ canvas. With reduced motion it draws one still picture of a long stretch of
 the orbits instead of animating.
 */
 export function watchSuns(stage: HTMLElement): () => void {
-  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion = prefersReducedMotion();
   const canvas = document.createElement("canvas");
   canvas.className = "three-body-canvas";
   canvas.setAttribute("aria-hidden", "true");
@@ -55,9 +53,9 @@ export function watchSuns(stage: HTMLElement): () => void {
 
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  const paper = token(stage, "--paper");
-  const core = token(stage, "--star-core");
-  const rim = token(stage, "--star-rim");
+  const paper = cssColour(stage, "--paper");
+  const core = cssColour(stage, "--star-core");
+  const rim = cssColour(stage, "--star-rim");
 
   const scene = new Scene();
   scene.background = paper;

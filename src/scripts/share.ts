@@ -1,26 +1,4 @@
-const SHARE_RESET_DELAY_MS = 2000;
-const resetTimers = new WeakMap<HTMLElement, ReturnType<typeof setTimeout>>();
-
-function announce(message: string) {
-  const status = document.querySelector("#action-status");
-  if (status) status.textContent = message;
-}
-
-function flashButtonText(
-  button: HTMLElement,
-  message: string,
-  original: string
-) {
-  clearTimeout(resetTimers.get(button));
-  button.textContent = message;
-  announce(message);
-  resetTimers.set(
-    button,
-    setTimeout(() => {
-      button.textContent = original;
-    }, SHARE_RESET_DELAY_MS)
-  );
-}
+import { flash } from "./flash";
 
 /**
 Wires the share button. Prefers the native share sheet on coarse
@@ -57,9 +35,9 @@ function initShareButton() {
     }
     try {
       await navigator.clipboard.writeText(shareData.url);
-      flashButtonText(button, "Copied!", "Share");
+      flash(button, "Copied!", "Share");
     } catch {
-      flashButtonText(button, "Failed", "Share");
+      flash(button, "Failed", "Share");
     }
   });
 }
