@@ -18,7 +18,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { LANDMARKS } from "../lib/island";
+import { LANDMARKS } from "../lib/landmarks";
 import {
   type Planet,
   planetAt,

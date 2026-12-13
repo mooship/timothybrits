@@ -28,36 +28,30 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import {
-  FIELD_HEIGHTS,
-  glintPoint,
-  PAN_HEIGHTS,
-  scatterSpots,
-  sunFor,
-  TERRAIN_LAYERS,
-  TUFT_HEIGHTS,
-  type Vec3,
-} from "../lib/coast";
-import {
-  heightAt,
-  ISLAND_DEPTH,
-  LANDMARKS,
-  type LandmarkIcon,
-  LEVELS,
-  type Point,
-  SUMMIT,
-  terraceAt,
-  traceContours,
-} from "../lib/island";
+import { traceContours } from "../lib/contours";
+import type { Point, Vec3 } from "../lib/geometry";
 import {
   BOAT_ROUTE,
   boatAt,
-  daylight,
   footprint,
   occluded,
   placeLabels,
-  sunDirection,
+  terraceLookup,
 } from "../lib/island-life";
+import {
+  LANDMARKS,
+  type LandmarkIcon,
+  type LandmarkId,
+  landmarkPoints,
+} from "../lib/landmarks";
+import {
+  FIELD_HEIGHTS,
+  GROWS_NEAR,
+  PAN_HEIGHTS,
+  scatterSpots,
+  TUFT_HEIGHTS,
+} from "../lib/scatter";
+import { daylight, glintPoint, sunDirection, sunFor } from "../lib/sun";
 import {
   countdown,
   firstDelay,
@@ -68,6 +62,7 @@ import {
   stillPose,
   whalePose,
 } from "../lib/surfacing";
+import { BOARD, heightAt, LEVELS, onBoard, SUMMIT } from "../lib/terrain";
 import {
   buildBoat,
   buildCrater,
@@ -79,6 +74,26 @@ import {
   buildWater,
 } from "./island-terrain";
 
+/** One string for each entry of a tuple, no more and no fewer. */
+type OnePerLevel<T extends readonly unknown[]> = {
+  readonly [K in keyof T]: string;
+};
+
+/**
+The raised island's colour for each contour layer, from the coast to the
+summit, as token names in tokens.css. The flat map keeps its survey tints. The
+type check fails if the list and `LEVELS` differ in length.
+*/
+const TERRAIN_LAYERS = [
+  "--terrain-1",
+  "--terrain-2",
+  "--terrain-2",
+  "--terrain-3",
+  "--terrain-4",
+  "--terrain-5",
+  "--terrain-6",
+] as const satisfies OnePerLevel<typeof LEVELS>;
+
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.07;
 const RAISE_MS = 1100;
@@ -87,6 +102,10 @@ const AUTO_ROTATE_MS = 15000;
 const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
+/** What the house's spinning marker is called in the scene, so the loop can find it again. */
+const MARKER_NAME = "marker";
+/** The lens flare stays this far inside the board's edge. */
+const GLINT_INSET = 0.02;
 const TREES = 5;
 const TUFTS = 16;
 const PANS = 3;
@@ -298,7 +317,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
       add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
       const marker = new Group();
-      marker.name = "marker";
+      marker.name = MARKER_NAME;
       marker.position.y = S * 7;
       marker.add(
         add(new ConeGeometry(S * 0.9, S * 1.6, 4), kit.gem, 0, S * 0.8),
@@ -449,7 +468,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   };
 
   const board = new Mesh(
-    track(new BoxGeometry(2.08, 0.04, 2 * ISLAND_DEPTH + 0.08)),
+    track(new BoxGeometry(BOARD.width, 0.04, BOARD.depth)),
     track(
       new MeshStandardMaterial({
         color: token(stage, "--shore-deep"),
@@ -481,7 +500,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const layer = new Group();
     const material = track(
       new MeshStandardMaterial({
-        color: token(stage, TERRAIN_LAYERS[index] ?? "--land-1"),
+        color: token(stage, TERRAIN_LAYERS[index] as string),
         roughness: 0.95,
         flatShading: true,
       })
@@ -594,22 +613,19 @@ export function raiseIsland(stage: HTMLElement): () => void {
     anchors.set(id, new Vector3(x, high * LAYER, z));
     model.add(tree);
   };
-  const near = (...ids: string[]) =>
-    LANDMARKS.filter((landmark) => ids.includes(landmark.id)).map(
-      (landmark): Point => [landmark.x, landmark.y]
-    );
+  const stand = (id: LandmarkId) => buildings.get(id);
   const trunk = matte("--tree-trunk", 0.9);
-  const spots = scatterSpots(near("harbour", "greenhouse", "house"), TREES);
+  const spots = scatterSpots(landmarkPoints(GROWS_NEAR.trees), TREES);
   const grove = track(buildTrees(spots, trunk, matte("--tree-leaf", 0.85)));
   spots.forEach((spot, index) => {
     const tree = grove.trees[index];
     if (tree) plant(`tree-${index}`, tree, spot);
   });
-  const tuftSpots = scatterSpots(
-    near("camp", "library", "greenhouse", "harbour", "house"),
-    TUFTS,
-    { heights: TUFT_HEIGHTS, avoid: spots, gap: 0.03 }
-  );
+  const tuftSpots = scatterSpots(landmarkPoints(GROWS_NEAR.tufts), TUFTS, {
+    heights: TUFT_HEIGHTS,
+    avoid: spots,
+    gap: 0.03,
+  });
   const scrub = track(buildTufts(tuftSpots, matte("--tuft-leaf", 0.9)));
   tuftSpots.forEach((spot, index) => {
     const tuft = scrub.tufts[index];
@@ -624,7 +640,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       })
       .slice(0, count);
   const panSpots = level(
-    scatterSpots(near("harbour", "house", "keep"), PANS * 6, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.pans), PANS * 6, {
       heights: PAN_HEIGHTS,
       gap: 0.09,
     }),
@@ -639,7 +655,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (pan) plant(`pan-${index}`, pan, spot);
   });
   const fieldSpots = level(
-    scatterSpots(near("harbour", "house", "greenhouse", "keep"), FIELDS * 5, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.fields), FIELDS * 5, {
       heights: FIELD_HEIGHTS,
       gap: 0.075,
     }),
@@ -662,7 +678,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   );
   plant("crater", hollow.crater, SUMMIT);
   const cottageSpots = level(
-    scatterSpots(near("harbour", "house", "greenhouse", "keep"), COTTAGES * 4, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
       heights: [0.04, 0.3],
       avoid: [...spots, ...tuftSpots, ...panSpots, ...fieldSpots],
       gap: 0.045,
@@ -715,7 +731,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   const beacon = new PointLight(lampColour, 0, 0.7, 2);
   beacon.position.y = S * 9;
-  buildings.get("harbour")?.add(beacon);
+  stand("harbour")?.add(beacon);
   const white = new Color(0xffffff);
   const dawn = token(stage, "--light-horizon");
   const moonlight = token(stage, "--light-night");
@@ -783,6 +799,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
   leaves the canvas; one whose landmark a hill hides is marked data-behind
   but still takes focus.
   */
+  /** What hides a label is the terrace under the sight line, looked up from a cache because it is asked 160 times for each of nine labels a frame. */
+  const terraceNear = terraceLookup();
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [
     li.style.getPropertyValue("--left"),
@@ -797,7 +815,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
-  const marker = buildings.get("house")?.getObjectByName("marker");
+  const marker = stand("house")?.getObjectByName(MARKER_NAME);
 
   let width = stage.clientWidth;
   let height = stage.clientHeight;
@@ -932,15 +950,13 @@ export function raiseIsland(stage: HTMLElement): () => void {
     flare.visible =
       loud &&
       glint !== null &&
-      Math.abs(glint[0]) < 1.02 &&
-      Math.abs(glint[1]) < ISLAND_DEPTH + 0.02 &&
+      onBoard(glint, GLINT_INSET) &&
       heightAt(glint[0], glint[1]) < -0.02;
     if (glint) flare.position.set(glint[0], 0.005, glint[1]);
     if (composer) composer.render();
     else renderer.render(scene, camera);
 
-    const ground = (x: number, z: number) =>
-      terraceAt(heightAt(x, z)) * LAYER * eased;
+    const ground = (x: number, z: number) => terraceNear(x, z) * LAYER * eased;
     const screen = labels.map((li, index) => {
       const id = li.dataset.place ?? "";
       const base = anchors.get(id);

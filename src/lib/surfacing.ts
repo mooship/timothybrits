@@ -1,5 +1,7 @@
-import { DEPTHS, heightAt, LANDMARKS, type Point } from "./island";
+import type { Point } from "./geometry";
 import { boatAt } from "./island-life";
+import { LANDMARKS } from "./landmarks";
+import { BOARD, DEPTHS, heightAt } from "./terrain";
 
 /** Seconds after the island is raised that the first surfacing comes, so most visitors who linger see it. */
 export const FIRST_WINDOW = [20, 60] as const;
@@ -59,7 +61,8 @@ export const ROUTE_CLEAR = BODY_HALF + 0.04 + SURFACING.travel / 2;
 const LANDMARK_CLEAR = 0.2;
 /** The back of the island is hidden from the first view, so swims keep in front of this. */
 const FRONT = -0.2;
-const BOARD: Point = [1.04, 0.74];
+/** Half the board's width and depth: a swim's middle keeps inside this. */
+const HALF_BOARD = [BOARD.width / 2, BOARD.depth / 2] as const;
 const GRID = 0.02;
 const WATERLINE = 0.0015;
 /** How far the body's centre sinks below the water, and how far it lifts at the top of the arch. */
@@ -92,9 +95,12 @@ export function openWater(): Point[] {
   }
   const deep = (x: number, z: number) => heightAt(x, z) < DEPTHS[1];
   const found: Point[] = [];
-  for (let x = -BOARD[0]; x <= BOARD[0]; x += GRID) {
-    for (let z = FRONT; z <= BOARD[1]; z += GRID) {
-      if (Math.abs(x) + REACH >= BOARD[0] || Math.abs(z) + REACH >= BOARD[1])
+  for (let x = -HALF_BOARD[0]; x <= HALF_BOARD[0]; x += GRID) {
+    for (let z = FRONT; z <= HALF_BOARD[1]; z += GRID) {
+      if (
+        Math.abs(x) + REACH >= HALF_BOARD[0] ||
+        Math.abs(z) + REACH >= HALF_BOARD[1]
+      )
         continue;
       let clear = deep(x, z);
       for (let i = 0; clear && i < 24; i++) {

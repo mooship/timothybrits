@@ -1,5 +1,5 @@
-import type { Vec3 } from "./coast";
-import { heightAt, type Point, terraceAt } from "./island";
+import type { Point, Vec3 } from "./geometry";
+import { heightAt, ISLAND_DEPTH, ISLAND_WIDTH, terraceAt } from "./terrain";
 
 /**
 The lowest and highest terrace under a building of the given radius centred on
@@ -23,6 +23,56 @@ export function footprint(
     }
   }
   return { low: Math.min(...terraces), high: Math.max(...terraces) };
+}
+
+/**
+A fast stand-in for `terraceAt(heightAt(x, y))`: the island is cut into square
+cells `columns` across, and a cell's terrace is read from its middle the first
+time anyone asks, then remembered. A label's sight line crosses the same
+ground frame after frame, so nearly every lookup after the first few frames is
+a read. It is wrong only within half a cell of a terrace edge, by one step,
+and the sea beyond the island is 0.
+*/
+export function terraceLookup(columns = 192): (x: number, y: number) => number {
+  const cell = ISLAND_WIDTH / columns;
+  const rows = Math.ceil((2 * ISLAND_DEPTH) / cell);
+  const known = new Int8Array(columns * rows).fill(-1);
+  return (x, y) => {
+    const column = Math.floor((x + ISLAND_WIDTH / 2) / cell);
+    const row = Math.floor((y + ISLAND_DEPTH) / cell);
+    if (column < 0 || column >= columns || row < 0 || row >= rows) return 0;
+    const at = row * columns + column;
+    if ((known[at] as number) < 0) {
+      const middleX = (column + 0.5) * cell - ISLAND_WIDTH / 2;
+      const middleY = (row + 0.5) * cell - ISLAND_DEPTH;
+      known[at] = terraceAt(heightAt(middleX, middleY));
+    }
+    return known[at] as number;
+  };
+}
+
+/** What decides where the labels stand: the camera, the island's rise and the size of the canvas. */
+export interface LabelView {
+  eye: Vec3;
+  target: Vec3;
+  eased: number;
+  width: number;
+  height: number;
+}
+
+/** Whether the labels need placing again: false when nothing in the view has changed since they were last placed. */
+export function viewChanged(
+  previous: LabelView | undefined,
+  next: LabelView
+): boolean {
+  return (
+    previous === undefined ||
+    previous.eased !== next.eased ||
+    previous.width !== next.width ||
+    previous.height !== next.height ||
+    previous.eye.some((value, axis) => value !== next.eye[axis]) ||
+    previous.target.some((value, axis) => value !== next.target[axis])
+  );
 }
 
 /** The part of the sight line nearest the target that is not checked: the target stands on that ground. */
@@ -208,65 +258,4 @@ export function boatAt(turns: number): {
     z: az + (bz - az) * f,
     heading: Math.atan2(-(bz - az), bx - ax),
   };
-}
-
-const LATITUDE = (-25.75 * Math.PI) / 180;
-const LONGITUDE = 28.19;
-const DEGREE = Math.PI / 180;
-
-function smoothstep(from: number, to: number, value: number): number {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-}
-
-/**
-Where the sun is over Pretoria at a moment, and how the island should be lit:
-`elevation` above the horizon and `azimuth` clockwise from north, in radians;
-`strength` from 0 at night to 1 in full day; `warmth` from 0 at midday to 1 at
-sunrise and sunset. Good to a degree or two, which is all a lamp needs.
-*/
-export function daylight(moment: Date): {
-  elevation: number;
-  azimuth: number;
-  strength: number;
-  warmth: number;
-} {
-  const yearStart = Date.UTC(moment.getUTCFullYear(), 0, 1);
-  const day = Math.floor((moment.getTime() - yearStart) / 86_400_000) + 1;
-  const declination =
-    -23.44 * DEGREE * Math.cos(((2 * Math.PI) / 365) * (day + 10));
-  const b = (2 * Math.PI * (day - 81)) / 364;
-  const equationMinutes =
-    9.87 * Math.sin(2 * b) - 7.53 * Math.cos(b) - 1.5 * Math.sin(b);
-  const utcHours =
-    moment.getUTCHours() +
-    moment.getUTCMinutes() / 60 +
-    moment.getUTCSeconds() / 3600;
-  const solarHours = utcHours + LONGITUDE / 15 + equationMinutes / 60;
-  const hourAngle = (solarHours - 12) * 15 * DEGREE;
-  const elevation = Math.asin(
-    Math.sin(LATITUDE) * Math.sin(declination) +
-      Math.cos(LATITUDE) * Math.cos(declination) * Math.cos(hourAngle)
-  );
-  const fromSouth = Math.atan2(
-    Math.sin(hourAngle),
-    Math.cos(hourAngle) * Math.sin(LATITUDE) -
-      Math.tan(declination) * Math.cos(LATITUDE)
-  );
-  const azimuth = (fromSouth + Math.PI) % (2 * Math.PI);
-  return {
-    elevation,
-    azimuth,
-    strength: smoothstep(-6 * DEGREE, 12 * DEGREE, elevation),
-    warmth: 1 - smoothstep(2 * DEGREE, 25 * DEGREE, elevation),
-  };
-}
-
-/** The unit direction towards a sun at `elevation` and `azimuth`, with north at the back of the map (−z) and east on the right (+x). */
-export function sunDirection(elevation: number, azimuth: number): Vec3 {
-  return [
-    Math.cos(elevation) * Math.sin(azimuth),
-    Math.sin(elevation),
-    -Math.cos(elevation) * Math.cos(azimuth),
-  ];
 }

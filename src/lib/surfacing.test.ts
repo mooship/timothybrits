@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEPTHS, heightAt, LANDMARKS } from "./island";
 import { boatAt } from "./island-life";
+import { LANDMARKS } from "./landmarks";
 import {
   BODY_HALF,
   countdown,
@@ -16,6 +16,7 @@ import {
   stillPose,
   whalePose,
 } from "./surfacing";
+import { DEPTHS, heightAt } from "./terrain";
 import { seededRandom } from "./three-body";
 
 const DEEP = DEPTHS[1];

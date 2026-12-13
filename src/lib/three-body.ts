@@ -4,7 +4,7 @@ are chosen so the gravitational constant is 1. Every function is pure: it
 returns new bodies and leaves the ones it was given alone.
 */
 
-export type Vec3 = readonly [number, number, number];
+import type { Vec3 } from "./geometry";
 
 export interface Body {
   readonly mass: number;

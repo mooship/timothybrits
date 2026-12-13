@@ -1,18 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { heightAt, LANDMARKS, terraceAt } from "./island";
 import {
   BOAT_ROUTE,
   boatAt,
-  daylight,
   footprint,
+  type LabelView,
   occluded,
   placeLabels,
-  sunDirection,
+  terraceLookup,
+  viewChanged,
 } from "./island-life";
-
-const degrees = (radians: number) => (radians * 180) / Math.PI;
-/** A time in Pretoria (UTC+2) on a given day, as a Date. */
-const pretoria = (iso: string) => new Date(`${iso}+02:00`);
+import { LANDMARKS } from "./landmarks";
+import { BOARD, heightAt, ISLAND_DEPTH, terraceAt } from "./terrain";
 
 describe("footprint", () => {
   it("is one terrace on flat ground", () => {
@@ -55,6 +53,81 @@ describe("occluded", () => {
 
   it("can look over the hill from high enough", () => {
     expect(occluded([0, 5, 1], [0, 0.3, -1], hill)).toBe(false);
+  });
+});
+
+describe("terraceLookup", () => {
+  const lookup = terraceLookup();
+  const samples: [number, number][] = [];
+  for (let x = -BOARD.width / 2; x <= BOARD.width / 2; x += 0.0137) {
+    for (let y = -BOARD.depth / 2; y <= BOARD.depth / 2; y += 0.0131) {
+      samples.push([x, y]);
+    }
+  }
+
+  it("reads the terrace the height field gives, off by a step only at an edge", () => {
+    let same = 0;
+    for (const [x, y] of samples) {
+      const exact = terraceAt(heightAt(x, y));
+      const near = lookup(x, y);
+      expect(Math.abs(near - exact), `${x}, ${y}`).toBeLessThanOrEqual(1);
+      if (near === exact) same++;
+    }
+    expect(samples.length).toBeGreaterThan(10000);
+    expect(same / samples.length).toBeGreaterThan(0.97);
+  });
+
+  it("gives the same answer every time and calls it sea past the island", () => {
+    const first = samples.map(([x, y]) => lookup(x, y));
+    expect(samples.map(([x, y]) => lookup(x, y))).toEqual(first);
+    expect(lookup(-2, 0)).toBe(0);
+    expect(lookup(0, ISLAND_DEPTH + 0.5)).toBe(0);
+    expect(lookup(5, 5)).toBe(0);
+  });
+
+  it("does not change the answer for the occlusion test of a label on a hill", () => {
+    const eye = [0.2, 1.55, 2.05] as const;
+    const layer = 0.07;
+    let agree = 0;
+    for (const { x, y } of LANDMARKS) {
+      const exact = occluded(
+        eye,
+        [x, 0.3, y],
+        (gx, gz) => terraceAt(heightAt(gx, gz)) * layer,
+        160
+      );
+      const cached = occluded(
+        eye,
+        [x, 0.3, y],
+        (gx, gz) => lookup(gx, gz) * layer,
+        160
+      );
+      if (exact === cached) agree++;
+    }
+    expect(agree).toBe(LANDMARKS.length);
+  });
+});
+
+describe("viewChanged", () => {
+  const view: LabelView = {
+    eye: [0.2, 1.55, 2.05],
+    target: [0, 0.08, 0.05],
+    eased: 1,
+    width: 800,
+    height: 560,
+  };
+
+  it("is true for the first view and false for one that is the same", () => {
+    expect(viewChanged(undefined, view)).toBe(true);
+    expect(viewChanged(view, { ...view, eye: [0.2, 1.55, 2.05] })).toBe(false);
+  });
+
+  it("is true when the camera, the rise or the canvas changes", () => {
+    expect(viewChanged(view, { ...view, eye: [0.2, 1.55, 2.06] })).toBe(true);
+    expect(viewChanged(view, { ...view, target: [0, 0.08, 0.06] })).toBe(true);
+    expect(viewChanged(view, { ...view, eased: 0.9 })).toBe(true);
+    expect(viewChanged(view, { ...view, width: 801 })).toBe(true);
+    expect(viewChanged(view, { ...view, height: 561 })).toBe(true);
   });
 });
 
@@ -234,71 +307,5 @@ describe("boatAt", () => {
 
   it("takes minutes to go round", () => {
     expect(BOAT_ROUTE.lapSeconds).toBeGreaterThanOrEqual(120);
-  });
-});
-
-describe("daylight", () => {
-  it("puts the sun nearly overhead at noon in midsummer", () => {
-    const noon = daylight(pretoria("2026-12-21T12:10"));
-    expect(degrees(noon.elevation)).toBeGreaterThan(80);
-    expect(noon.strength).toBe(1);
-    expect(noon.warmth).toBe(0);
-  });
-
-  it("is night at midnight, with no sun", () => {
-    const midnight = daylight(pretoria("2026-12-21T00:00"));
-    expect(midnight.elevation).toBeLessThan(0);
-    expect(midnight.strength).toBe(0);
-  });
-
-  it("gives a 5 AM visitor in December a low, warm dawn in the east", () => {
-    const dawn = daylight(pretoria("2026-12-13T05:20"));
-    expect(degrees(dawn.elevation)).toBeGreaterThan(-6);
-    expect(degrees(dawn.elevation)).toBeLessThan(10);
-    expect(dawn.strength).toBeGreaterThan(0);
-    expect(dawn.strength).toBeLessThan(1);
-    expect(dawn.warmth).toBeGreaterThan(0.5);
-    expect(degrees(dawn.azimuth)).toBeGreaterThan(60);
-    expect(degrees(dawn.azimuth)).toBeLessThan(130);
-  });
-
-  it("sets in the west", () => {
-    const dusk = daylight(pretoria("2026-06-21T17:20"));
-    expect(degrees(dusk.azimuth)).toBeGreaterThan(230);
-    expect(degrees(dusk.azimuth)).toBeLessThan(310);
-  });
-
-  it("keeps the winter noon sun in the north and lower than in summer", () => {
-    const winter = daylight(pretoria("2026-06-21T12:10"));
-    const summer = daylight(pretoria("2026-12-21T12:10"));
-    expect(winter.elevation).toBeLessThan(summer.elevation);
-    const north = Math.cos(winter.azimuth);
-    expect(north).toBeGreaterThan(0.9);
-  });
-
-  it("does not care which time zone the visitor's device is set to", () => {
-    const instant = pretoria("2026-12-13T09:00");
-    const same = new Date(instant.getTime());
-    expect(daylight(same)).toEqual(daylight(instant));
-  });
-});
-
-describe("sunDirection", () => {
-  it("points straight up for a sun overhead", () => {
-    const [x, y, z] = sunDirection(Math.PI / 2, 0);
-    expect(x).toBeCloseTo(0, 10);
-    expect(y).toBeCloseTo(1, 10);
-    expect(z).toBeCloseTo(0, 10);
-  });
-
-  it("puts north at the back of the map and east on the right", () => {
-    const north = sunDirection(0, 0);
-    expect(north[2]).toBeCloseTo(-1, 10);
-    const east = sunDirection(0, Math.PI / 2);
-    expect(east[0]).toBeCloseTo(1, 10);
-  });
-
-  it("returns a unit vector", () => {
-    expect(Math.hypot(...sunDirection(0.4, 2))).toBeCloseTo(1, 10);
   });
 });

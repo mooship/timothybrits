@@ -1,15 +1,13 @@
 ---
 import {
   contourPaths,
-  DEPTHS,
-  LANDMARK_ICONS,
-  LANDMARKS,
-  LEVELS,
   MAP_HEIGHT,
   MAP_WIDTH,
   MINOR_LEVELS,
   toMap,
-} from "../lib/island";
+} from "../lib/contours";
+import { LANDMARK_ICONS, LANDMARKS } from "../lib/landmarks";
+import { DEPTHS, LEVELS } from "../lib/terrain";
 
 /**
 The island on the home page: a contour map drawn from the same height field
@@ -39,6 +37,13 @@ const coast = bands[0]?.d ?? "";
 const upper = bands.slice(1).map(({ d }, index) => ({ d, id: `island-band-${index + 2}` }));
 
 const COLUMNS = "ABCDEFGH";
+const ROWS = 6;
+// The grid's cells. A row is drawn to one decimal, as the page always has.
+const CELL = [
+  MAP_WIDTH / COLUMNS.length,
+  Math.round((MAP_HEIGHT / ROWS) * 10) / 10,
+] as const;
+const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const places = LANDMARKS.map((landmark) => {
   const [mx, my] = toMap([landmark.x, landmark.y]);
   return {
@@ -75,11 +80,11 @@ const places = LANDMARKS.map((landmark) => {
         </defs>
         <rect class="sea" width={MAP_WIDTH} height={MAP_HEIGHT} />
         <g class="graticule">
-          {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <path d={`M${i * 100} 0V${MAP_HEIGHT}`} />
+          {count(COLUMNS.length - 1).map((i) => (
+            <path d={`M${i * CELL[0]} 0V${MAP_HEIGHT}`} />
           ))}
-          {[1, 2, 3, 4, 5].map((i) => (
-            <path d={`M0 ${i * 93.3}H${MAP_WIDTH}`} />
+          {count(ROWS - 1).map((i) => (
+            <path d={`M0 ${i * CELL[1]}H${MAP_WIDTH}`} />
           ))}
         </g>
         {depths.map(({ d }) => (
@@ -128,10 +133,10 @@ const places = LANDMARKS.map((landmark) => {
 
         <g class="grid-labels">
           {[...COLUMNS].map((letter, i) => (
-            <text x={i * 100 + 50} y="16">{letter}</text>
+            <text x={i * CELL[0] + CELL[0] / 2} y="16">{letter}</text>
           ))}
-          {[1, 2, 3, 4, 5, 6].map((n, i) => (
-            <text x="12" y={i * 93.3 + 50}>{n}</text>
+          {count(ROWS).map((n, i) => (
+            <text x="12" y={i * CELL[1] + 50}>{n}</text>
           ))}
         </g>
 
@@ -491,9 +496,9 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   /*
-  Each plate sits on the side of its pictogram that island.ts picked, and
-  island.test.ts checks that every plate stays on land and clear of the
-  others. --clear is the pictogram's half-width (MARK_RADIUS, 2.25% of the
+  Each plate sits on the side of its pictogram that landmarks.ts picked, and
+  landmarks.test.ts checks that every plate stays on land and clear of the
+  others. --clear is the pictogram's half-width (MARK_RADIUS in that test, 2.25% of the
   map's width) plus PLATE_GAP. Below FULL_PLATE_WIDTH the plate shows one
   short word at MIN_PLATE_HEIGHT, a 24px target; from there up, the name and
   what it opens. Under 310px (a phone narrower than 360px) the plates cannot
