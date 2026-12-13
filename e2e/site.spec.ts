@@ -399,7 +399,9 @@ test.describe("home page", () => {
       .evaluateAll((els) => els.map((el) => el.id));
     expect(order).toEqual(["h-island", "h-projects", "h-writing"]);
     await expect(
-      page.locator("#projects img[src='/img/mapcairn-playground.webp']")
+      page.locator(
+        "#projects img[src='/img/mapcairn-playground.3dbae962.webp']"
+      )
     ).toHaveAttribute("width", "1280");
   });
 
