@@ -31,6 +31,7 @@ export async function GET(context: APIContext) {
     `- [Uses](${site}/uses): The tools, hardware and software I use daily, and how this site is built, designed and hosted.`,
     `- [Projects](${site}/projects): Open source projects: MapCairn and geolint.`,
     `- [Malak](${site}/malak): Malak is a university student in Gaza, studying remotely. She finished school with top marks and dreams of studying in person, somewhere safe.`,
+    `- [Palestine](${site}/palestine): Why I stand with Palestine, as a South African, and what I love about its history, culture, food and art.`,
     `- [MapCairn](${site}/projects/mapcairn): An open source SDK that puts a finished map interface on MapLibre GL JS.`,
     `- [geolint](${site}/projects/geolint): A GeoJSON linter, a command and a library, that finds mistakes a schema check misses.`,
     "",

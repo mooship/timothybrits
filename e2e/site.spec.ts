@@ -19,6 +19,7 @@ const PAGES = [
   "/shelf",
   "/uses",
   "/malak",
+  "/palestine",
   "/this-page-does-not-exist",
 ];
 
@@ -145,6 +146,22 @@ test.describe("navigation and focus", () => {
       .getByRole("link", { name: "Malak" })
       .click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Malak");
+  });
+
+  test("Palestine is linked from the footer, not the island", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("main").getByRole("link", { name: /Palestine/ })
+    ).toHaveCount(0);
+    await page
+      .getByRole("contentinfo")
+      .getByRole("link", { name: "Why I stand with Palestine" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Palestine"
+    );
   });
 });
 

@@ -1,0 +1,55 @@
+---
+import BackLink from "../components/BackLink.astro";
+import PageHead from "../components/PageHead.astro";
+import Tatreez from "../components/Tatreez.astro";
+import Layout from "../layouts/Layout.astro";
+import { SITE_TITLE } from "../lib/blog";
+import { Content as PalestineContent } from "../sections/palestine.md";
+---
+
+<Layout
+  title={`Palestine · ${SITE_TITLE}`}
+  ogTitle="Palestine"
+  description="Why Timothy Brits stands with Palestine: a South African view of apartheid, and a love of Palestinian history, culture, food and art."
+  sheet="Palestine"
+  type="website"
+>
+  <div class="page palestine">
+    <PageHead title="Palestine" />
+    <figure class="tatreez-figure">
+      <Tatreez />
+      <figcaption>A tatreez star, after the cross-stitch embroidery of Palestine.</figcaption>
+    </figure>
+    <PalestineContent />
+    <BackLink />
+  </div>
+</Layout>
+
+<style>
+  .tatreez-figure {
+    width: 11rem;
+    margin-bottom: var(--s6);
+  }
+
+  .palestine :global(blockquote) {
+    margin: var(--s6) 0;
+    padding-left: var(--s5);
+    border-left: 3px solid var(--link);
+  }
+
+  .palestine :global(blockquote p:first-child) {
+    font-size: 1.2rem;
+  }
+
+  .palestine :global(blockquote p:last-child) {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  @media (min-width: 60rem) {
+    .tatreez-figure {
+      float: right;
+      margin-left: var(--s8);
+    }
+  }
+</style>
