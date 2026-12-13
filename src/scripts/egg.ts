@@ -53,10 +53,10 @@ function whenRaised(event: string, then?: (stage: HTMLElement) => void): void {
 }
 
 const WORDS: Record<string, () => void> = {
-  1989() {
+  1968() {
     void import("./globe").then(({ showGlobe }) => {
       if (!showGlobe(still)) return;
-      void import("./toast").then(({ say }) => say("The world in 1989"));
+      void import("./toast").then(({ say }) => say("The world in 1968"));
     });
   },
   2004() {

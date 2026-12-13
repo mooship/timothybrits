@@ -674,26 +674,31 @@ test.describe("easter eggs", () => {
     await context.close();
   });
 
-  test("typing 1989 shows grandpa's globe for a while", async ({ page }) => {
+  test("typing 1968 shows grandpa's globe for a while", async ({ page }) => {
     await page.clock.install();
     await page.goto("/now");
-    await page.keyboard.type("1989");
+    await page.keyboard.type("1968");
     const globe = page.locator(".old-globe");
     await expect(globe).toBeVisible();
     await expect(globe).toHaveAttribute("aria-hidden", "true");
-    await expect(globe).toContainText("Grandpa's globe, 1989");
-    for (const name of ["USSR", "Yugoslavia", "South West Africa"]) {
+    await expect(globe).toContainText("Grandpa's globe, 1968");
+    for (const name of [
+      "USSR",
+      "Yugoslavia",
+      "Rhodesia",
+      "South West Africa",
+    ]) {
       await expect(globe).toContainText(name);
     }
     await expect(page.locator("[data-copy-status]")).toHaveText(
-      "The world in 1989"
+      "The world in 1968"
     );
     expect(await scan(page)).toEqual([]);
     await page.clock.runFor(1000);
-    await expect(page.locator(".egg-toast")).toContainText("The world in 1989");
+    await expect(page.locator(".egg-toast")).toContainText("The world in 1968");
     await page.clock.runFor(7000);
     await expect(globe).toHaveCount(0);
-    await page.keyboard.type("1989");
+    await page.keyboard.type("1968");
     await expect(globe).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(globe).toHaveCount(0);

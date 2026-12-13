@@ -1,6 +1,6 @@
 /**
-The globe that appears when someone types "1989", a nod to the author's
-grandfather's old globe. It is drawn here from first
+The globe that appears when someone types "1968", a nod to the author's
+grandfather's globe from the late 1960s. It is drawn here from first
 principles: an orthographic projection, a graticule, two very rough
 hand-drawn coastlines and the names of countries that have since changed.
 Nothing is traced from a real map; the outlines are a few dozen points each.
@@ -199,8 +199,7 @@ export interface OldName {
 }
 
 /**
-Countries on a globe from 1989 that have since gone or changed their names.
-South West Africa was printed in South Africa's colour, as the old globes did.
+Countries on a globe from 1968 that have since gone or changed their names.
 */
 export const OLD_NAMES: readonly OldName[] = [
   { lines: ["USSR"], lon: 45, lat: 57, dx: 8, dy: -8, anchor: "start" },
@@ -234,6 +233,22 @@ export const OLD_NAMES: readonly OldName[] = [
     lat: 44,
     dx: 22,
     dy: 18,
+    anchor: "start",
+  },
+  {
+    lines: ["Upper Volta"],
+    lon: -1.5,
+    lat: 12.5,
+    dx: -14,
+    dy: 16,
+    anchor: "end",
+  },
+  {
+    lines: ["Rhodesia"],
+    lon: 29.5,
+    lat: -19,
+    dx: 16,
+    dy: 4,
     anchor: "start",
   },
   {
