@@ -3,23 +3,16 @@ import {
   advanceSequence,
   BELLA_LINE,
   CHEATS,
-  chickenWalks,
   countUp,
   formatSimoleons,
-  grumpyLine,
-  HK_LINES,
-  hkLine,
   incrementSessionCount,
   isJacarandaSeason,
   isTypingTarget,
   KONAMI,
   PETAL_PASS_SECONDS,
-  POKE_WINDOW_MS,
-  POKES_TO_GRUMBLE,
   petal,
   pickMessage,
   rareMissingLine,
-  recordPoke,
 } from "./easter-eggs";
 
 beforeEach(() => {
@@ -185,24 +178,6 @@ describe("petal", () => {
   });
 });
 
-describe("hkLine", () => {
-  it("starts with the greeting and rotates through every line", () => {
-    expect(hkLine(1)).toBe(HK_LINES[0]);
-    expect(hkLine(HK_LINES.length + 1)).toBe(HK_LINES[0]);
-    expect(new Set(HK_LINES.map((_, i) => hkLine(i + 1))).size).toBe(
-      HK_LINES.length
-    );
-  });
-
-  it("treats a count below 1 as the first summons", () => {
-    expect(hkLine(0)).toBe(HK_LINES[0]);
-  });
-
-  it("calls the visitor meatbag at least once", () => {
-    expect(HK_LINES.some((line) => line.includes("meatbag"))).toBe(true);
-  });
-});
-
 describe("formatSimoleons", () => {
   it("writes the § sign and thousands commas", () => {
     expect(formatSimoleons(0)).toBe("§0");
@@ -233,52 +208,5 @@ describe("countUp", () => {
   it("clamps times outside 0 to 1", () => {
     expect(countUp(0, 1000, -1)).toBe(0);
     expect(countUp(0, 1000, 2)).toBe(1000);
-  });
-});
-
-describe("grumpyLine", () => {
-  it("says nothing until a landmark has been poked five times", () => {
-    expect(POKES_TO_GRUMBLE).toBe(5);
-    for (let pokes = 0; pokes < POKES_TO_GRUMBLE; pokes++) {
-      expect(grumpyLine("The keep", pokes)).toBeUndefined();
-    }
-  });
-
-  it("gets testier, then settles on the last line", () => {
-    const lines = [5, 6, 7, 8].map((n) => grumpyLine("The keep", n));
-    expect(new Set(lines).size).toBe(4);
-    expect(grumpyLine("The keep", 20)).toBe(lines[3]);
-    for (const line of lines) expect(line).toMatch(/^The keep /);
-  });
-});
-
-describe("recordPoke", () => {
-  it("adds this poke to the ones still inside the window", () => {
-    expect(recordPoke([], 1000)).toEqual([1000]);
-    expect(recordPoke([1000, 2000], 3000)).toEqual([1000, 2000, 3000]);
-  });
-
-  it("forgets pokes older than the window, so slow clicking never counts", () => {
-    const start = 10_000;
-    expect(recordPoke([start], start + POKE_WINDOW_MS + 1)).toEqual([
-      start + POKE_WINDOW_MS + 1,
-    ]);
-    let pokes: number[] = [];
-    for (let i = 0; i < 10; i++) pokes = recordPoke(pokes, i * POKE_WINDOW_MS);
-    expect(pokes).toHaveLength(1);
-  });
-
-  it("reaches five when someone clicks fast", () => {
-    let pokes: number[] = [];
-    for (let i = 0; i < 5; i++) pokes = recordPoke(pokes, i * 300);
-    expect(pokes).toHaveLength(POKES_TO_GRUMBLE);
-  });
-});
-
-describe("chickenWalks", () => {
-  it("walks about one time in three", () => {
-    expect(chickenWalks(() => 0)).toBe(true);
-    expect(chickenWalks(() => 0.34)).toBe(true);
-    expect(chickenWalks(() => 0.35)).toBe(false);
   });
 });

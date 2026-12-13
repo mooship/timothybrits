@@ -492,24 +492,11 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("easter eggs", () => {
-  test("typing the hidden word plots the sheet, and a field does not", async ({
-    page,
-  }) => {
-    await page.goto("/now");
-    const strip = page.locator(".sheet-strip span").first();
-    const label = await strip.textContent();
-    await page.keyboard.type("Survey");
-    await expect(page.locator("html")).toHaveClass(/plotting/);
-    await expect(strip).toHaveText("Field book");
-    await expect(strip).toHaveText(label ?? "", { timeout: 4000 });
-    await expect(page.locator("html")).not.toHaveClass(/plotting/);
-  });
-
   test("keystrokes in the search field are left alone", async ({ page }) => {
     await page.goto("/blog");
     await page.locator("input").first().click();
-    await page.keyboard.type("survey");
-    await expect(page.locator("html")).not.toHaveClass(/plotting/);
+    await page.keyboard.type("rosebud");
+    await expect(page.locator("[data-simoleons]")).toHaveCount(0);
   });
 
   test("jacaranda petals fall in season only, and not with reduced motion", async ({
@@ -551,25 +538,6 @@ test.describe("easter eggs", () => {
     await expect(page.locator(".petals")).toHaveCount(0);
   });
 
-  test("typing sophon sends three suns across, but not with reduced motion", async ({
-    browser,
-  }) => {
-    const visit = async (reducedMotion: "reduce" | "no-preference") => {
-      const context = await browser.newContext({ reducedMotion });
-      const page = await context.newPage();
-      await page.goto("/now");
-      await page.keyboard.type("sophon");
-      await expect(page.locator(".sheet-strip span").first()).toHaveText(
-        "Chaotic era"
-      );
-      const suns = await page.locator(".suns .sun").count();
-      await context.close();
-      return suns;
-    };
-    expect(await visit("no-preference")).toBe(3);
-    expect(await visit("reduce")).toBe(0);
-  });
-
   test("cheat words add Simoleons to a balance", async ({ page }) => {
     await page.goto("/now");
     await page.keyboard.type("rosebud");
@@ -577,79 +545,6 @@ test.describe("easter eggs", () => {
     await expect(balance).toHaveText("§1,000");
     await page.keyboard.type("motherlode");
     await expect(balance).toHaveText("§51,000");
-  });
-
-  test("a taunt number gets its reaction, and HK-47 answers to his name", async ({
-    page,
-  }) => {
-    await page.goto("/now");
-    await page.keyboard.type("11");
-    const toast = page.locator(".egg-toast");
-    await expect(toast).toContainText("Taunt 11");
-    await expect(toast).toBeVisible();
-    await expect(page.locator("[data-copy-status]")).toContainText("Taunt 11");
-    await page.keyboard.press("Escape");
-    await expect(toast).toBeHidden();
-    await page.keyboard.type("hk47");
-    await expect(toast).toContainText("meatbag");
-    expect(await scan(page)).toEqual([]);
-  });
-
-  test("visiting the same page again and again is not a poke", async ({
-    page,
-  }) => {
-    for (let i = 0; i < 6; i++) await page.goto("/work");
-    await page.goto("/");
-    await expect(page.locator(".egg-toast")).toHaveCount(0);
-  });
-
-  test("a landmark grumbles when its pictogram is poked five times quickly", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const harbour = page.locator('[data-landmark="harbour"] .landmark-body');
-    for (let i = 0; i < 4; i++) await harbour.click();
-    await expect(page.locator(".egg-toast")).toHaveCount(0);
-    await harbour.click();
-    await expect(page.locator(".egg-toast")).toContainText(
-      "The harbour again?"
-    );
-    await expect(page).toHaveURL(/\/$/);
-  });
-
-  test("Space on a landmark's link pokes it, and Enter still follows it", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const link = page.getByRole("link", { name: "The keep, Strategy games" });
-    await link.first().focus();
-    for (let i = 0; i < 5; i++) await page.keyboard.press("Space");
-    await expect(page.locator("[data-copy-status]")).toContainText(
-      "The keep again?"
-    );
-    await expect(page).toHaveURL(/\/$/);
-    await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/shelf#strategy$/);
-  });
-
-  test("the footer creature evolves as more pages are read", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const creature = page.locator("[data-creature]");
-    await expect(creature).toHaveAttribute("data-stage", "0");
-    for (const path of ["/now", "/work"]) await page.goto(path);
-    await expect(creature).toHaveAttribute("data-stage", "1");
-  });
-
-  test("a chicken can wander past the greenhouse", async ({ page }) => {
-    await page.addInitScript(() => {
-      Math.random = () => 0;
-    });
-    await page.clock.install();
-    await page.goto("/");
-    await page.clock.runFor(5000);
-    await expect(page.locator(".island-map .chicken")).toHaveCount(1);
   });
 
   test("sound starts off, and the toggle is remembered", async ({ page }) => {
@@ -758,9 +653,7 @@ test.describe("easter eggs", () => {
     await context.close();
   });
 
-  test("typing 1989 shows grandpa's globe for a while, and no taunt", async ({
-    page,
-  }) => {
+  test("typing 1989 shows grandpa's globe for a while", async ({ page }) => {
     await page.clock.install();
     await page.goto("/now");
     await page.keyboard.type("1989");
@@ -775,10 +668,8 @@ test.describe("easter eggs", () => {
       "The world in 1989"
     );
     expect(await scan(page)).toEqual([]);
-    // The taunt number would have shown 700ms after the last digit.
     await page.clock.runFor(1000);
     await expect(page.locator(".egg-toast")).toContainText("The world in 1989");
-    await expect(page.locator(".egg-toast")).not.toContainText("Taunt");
     await page.clock.runFor(7000);
     await expect(globe).toHaveCount(0);
     await page.keyboard.type("1989");
@@ -832,26 +723,6 @@ test.describe("easter eggs", () => {
     await expect(page.locator('[data-role="404-message"]')).toHaveText(
       BELLA_LINE
     );
-  });
-
-  test("typing voxel rebuilds the raised island from cubes, and back", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const raise = page.locator("[data-island-raise]");
-    const webgl = await page.evaluate(
-      () => document.createElement("canvas").getContext("webgl2") !== null
-    );
-    test.skip(!webgl, "WebGL is not available");
-    const stage = page.locator("[data-island-stage]");
-    await page.keyboard.type("voxel");
-    await expect(stage).toHaveAttribute("data-raised");
-    await expect(stage).toHaveAttribute("data-view", "voxel");
-    await expect(raise).toHaveText("Flatten it");
-    await page.keyboard.type("voxel");
-    await expect(stage).not.toHaveAttribute("data-view");
-    await raise.click();
-    await expect(stage).not.toHaveAttribute("data-raised");
   });
 
   test("typing 2004 raises the island with bloom on, and back", async ({

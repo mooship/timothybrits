@@ -1,38 +1,19 @@
 import {
   advanceSequence,
   CHEATS,
-  chickenWalks,
-  hkLine,
   isJacarandaSeason,
   isTypingTarget,
   KONAMI,
   PETAL_PASS_SECONDS,
   petal,
 } from "../lib/easter-eggs";
-import { stepDigits, tauntFor } from "../lib/taunts";
 import { initSoundToggle, play } from "./sound";
 
 console.log(
   "You found the console. The source is at https://github.com/mooship/timothybrits and there are a few hidden words: try typing one."
 );
 
-const strip = document.querySelector<HTMLElement>(".sheet-strip span");
-const label = strip?.textContent ?? "";
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let stripTimer: number | undefined;
-
-/** Swaps the sheet strip's label for a moment, then puts it back. */
-function relabel(text: string, ms: number): void {
-  if (!strip) return;
-  clearTimeout(stripTimer);
-  strip.textContent = text;
-  stripTimer = window.setTimeout(() => {
-    strip.textContent = label;
-  }, ms);
-}
-
-let plotTimer: number | undefined;
-let hkCount = 0;
 let raiseWait: MutationObserver | undefined;
 
 /**
@@ -72,34 +53,11 @@ function whenRaised(event: string, then?: (stage: HTMLElement) => void): void {
 }
 
 const WORDS: Record<string, () => void> = {
-  survey() {
-    clearTimeout(plotTimer);
-    document.documentElement.classList.add("plotting");
-    relabel("Field book", 1500);
-    plotTimer = window.setTimeout(() => {
-      document.documentElement.classList.remove("plotting");
-    }, 1500);
-    play("plot");
-  },
-  sophon() {
-    relabel("Chaotic era", 7500);
-    if (!still) void import("./suns").then(({ crossSuns }) => crossSuns());
-    play("suns");
-  },
-  hk47() {
-    hkCount += 1;
-    const line = hkLine(hkCount);
-    void import("./toast").then(({ say }) => say(line, "HK-47"));
-    play("droid");
-  },
   1989() {
     void import("./globe").then(({ showGlobe }) => {
       if (!showGlobe(still)) return;
       void import("./toast").then(({ say }) => say("The world in 1989"));
     });
-  },
-  voxel() {
-    whenRaised("island-voxel");
   },
   2004() {
     whenRaised("island-2004", (stage) => {
@@ -129,8 +87,6 @@ const sequences: [readonly string[], () => void][] = [
   ],
 ];
 const progress = sequences.map(() => 0);
-let digits = "";
-let digitTimer: number | undefined;
 
 document.addEventListener("keydown", (event) => {
   if (
@@ -142,32 +98,11 @@ document.addEventListener("keydown", (event) => {
   ) {
     return;
   }
-  let finished = false;
   sequences.forEach(([keys, run], index) => {
     const next = advanceSequence(progress[index] ?? 0, event.key, keys);
     progress[index] = next < keys.length ? next : 0;
-    if (next < keys.length) return;
-    finished = true;
-    run();
+    if (next === keys.length) run();
   });
-  if (finished) {
-    // A word with digits in it, such as 1989, is not also a taunt number.
-    digits = "";
-    clearTimeout(digitTimer);
-    return;
-  }
-  if (event.key === "Shift") return;
-  digits = stepDigits(digits, event.key);
-  clearTimeout(digitTimer);
-  if (!digits) return;
-  digitTimer = window.setTimeout(() => {
-    const line = tauntFor(digits);
-    const number = Number(digits);
-    digits = "";
-    if (!line) return;
-    void import("./toast").then(({ say }) => say(line, `Taunt ${number}`));
-    play("taunt");
-  }, 700);
 });
 
 const PETALS = 14;
@@ -209,16 +144,5 @@ const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
 if (fieldNote) {
   void import("./field-note").then(({ showFieldNote }) =>
     showFieldNote(fieldNote)
-  );
-}
-
-if (
-  !still &&
-  document.querySelector("[data-island]") &&
-  chickenWalks(Math.random)
-) {
-  window.setTimeout(
-    () => void import("./chicken").then(({ walkChicken }) => walkChicken()),
-    4000
   );
 }

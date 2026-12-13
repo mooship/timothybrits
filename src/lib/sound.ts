@@ -26,31 +26,13 @@ export interface Note {
   wave: "sine" | "triangle" | "square";
 }
 
-export type SoundName = "plot" | "suns" | "coin" | "taunt" | "droid" | "toggle";
+export type SoundName = "coin" | "toggle";
 
 /** Tiny synthesised blips, one per egg. Nothing is a recording. */
 export const TONES: Readonly<Record<SoundName, readonly Note[]>> = {
-  plot: [
-    { at: 0, length: 0.08, frequency: 660, wave: "triangle" },
-    { at: 0.09, length: 0.08, frequency: 880, wave: "triangle" },
-  ],
-  suns: [
-    { at: 0, length: 0.5, frequency: 392, wave: "sine" },
-    { at: 0.12, length: 0.5, frequency: 494, wave: "sine" },
-    { at: 0.24, length: 0.6, frequency: 587, wave: "sine" },
-  ],
   coin: [
     { at: 0, length: 0.07, frequency: 988, wave: "square" },
     { at: 0.07, length: 0.22, frequency: 1319, wave: "square" },
-  ],
-  taunt: [
-    { at: 0, length: 0.1, frequency: 523, wave: "triangle" },
-    { at: 0.12, length: 0.14, frequency: 392, wave: "triangle" },
-  ],
-  droid: [
-    { at: 0, length: 0.05, frequency: 1200, wave: "square" },
-    { at: 0.07, length: 0.05, frequency: 900, wave: "square" },
-    { at: 0.14, length: 0.08, frequency: 1500, wave: "square" },
   ],
   toggle: [{ at: 0, length: 0.06, frequency: 740, wave: "sine" }],
 };
