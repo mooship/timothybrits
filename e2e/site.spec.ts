@@ -750,6 +750,22 @@ test.describe("easter eggs", () => {
 });
 
 test.describe("the island", () => {
+  for (const [width, height] of [
+    [1440, 780],
+    [1280, 720],
+  ]) {
+    test(`the heading, map and legend fit a ${width}x${height} window`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      const head = await page.locator(".island-head").boundingBox();
+      const plate = await page.locator(".island-plate").boundingBox();
+      const span = (plate?.y ?? 0) + (plate?.height ?? 0) - (head?.y ?? 0);
+      expect(span).toBeLessThanOrEqual(height);
+    });
+  }
+
   test("every plate is a named link a keyboard can reach, tall enough to tap", async ({
     page,
   }) => {

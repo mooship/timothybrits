@@ -142,6 +142,8 @@ interface Kit {
 /** Half the width of the widest model, in island units: the ground under this circle sets where it stands. */
 const S = 0.016;
 const FOOTPRINT = S * 3.4;
+/** How far a model's base sits into the ground, so its faces never share a plane with the terrain. */
+const SINK = 0.0006;
 
 /**
 A small coloured model for each landmark, so the place reads at a glance:
@@ -362,7 +364,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   const scene = new Scene();
   scene.background = token(stage, "--paper");
-  const camera = new PerspectiveCamera(30, 1, 0.05, 20);
+  const camera = new PerspectiveCamera(30, 1, 0.4, 12);
   camera.position.set(...CAMERA_START);
 
   const sky = new HemisphereLight(0xffffff, token(stage, "--land-7"), 1.1);
@@ -376,7 +378,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
   sun.shadow.camera.right = 1.3;
   sun.shadow.camera.top = 1.3;
   sun.shadow.camera.bottom = -1.3;
-  sun.shadow.bias = -0.0008;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.012;
   scene.add(sun);
   const moon = new DirectionalLight(token(stage, "--moon"), 0);
   moon.position.set(...sunDirection(50 * DEGREE, 30 * DEGREE));
@@ -506,17 +509,19 @@ export function raiseIsland(stage: HTMLElement): () => void {
     // On a terrace edge the model stands on the higher step, on a plinth of rock down to the lower one.
     if (high > low) {
       const drop = (high - low) * LAYER;
+      // Sunk below the step's top and into the lower step, so no face of the plinth shares a plane with the terrain.
+      const depth = drop + 2 * SINK;
       const plinth = new Mesh(
-        new CylinderGeometry(FOOTPRINT * 0.95, FOOTPRINT, drop, 14),
+        new CylinderGeometry(FOOTPRINT * 0.95, FOOTPRINT, depth, 14),
         kit.stone
       );
-      plinth.position.y = -drop / 2;
+      plinth.position.y = -drop / 2 - SINK;
       plinth.castShadow = true;
       plinth.receiveShadow = true;
       house.add(plinth);
     }
     size.setFromObject(house);
-    house.position.set(landmark.x, base, landmark.y);
+    house.position.set(landmark.x, base - SINK, landmark.y);
     buildings.set(landmark.id, house);
     model.add(house);
     anchors.set(landmark.id, new Vector3(landmark.x, base, landmark.y));
@@ -729,7 +734,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     });
     for (const [id, house] of buildings) {
       const anchor = anchors.get(id) as Vector3;
-      house.position.y = anchor.y * eased;
+      house.position.y = anchor.y * eased - SINK;
     }
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
     if (!reduceMotion)
