@@ -1,6 +1,6 @@
 ---
 title: "To the Moon"
-description: "Artemis II put a crew back around the Moon, and it has me excited about space again."
+description: "Artemis II sent a crew around the Moon for the first time since Apollo, and for someone raised on rovers and probes it feels real and close."
 pubDate: 2026-04-06
 updatedDate: 2026-12-08
 tags:

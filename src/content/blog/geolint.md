@@ -19,7 +19,7 @@ A position in GeoJSON is two numbers, longitude first. A validator checks that t
 
 If a file holds numbers like 262000 and 6247000, they are not degrees, and saying so is the easy part. The more useful answer is which system they came from, so you know what to reproject them from.
 
-geolint answers by running each candidate system backwards: it turns the metres into longitude and latitude and checks whether the result lands somewhere that system is meant to be used. Those particular numbers are in Cape Town, and they fit Web Mercator, a UTM zone and Lambert-93 all at once. Without a hint, it lists all three and says it cannot choose. With `--region ZA` it ranks them by how many positions land inside South Africa, and UTM zone 34S comes first.
+geolint answers by running each candidate system backwards: it turns the metres into longitude and latitude and checks whether the result lands somewhere that system is meant to be used. Those particular numbers are in Cape Town if they are UTM zone 34S, and they also fit Web Mercator and Lambert-93, so all three candidates are plausible. Without a hint, it lists them and says it cannot choose. With `--region ZA` it ranks them by how many positions land inside South Africa, and UTM zone 34S comes first.
 
 That ranking is a heuristic, and the README says how good it is: in a test of 44 places, the right system was first for 30 and in the top three for 41. I would rather publish that than a vaguer claim.
 
