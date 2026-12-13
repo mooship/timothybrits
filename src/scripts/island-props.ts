@@ -18,7 +18,9 @@ import {
   scatterSpots,
   TUFT_HEIGHTS,
 } from "../lib/scatter";
-import { building, cottage, FOOTPRINT, type Kit, SINK } from "./island-kit";
+import { sceneryPlan, sceneryPoints } from "../lib/scenery";
+import { building, cottage, FOOTPRINT, type Kit, S, SINK } from "./island-kit";
+import { buildFence, buildScenery } from "./island-scenery";
 import {
   buildBlooms,
   buildPatches,
@@ -27,12 +29,18 @@ import {
 } from "./island-terrain";
 import type { Track } from "./three-helpers";
 
-const TREES = 24;
-const TUFTS = 36;
-const BLOOMS = 14;
+const TREES = 40;
+const TUFTS = 50;
+const BLOOMS = 20;
 const PANS = 3;
 const FIELDS = 9;
 const COTTAGES = 11;
+/** A field's patch and the fence round it, a little larger. */
+const FIELD: readonly [number, number] = [0.07, 0.04];
+const FIELD_FENCE: readonly [number, number] = [
+  FIELD[0] + 0.012,
+  FIELD[1] + 0.012,
+];
 
 /** Everything that stands on the terrain: the landmark models, trees, scrub, pans, fields and cottages. */
 export interface Props {
@@ -44,6 +52,8 @@ export interface Props {
   stand(id: LandmarkId): Object3D | undefined;
   /** Moves every prop to where it stands once the island has risen by `eased` (0 to 1). */
   settle(eased: number): void;
+  /** Moves what moves (the mill's sails, the flag, the smoke, the balloon and the birds) to `seconds` into the show. */
+  animate(seconds: number, eased: number): void;
 }
 
 /** Builds the props into `model`, standing on the layers whose materials are `faces`. */
@@ -88,16 +98,30 @@ export function placeProps(
     );
   }
 
-  const plant = (id: string, tree: Object3D, [x, z]: Point) => {
-    const { high } = footprint(x, z, 0.012);
+  const plant = (id: string, tree: Object3D, [x, z]: Point, radius = 0.012) => {
+    const { high } = footprint(x, z, radius);
     tree.position.set(x, rise(high), z);
     buildings.set(id, tree);
     anchors.set(id, new Vector3(x, rise(high), z));
     model.add(tree);
   };
   const stand = (id: LandmarkId) => buildings.get(id);
+  const scenery = buildScenery(kit, track, rise(1) - 0.002);
+  const plan = sceneryPlan();
+  for (const { kind, object, radius } of scenery.stands) {
+    const spot = plan[kind];
+    if (!spot) continue;
+    object.rotation.y = spot.heading;
+    plant(`scenery-${kind}`, object, [spot.x, spot.y], radius);
+  }
+  const fire = buildings.get("camp");
+  scenery.smoke.position.set(S * 1.4, S * 1.1, S * 2.2);
+  fire?.add(scenery.smoke);
+  model.add(scenery.aloft);
+  const taken = sceneryPoints();
   const spots = scatterSpots(landmarkPoints(GROWS_NEAR.trees), TREES, {
     order: "scattered",
+    avoid: taken,
   });
   const grove = track(
     buildTrees(spots, {
@@ -112,7 +136,7 @@ export function placeProps(
   });
   const tuftSpots = scatterSpots(landmarkPoints(GROWS_NEAR.tufts), TUFTS, {
     heights: TUFT_HEIGHTS,
-    avoid: spots,
+    avoid: [...spots, ...taken],
     gap: 0.03,
     order: "scattered",
   });
@@ -123,7 +147,7 @@ export function placeProps(
   });
   const bloomSpots = scatterSpots(landmarkPoints(GROWS_NEAR.blooms), BLOOMS, {
     heights: TUFT_HEIGHTS,
-    avoid: [...spots, ...tuftSpots],
+    avoid: [...spots, ...tuftSpots, ...taken],
     gap: 0.04,
     order: "scattered",
   });
@@ -148,6 +172,7 @@ export function placeProps(
   const panSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.pans), PANS * 6, {
       heights: PAN_HEIGHTS,
+      avoid: taken,
       gap: 0.09,
     }),
     PANS,
@@ -163,26 +188,25 @@ export function placeProps(
   const fieldSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.fields), FIELDS * 5, {
       heights: FIELD_HEIGHTS,
+      avoid: taken,
       gap: 0.075,
     }),
     FIELDS,
     0.03
   );
   const fields = track(
-    buildPatches(
-      fieldSpots,
-      matte("--terrain-field", 0.95, false),
-      [0.07, 0.04]
-    )
+    buildPatches(fieldSpots, matte("--terrain-field", 0.95, false), FIELD)
   );
   fieldSpots.forEach((spot, index) => {
     const field = fields.patches[index];
-    if (field) plant(`field-${index}`, field, spot);
+    if (!field) return;
+    if (index % 2 === 0) field.add(buildFence(kit, track, FIELD_FENCE));
+    plant(`field-${index}`, field, spot);
   });
   const cottageSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
       heights: [0.04, 0.3],
-      avoid: [...spots, ...tuftSpots, ...panSpots, ...fieldSpots],
+      avoid: [...spots, ...tuftSpots, ...panSpots, ...fieldSpots, ...taken],
       gap: 0.045,
     }),
     COTTAGES,
@@ -211,5 +235,6 @@ export function placeProps(
         house.position.y = anchor.y * eased - SINK;
       }
     },
+    animate: scenery.animate,
   };
 }

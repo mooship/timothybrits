@@ -69,7 +69,7 @@ const MOUND = {
   x: 0.04,
   y: -0.06,
   radii: [0.8, 0.68],
-  height: 0.74,
+  height: 0.68,
   skirt: { height: 0.16, spread: 1.3 },
 } as const;
 

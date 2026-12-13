@@ -193,7 +193,7 @@ export interface TreeMaterials {
   leaf: Material;
 }
 
-const TREE_TALL_HEIGHT = 0.074;
+const TREE_TALL_HEIGHT = 0.095;
 const TREE_TALL_LEAN = 0.14;
 const TREE_BROAD_HEIGHT = 0.04;
 const FRONDS = 7;
@@ -209,6 +209,7 @@ function frondCrown(): BufferGeometry {
         .scale(1, 1, 0.3)
         .rotateZ(-Math.PI / 2 - (i % 2 ? 0.75 : 0.35))
         .rotateY((i / FRONDS) * Math.PI * 2)
+        .toNonIndexed()
     );
   }
   const crown = mergeGeometries(parts, false).translate(
@@ -225,9 +226,9 @@ function leafCrown(): BufferGeometry {
   const puff = (x: number, y: number, z: number, size: number) =>
     new IcosahedronGeometry(0.024 * size, 0).translate(x, y, z);
   const parts = [
-    puff(0, TREE_BROAD_HEIGHT + 0.02, 0, 1),
-    puff(0.017, TREE_BROAD_HEIGHT + 0.008, 0.006, 0.72),
-    puff(-0.014, TREE_BROAD_HEIGHT + 0.011, -0.01, 0.78),
+    puff(0, TREE_BROAD_HEIGHT + 0.012, 0, 1),
+    puff(0.017, TREE_BROAD_HEIGHT + 0.004, 0.006, 0.72),
+    puff(-0.014, TREE_BROAD_HEIGHT + 0.006, -0.01, 0.78),
   ];
   const crown = mergeGeometries(parts, false);
   for (const part of parts) part.dispose();

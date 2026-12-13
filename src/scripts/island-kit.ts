@@ -106,6 +106,9 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       add(gable(7.2, 1.6, 4.8), kit.roof, 0, S * 4.5, S * 0.1);
       add(box(1, 1.2, 0.1), kit.window, -S * 1.8, S * 2, S * 1.52);
       add(box(1, 1.2, 0.1), kit.window, S * 1.8, S * 2, S * 1.52);
+      add(box(3.4, 0.35, 1.2), kit.stone, 0, S * 0.1, S * 3.1);
+      add(post(0.12, 2.4, 5), kit.wood, 0, S * 6.2, 0);
+      add(box(1.2, 0.8, 0.08), kit.band, S * 0.65, S * 7, 0);
       break;
     case "workshop":
       add(box(6, 3, 4), kit.washes[1], 0, S * 1.5);
@@ -113,6 +116,19 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(1, 3.4, 1), kit.stone, S * 2, S * 3.9, -S * 1);
       add(box(2, 2.2, 0.15), kit.wood, -S * 1, S * 1.1, S * 2.02);
       add(box(1.2, 1, 0.1), kit.window, S * 1.7, S * 1.8, S * 2.02);
+      // A waterwheel turning against the side wall: a rim, four spokes and a small trough.
+      add(
+        new CylinderGeometry(S * 1.15, S * 1.15, S * 0.5, 12).rotateZ(
+          Math.PI / 2
+        ),
+        kit.wood,
+        S * 3.35,
+        S * 1.2
+      );
+      for (const turn of [0, Math.PI / 2]) {
+        add(box(0.2, 2.6, 0.3), kit.stone, S * 3.62, S * 1.2).rotation.x = turn;
+      }
+      add(box(1.4, 0.3, 0.7), kit.glass, S * 3.35, S * 2.5);
       break;
     case "observatory": {
       add(post(2.7, 2.6, 18), kit.wall, 0, S * 1.3);
@@ -125,6 +141,11 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       const scope = add(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1);
       scope.rotation.x = 0.7;
       add(box(1.1, 1.8, 0.15), kit.wood, 0, S * 0.9, S * 2.7);
+      add(box(0.5, 2.7, 0.2), kit.pin, 0, S * 4.2, S * 2.3).rotation.x = 0.7;
+      for (const x of [-2, -1, 0, 1, 2]) {
+        add(post(0.08, 0.9, 4), kit.stone, S * x, S * 0.45, S * 3.3);
+      }
+      add(box(4.4, 0.12, 0.12), kit.stone, 0, S * 0.9, S * 3.3);
       break;
     }
     case "camp":
@@ -194,7 +215,8 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       }
       add(box(0.9, 1.6, 0.12), kit.wood, 0, S * 0.8, S * 2.02);
       add(post(0.14, 3.4, 5), kit.wood, 0, S * 7.7);
-      add(box(1.6, 1, 0.1), kit.pin, S * 0.8, S * 8.8);
+      add(box(2.4, 1.3, 0.1), kit.pin, S * 1.2, S * 8.6);
+      add(box(0.9, 0.5, 0.1), kit.lamp, S * 0.6, S * 8.6, S * 0.02);
       break;
     case "greenhouse":
       add(
@@ -229,6 +251,30 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       for (const x of [-1.6, 1.6]) {
         add(box(2.4, 0.5, 1.1), kit.wood, S * x, S * 0.25, S * 3);
         add(box(2.2, 0.3, 0.9), kit.leaf, S * x, S * 0.6, S * 3);
+        add(
+          new SphereGeometry(S * 0.32, 6, 4),
+          kit.band,
+          S * (x - 0.6),
+          S * 0.95,
+          S * 3
+        );
+        add(
+          new SphereGeometry(S * 0.32, 6, 4),
+          kit.washes[0],
+          S * (x + 0.2),
+          S * 1,
+          S * 3.1
+        );
+        add(
+          new SphereGeometry(S * 0.3, 6, 4),
+          kit.washes[1],
+          S * (x + 0.8),
+          S * 0.92,
+          S * 2.9
+        );
+      }
+      for (const x of [-1.4, 0, 1.4]) {
+        add(new SphereGeometry(S * 0.7, 6, 4), kit.leaf, S * x, S * 0.9, 0);
       }
       break;
   }

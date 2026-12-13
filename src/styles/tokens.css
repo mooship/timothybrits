@@ -1,8 +1,8 @@
 /* The current look is in DESIGN.md. Both colour schemes follow the system setting, and print is always black on white. */
 /* Contrast is asserted, not documented here: src/lib/contrast.test.ts holds the text, link, button and focus-ring ratios on both surfaces, and src/lib/code-theme.test.ts holds the syntax colours, which sit on one light surface (--code-bg) in both schemes. A colour change that breaks either fails a test. */
-/* The island map: sea, a land tint for each contour level from the coast to the summit, brown contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
+/* The island map: sea, a land tint for each contour level from the coast to the summit, green contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
-/* The raised 3D island is a lit model: --shore-* run from the shallows to the deep water, --terrain-1 to --terrain-10 from the coast to the summit, --terrain-pan is the pale flat of the coast, --terrain-field the small fields and --terrain-hollow the floor of the crater, --terrain-rim the pale lip round it, --terrain-flow the dark streaks of rock down one flank, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-leaf and --tuft-leaf colour the sparse trees and scrub, and the small models are whitewash (--model-wall) and three pastel washes, terracotta, dark stone and glass. Its light follows the sun over Pretoria: --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
+/* The raised 3D island is a lit model: --shore-* run from clear shallows to deeper water with a white surf line, --terrain-1 to --terrain-9 from the coast to the summit (pale warm flats, then greens, a fresh green at the top), --terrain-pan the pale flats of the coast and --terrain-field the small meadows, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-frond, --tree-leaf and --tuft-leaf colour the trees and scrub and --tuft-bloom-1 and --tuft-bloom-2 the flowers, and the small models are whitewash (--model-wall) and three bright washes, terracotta, light stone and glass. Its light follows the sun over Pretoria: --light-day is the sun's colour and --light-sky the sky's (warm by day, cool in the dark scheme), --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire, lanterns and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -121,52 +121,52 @@
     --pin: #cdbcf5;
     --sea: #0f2230;
     --sea-line: #24485a;
-    --land-1: #2b3a33;
-    --land-2: #2c4a35;
-    --land-3: #2f5239;
-    --land-4: #325a3c;
-    --land-5: #35623f;
-    --land-6: #386a41;
-    --land-7: #3b7144;
-    --land-8: #3e7847;
-    --land-9: #42804a;
+    --land-1: #3a4a42;
+    --land-2: #35574a;
+    --land-3: #37604b;
+    --land-4: #3a684e;
+    --land-5: #3d7052;
+    --land-6: #407756;
+    --land-7: #437f59;
+    --land-8: #46865c;
+    --land-9: #4a8e60;
     --contour-ink: #8fb88a;
     --star-core: #ffd27a;
     --star-rim: #e8873a;
     --marker: #7cc3e8;
-    --shore-shallow: #1f8286;
-    --shore-deep: #0b2c52;
-    --shore-foam: #8fc4c8;
+    --shore-shallow: #27a3a4;
+    --shore-deep: #0e3d6e;
+    --shore-foam: #b5dfe0;
     --creature-body: #44586d;
     --creature-belly: #8ea5b4;
     --creature-spout: #bcd6dc;
-    --terrain-1: #9a9370;
-    --terrain-2: #6b8250;
-    --terrain-3: #58814a;
-    --terrain-4: #4d7a45;
-    --terrain-5: #457241;
-    --terrain-6: #3e6a3d;
-    --terrain-7: #386339;
-    --terrain-8: #355f3a;
-    --terrain-9: #3e7041;
-    --terrain-pan: #a39c7a;
-    --terrain-field: #5d7d3a;
-    --tree-trunk: #5e4630;
-    --tree-leaf: #2c6b3c;
-    --tuft-leaf: #3e8040;
-    --tree-frond: #3a8a44;
+    --terrain-1: #b8b088;
+    --terrain-2: #86a665;
+    --terrain-3: #639f5b;
+    --terrain-4: #58965a;
+    --terrain-5: #4f8d53;
+    --terrain-6: #47854f;
+    --terrain-7: #407d4c;
+    --terrain-8: #3c7d4d;
+    --terrain-9: #4a9060;
+    --terrain-pan: #c4bd94;
+    --terrain-field: #6e9448;
+    --tree-trunk: #7a5b3c;
+    --tree-leaf: #3b8d55;
+    --tuft-leaf: #4f9d5a;
+    --tree-frond: #4aa062;
     --tuft-bloom-1: #b85574;
     --tuft-bloom-2: #c9a63a;
     --light-day: #b8c6f5;
     --light-sky: #9fb0e8;
-    --model-wall: #d9d6ce;
-    --model-wash-1: #c4a766;
-    --model-wash-2: #b9806f;
-    --model-wash-3: #6fa3a8;
-    --model-roof: #a14d37;
-    --model-stone: #6c675f;
+    --model-wall: #e8e4d8;
+    --model-wash-1: #d9bb74;
+    --model-wash-2: #cf917f;
+    --model-wash-3: #7dbcc2;
+    --model-roof: #bd5b43;
+    --model-stone: #8f8a80;
     --model-glass: #6f9e9c;
-    --model-band: #a9402f;
+    --model-band: #c04a38;
     --model-lamp: #ffd27a;
     --light-horizon: #e8975c;
     --light-night: #7f91c4;
