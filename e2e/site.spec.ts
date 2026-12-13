@@ -1191,25 +1191,25 @@ test.describe("search", () => {
 });
 
 test.describe("link previews", () => {
-  for (const path of PAGES) {
-    test(`${path} has a large social image that resolves`, async ({
-      page,
-      request,
-    }) => {
-      await page.goto(path);
-      const image = await page
-        .locator('meta[property="og:image"]')
-        .getAttribute("content");
-      expect(image, "og:image").toMatch(/^https:\/\/.+\/og\/.+\.png$/);
-      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-        "content",
-        "summary_large_image"
+  test("every page has a large social image that resolves", async ({
+    request,
+  }) => {
+    for (const path of PAGES) {
+      const html = await (await request.get(path)).text();
+      const image = html.match(
+        /<meta property="og:image" content="([^"]*)"/
+      )?.[1];
+      expect(image, `${path} og:image`).toMatch(/^https:\/\/.+\/og\/.+\.png$/);
+      expect(html, `${path} twitter:card`).toContain(
+        '<meta name="twitter:card" content="summary_large_image"'
       );
       const response = await request.get(new URL(image ?? "").pathname);
-      expect(response.status()).toBe(200);
-      expect(response.headers()["content-type"]).toBe("image/png");
-    });
-  }
+      expect(response.status(), `${path} image status`).toBe(200);
+      expect(response.headers()["content-type"], `${path} image type`).toBe(
+        "image/png"
+      );
+    }
+  });
 
   test("the 404 page claims no address of its own", async ({ page }) => {
     await page.goto("/this-page-does-not-exist");
