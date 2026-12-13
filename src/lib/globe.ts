@@ -1,6 +1,6 @@
 /**
-The globe that appears when someone types "1989", after the author's
-grandfather's globe from that year or before. It is drawn here from first
+The globe that appears when someone types "1989", a nod to the author's
+grandfather's old globe. It is drawn here from first
 principles: an orthographic projection, a graticule, two very rough
 hand-drawn coastlines and the names of countries that have since changed.
 Nothing is traced from a real map; the outlines are a few dozen points each.
