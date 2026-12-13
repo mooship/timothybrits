@@ -413,6 +413,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     sun: sunColour,
   });
   track(water.swell);
+  track(water.chart);
   track(water.mesh.material as { dispose(): void });
   model.add(water.mesh);
 

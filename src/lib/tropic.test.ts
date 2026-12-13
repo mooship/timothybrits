@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 import {
   BLOOM_HEIGHTS,
+  chartBands,
   glintPoint,
   PALM_HEIGHTS,
   palmSpots,
-  seaDepth,
+  SHORE_BANDS,
+  shoreBand,
   sunFor,
   TROPIC_LAYERS,
 } from "./tropic";
@@ -18,17 +20,61 @@ describe("TROPIC_LAYERS", () => {
   });
 });
 
-describe("seaDepth", () => {
-  it("is 0 at the shore and on land, and 1 in open water", () => {
-    expect(seaDepth(0)).toBe(0);
-    expect(seaDepth(0.3)).toBe(0);
-    expect(seaDepth(-1)).toBe(1);
+describe("shoreBand", () => {
+  it("is foam on land and in a thin line along the shore", () => {
+    expect(shoreBand(-0.2)).toBe(0);
+    expect(shoreBand(0)).toBe(0);
+    expect(shoreBand(SHORE_BANDS[0] / 2)).toBe(0);
   });
 
-  it("deepens steadily from the shore outwards", () => {
-    const depths = [-0.02, -0.05, -0.09, -0.13].map(seaDepth);
-    for (let i = 1; i < depths.length; i++) {
-      expect(depths[i]).toBeGreaterThan(depths[i - 1] as number);
+  it("steps out to open water at each band's edge", () => {
+    expect(shoreBand(SHORE_BANDS[0])).toBe(1);
+    expect(shoreBand(SHORE_BANDS[1])).toBe(2);
+    expect(shoreBand(SHORE_BANDS[2])).toBe(3);
+    expect(shoreBand(1)).toBe(3);
+  });
+});
+
+describe("chartBands", () => {
+  const width = 2.08;
+  const depth = 1.48;
+  const columns = 640;
+  const rows = 456;
+  const bands = chartBands(columns, rows, width, depth);
+  const texel = (x: number, z: number) =>
+    bands[
+      Math.floor((z / depth + 0.5) * rows) * columns +
+        Math.floor((x / width + 0.5) * columns)
+    ];
+
+  it("gives one band for every texel", () => {
+    expect(bands).toHaveLength(columns * rows);
+    for (const band of bands) expect([0, 1, 2, 3]).toContain(band);
+  });
+
+  it("keeps the land under the island as foam", () => {
+    let land = 0;
+    let foam = 0;
+    for (let row = 0; row < rows; row++) {
+      for (let column = 0; column < columns; column++) {
+        const x = ((column + 0.5) / columns - 0.5) * width;
+        const z = ((row + 0.5) / rows - 0.5) * depth;
+        if (heightAt(x, z) <= 0.01) continue;
+        land++;
+        if (bands[row * columns + column] === 0) foam++;
+      }
+    }
+    expect(foam / land).toBeGreaterThan(0.99);
+  });
+
+  it("steps out from the shore to open water at the corners", () => {
+    expect(bands[0]).toBe(3);
+    expect(bands.at(-1)).toBe(3);
+    const bandsWest = [-0.2, -0.86, -0.9, -0.95, -1].map((x) => texel(x, 0.1));
+    expect(bandsWest[0]).toBe(0);
+    expect(bandsWest.at(-1)).toBe(3);
+    for (let i = 1; i < bandsWest.length; i++) {
+      expect(bandsWest[i]).toBeGreaterThanOrEqual(bandsWest[i - 1] as number);
     }
   });
 });

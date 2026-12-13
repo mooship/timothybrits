@@ -4,7 +4,6 @@ import {
   ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
-  Float32BufferAttribute,
   Group,
   IcosahedronGeometry,
   type Material,
@@ -15,12 +14,13 @@ import {
   RepeatWrapping,
   Shape,
   ShapeGeometry,
+  SRGBColorSpace,
   TubeGeometry,
   Vector3,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
-import { heightAt, ISLAND_DEPTH, type Point } from "../lib/island";
-import { seaDepth } from "../lib/tropic";
+import { ISLAND_DEPTH, type Point } from "../lib/island";
+import { chartBands } from "../lib/tropic";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -79,39 +79,58 @@ export interface WaterColours {
   sun: Color;
 }
 
+/** Texels across the water's chart texture, about two to the map pixel. */
+const CHART_WIDTH = 640;
+
 /**
-The sea as one plane, coloured per vertex from the height field: surf at the
-shore, turquoise shallows, deep blue offshore. It starts calm and matte;
+The sea's colours drawn flat onto a canvas, like the depth tints on a chart:
+a pale foam line hugging the shore, then shallows, a middle depth and open
+water, each a crisp step at the flat map's depth lines.
+*/
+function seaChart(colours: WaterColours, width: number, depth: number) {
+  const columns = CHART_WIDTH;
+  const rows = Math.round((CHART_WIDTH * depth) / width);
+  const element = document.createElement("canvas");
+  element.width = columns;
+  element.height = rows;
+  const context = element.getContext("2d") as CanvasRenderingContext2D;
+  const middle = colours.shallow.clone().lerp(colours.deep, 0.5);
+  const bands = [colours.surf, colours.shallow, middle, colours.deep].map(
+    (colour) => {
+      const rgb = { r: 0, g: 0, b: 0 };
+      colour.getRGB(rgb, SRGBColorSpace);
+      return [rgb.r * 255, rgb.g * 255, rgb.b * 255];
+    }
+  );
+  const image = context.createImageData(columns, rows);
+  chartBands(columns, rows, width, depth).forEach((band, texel) => {
+    image.data.set(bands[band] as number[], texel * 4);
+    image.data[texel * 4 + 3] = 255;
+  });
+  context.putImageData(image, 0, 0);
+  const texture = new CanvasTexture(element);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+/**
+The sea as one plane with the chart drawn on it. It starts calm and matte;
 `glint(true)` turns on the swell normals and the sun's highlight for the
 "2004" egg, and moving the swell's offset then makes the water shimmer.
 */
 export function buildWater(colours: WaterColours): {
   mesh: Mesh;
   swell: CanvasTexture;
+  chart: CanvasTexture;
   glint(on: boolean): void;
 } {
-  const geometry = new PlaneGeometry(
-    2.08,
-    2 * ISLAND_DEPTH + 0.08,
-    104,
-    74
-  ).rotateX(-Math.PI / 2);
-  const position = geometry.getAttribute("position");
-  const tint = new Float32Array(position.count * 3);
-  const colour = colours.shallow.clone();
-  for (let i = 0; i < position.count; i++) {
-    const height = heightAt(position.getX(i), position.getZ(i));
-    colour.copy(colours.shallow).lerp(colours.deep, seaDepth(height));
-    const surf = Math.min(1, Math.max(0, 1 + height / 0.025));
-    colour.lerp(colours.surf, surf * 0.6);
-    colour.toArray(tint, i * 3);
-  }
-  geometry.setAttribute("color", new Float32BufferAttribute(tint, 3));
+  const width = 2.08;
+  const depth = 2 * ISLAND_DEPTH + 0.08;
+  const geometry = new PlaneGeometry(width, depth).rotateX(-Math.PI / 2);
+  const chart = seaChart(colours, width, depth);
   const swell = swellNormals();
-  const material = new MeshPhongMaterial({
-    vertexColors: true,
-    normalMap: swell,
-  });
+  const material = new MeshPhongMaterial({ map: chart, normalMap: swell });
   const matte = new Color(0, 0, 0);
   function glint(on: boolean): void {
     material.normalScale.setScalar(on ? 0.7 : 0);
@@ -122,7 +141,7 @@ export function buildWater(colours: WaterColours): {
   const mesh = new Mesh(geometry, material);
   mesh.position.y = 0.0015;
   mesh.receiveShadow = true;
-  return { mesh, swell, glint };
+  return { mesh, swell, chart, glint };
 }
 
 const PALM_HEIGHT = 0.068;
