@@ -681,7 +681,7 @@ test.describe("easter eggs", () => {
     const globe = page.locator(".old-globe");
     await expect(globe).toBeVisible();
     await expect(globe).toHaveAttribute("aria-hidden", "true");
-    await expect(globe).toContainText("Grandpa's globe, 1968");
+    await expect(globe).toContainText("Grandpa's globe, late 1960s");
     for (const name of [
       "USSR",
       "Yugoslavia",
