@@ -915,7 +915,7 @@ test.describe("the island", () => {
     ).toHaveCount(LANDMARKS.length);
   });
 
-  test("the list is folded under the map and opens from the keyboard", async ({
+  test("the list is folded under the map, opens from the keyboard and names each place and its page", async ({
     page,
   }) => {
     await page.goto("/");
@@ -932,21 +932,10 @@ test.describe("the island", () => {
     await page.keyboard.press("Enter");
     await expect(list).toBeVisible();
     await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
-    expect(await scan(page)).toEqual([]);
-  });
-
-  test("the list names each place and its page with a pause between", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByText("Browse as a list").click();
-    const list = page.getByRole("list", {
-      name: "Every place, with what is there",
-    });
-    await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
     await expect(list.getByRole("link").first()).toHaveAccessibleName(
       "The harbour, Work"
     );
+    expect(await scan(page)).toEqual([]);
   });
 
   test("the island keeps no record of visits and greys nothing out", async ({
