@@ -129,6 +129,8 @@ describe("placeNames", () => {
       "East Germany",
       "West Germany",
       "Czechoslovakia",
+      "Upper Volta",
+      "Rhodesia",
       "South West Africa",
     ]) {
       expect(names).toContain(name);
