@@ -1,5 +1,5 @@
 import type { Point, Vec3 } from "./geometry";
-import { heightAt, terraceAt } from "./terrain";
+import { heightAt, ISLAND_DEPTH, ISLAND_WIDTH, terraceAt } from "./terrain";
 
 /**
 The lowest and highest terrace under a building of the given radius centred on
@@ -23,6 +23,56 @@ export function footprint(
     }
   }
   return { low: Math.min(...terraces), high: Math.max(...terraces) };
+}
+
+/**
+A fast stand-in for `terraceAt(heightAt(x, y))`: the island is cut into square
+cells `columns` across, and a cell's terrace is read from its middle the first
+time anyone asks, then remembered. A label's sight line crosses the same
+ground frame after frame, so nearly every lookup after the first few frames is
+a read. It is wrong only within half a cell of a terrace edge, by one step,
+and the sea beyond the island is 0.
+*/
+export function terraceLookup(columns = 192): (x: number, y: number) => number {
+  const cell = ISLAND_WIDTH / columns;
+  const rows = Math.ceil((2 * ISLAND_DEPTH) / cell);
+  const known = new Int8Array(columns * rows).fill(-1);
+  return (x, y) => {
+    const column = Math.floor((x + ISLAND_WIDTH / 2) / cell);
+    const row = Math.floor((y + ISLAND_DEPTH) / cell);
+    if (column < 0 || column >= columns || row < 0 || row >= rows) return 0;
+    const at = row * columns + column;
+    if ((known[at] as number) < 0) {
+      const middleX = (column + 0.5) * cell - ISLAND_WIDTH / 2;
+      const middleY = (row + 0.5) * cell - ISLAND_DEPTH;
+      known[at] = terraceAt(heightAt(middleX, middleY));
+    }
+    return known[at] as number;
+  };
+}
+
+/** What decides where the labels stand: the camera, the island's rise and the size of the canvas. */
+export interface LabelView {
+  eye: Vec3;
+  target: Vec3;
+  eased: number;
+  width: number;
+  height: number;
+}
+
+/** Whether the labels need placing again: false when nothing in the view has changed since they were last placed. */
+export function viewChanged(
+  previous: LabelView | undefined,
+  next: LabelView
+): boolean {
+  return (
+    previous === undefined ||
+    previous.eased !== next.eased ||
+    previous.width !== next.width ||
+    previous.height !== next.height ||
+    previous.eye.some((value, axis) => value !== next.eye[axis]) ||
+    previous.target.some((value, axis) => value !== next.target[axis])
+  );
 }
 
 /** The part of the sight line nearest the target that is not checked: the target stands on that ground. */

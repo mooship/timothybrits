@@ -3,11 +3,14 @@ import {
   BOAT_ROUTE,
   boatAt,
   footprint,
+  type LabelView,
   occluded,
   placeLabels,
+  terraceLookup,
+  viewChanged,
 } from "./island-life";
 import { LANDMARKS } from "./landmarks";
-import { heightAt, terraceAt } from "./terrain";
+import { BOARD, heightAt, ISLAND_DEPTH, terraceAt } from "./terrain";
 
 describe("footprint", () => {
   it("is one terrace on flat ground", () => {
@@ -50,6 +53,81 @@ describe("occluded", () => {
 
   it("can look over the hill from high enough", () => {
     expect(occluded([0, 5, 1], [0, 0.3, -1], hill)).toBe(false);
+  });
+});
+
+describe("terraceLookup", () => {
+  const lookup = terraceLookup();
+  const samples: [number, number][] = [];
+  for (let x = -BOARD.width / 2; x <= BOARD.width / 2; x += 0.0137) {
+    for (let y = -BOARD.depth / 2; y <= BOARD.depth / 2; y += 0.0131) {
+      samples.push([x, y]);
+    }
+  }
+
+  it("reads the terrace the height field gives, off by a step only at an edge", () => {
+    let same = 0;
+    for (const [x, y] of samples) {
+      const exact = terraceAt(heightAt(x, y));
+      const near = lookup(x, y);
+      expect(Math.abs(near - exact), `${x}, ${y}`).toBeLessThanOrEqual(1);
+      if (near === exact) same++;
+    }
+    expect(samples.length).toBeGreaterThan(10000);
+    expect(same / samples.length).toBeGreaterThan(0.97);
+  });
+
+  it("gives the same answer every time and calls it sea past the island", () => {
+    const first = samples.map(([x, y]) => lookup(x, y));
+    expect(samples.map(([x, y]) => lookup(x, y))).toEqual(first);
+    expect(lookup(-2, 0)).toBe(0);
+    expect(lookup(0, ISLAND_DEPTH + 0.5)).toBe(0);
+    expect(lookup(5, 5)).toBe(0);
+  });
+
+  it("does not change the answer for the occlusion test of a label on a hill", () => {
+    const eye = [0.2, 1.55, 2.05] as const;
+    const layer = 0.07;
+    let agree = 0;
+    for (const { x, y } of LANDMARKS) {
+      const exact = occluded(
+        eye,
+        [x, 0.3, y],
+        (gx, gz) => terraceAt(heightAt(gx, gz)) * layer,
+        160
+      );
+      const cached = occluded(
+        eye,
+        [x, 0.3, y],
+        (gx, gz) => lookup(gx, gz) * layer,
+        160
+      );
+      if (exact === cached) agree++;
+    }
+    expect(agree).toBe(LANDMARKS.length);
+  });
+});
+
+describe("viewChanged", () => {
+  const view: LabelView = {
+    eye: [0.2, 1.55, 2.05],
+    target: [0, 0.08, 0.05],
+    eased: 1,
+    width: 800,
+    height: 560,
+  };
+
+  it("is true for the first view and false for one that is the same", () => {
+    expect(viewChanged(undefined, view)).toBe(true);
+    expect(viewChanged(view, { ...view, eye: [0.2, 1.55, 2.05] })).toBe(false);
+  });
+
+  it("is true when the camera, the rise or the canvas changes", () => {
+    expect(viewChanged(view, { ...view, eye: [0.2, 1.55, 2.06] })).toBe(true);
+    expect(viewChanged(view, { ...view, target: [0, 0.08, 0.06] })).toBe(true);
+    expect(viewChanged(view, { ...view, eased: 0.9 })).toBe(true);
+    expect(viewChanged(view, { ...view, width: 801 })).toBe(true);
+    expect(viewChanged(view, { ...view, height: 561 })).toBe(true);
   });
 });
 

@@ -36,6 +36,7 @@ import {
   footprint,
   occluded,
   placeLabels,
+  terraceLookup,
 } from "../lib/island-life";
 import {
   LANDMARKS,
@@ -61,14 +62,7 @@ import {
   stillPose,
   whalePose,
 } from "../lib/surfacing";
-import {
-  BOARD,
-  heightAt,
-  LEVELS,
-  onBoard,
-  SUMMIT,
-  terraceAt,
-} from "../lib/terrain";
+import { BOARD, heightAt, LEVELS, onBoard, SUMMIT } from "../lib/terrain";
 import {
   buildBoat,
   buildCrater,
@@ -805,6 +799,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
   leaves the canvas; one whose landmark a hill hides is marked data-behind
   but still takes focus.
   */
+  /** What hides a label is the terrace under the sight line, looked up from a cache because it is asked 160 times for each of nine labels a frame. */
+  const terraceNear = terraceLookup();
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [
     li.style.getPropertyValue("--left"),
@@ -960,8 +956,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (composer) composer.render();
     else renderer.render(scene, camera);
 
-    const ground = (x: number, z: number) =>
-      terraceAt(heightAt(x, z)) * LAYER * eased;
+    const ground = (x: number, z: number) => terraceNear(x, z) * LAYER * eased;
     const screen = labels.map((li, index) => {
       const id = li.dataset.place ?? "";
       const base = anchors.get(id);
