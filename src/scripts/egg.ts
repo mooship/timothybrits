@@ -1,19 +1,19 @@
 import {
   advanceSequence,
   CHEATS,
-  isPetalSeason,
   isTypingTarget,
   KONAMI,
-  PETAL_PASS_SECONDS,
-  petal,
-} from "../lib/easter-eggs";
+} from "../lib/key-sequence";
+import { isPetalSeason, PETAL_PASS_SECONDS, petal } from "../lib/petals";
+import { safeStorage } from "../lib/safe-storage";
+import { prefersReducedMotion } from "./motion";
 import { initSoundToggle, play } from "./sound";
 
 console.log(
   "You found the console. The source is at https://github.com/mooship/timothybrits and there are a few hidden words: try typing one."
 );
 
-const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const still = prefersReducedMotion();
 let raiseWait: MutationObserver | undefined;
 
 /**
@@ -102,14 +102,12 @@ document.addEventListener("keydown", (event) => {
 const PETALS = 14;
 const PETALS_KEY = "timothybrits:petals";
 
+const session = safeStorage(() => sessionStorage);
+
 /** True the first time it is asked in a browser session, and when storage is off. */
 function firstThisSession(key: string): boolean {
-  try {
-    if (sessionStorage.getItem(key)) return false;
-    sessionStorage.setItem(key, "1");
-  } catch {
-    // Without storage every page gets its one short pass.
-  }
+  if (session.get(key)) return false;
+  session.set(key, "1");
   return true;
 }
 

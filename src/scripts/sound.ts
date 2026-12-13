@@ -1,3 +1,4 @@
+import { safeStorage } from "../lib/safe-storage";
 import {
   noteGain,
   SOUND_KEY,
@@ -9,14 +10,10 @@ import {
 } from "../lib/sound";
 
 let context: AudioContext | undefined;
-let held: string | null = null;
+const storage = safeStorage(() => localStorage);
 
 function stored(): string | null {
-  try {
-    return localStorage.getItem(SOUND_KEY);
-  } catch {
-    return held;
-  }
+  return storage.get(SOUND_KEY);
 }
 
 /**
@@ -56,12 +53,7 @@ export function initSoundToggle(): void {
   show();
   button.hidden = false;
   button.addEventListener("click", () => {
-    held = toggleSound(stored());
-    try {
-      localStorage.setItem(SOUND_KEY, held);
-    } catch {
-      // Without storage the choice lasts until the page is left.
-    }
+    storage.set(SOUND_KEY, toggleSound(stored()));
     show();
     play("toggle");
   });
