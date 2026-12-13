@@ -1,7 +1,7 @@
 ---
 title: "Cabo Verde, 0-0"
 description: "Cabo Verde held Spain to 0-0 at their first World Cup, and a night like that has stuck with me longer than a draw should."
-pubDate: 2026-06-15
+pubDate: 2026-06-17
 tags:
   - "sport"
 ---
