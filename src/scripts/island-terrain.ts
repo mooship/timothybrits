@@ -288,7 +288,6 @@ export function buildCrater(
     new Vector2(0.045, 0.024),
     new Vector2(0.037, 0.028),
     new Vector2(0.028, 0.008),
-    new Vector2(0.0, 0.008),
   ];
   const rimGeometry = new LatheGeometry(profile, 12);
   const floorGeometry = new CircleGeometry(0.027, 12)

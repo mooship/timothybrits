@@ -617,11 +617,13 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   .island-stage[data-raised] .island-labels li[data-behind]::before {
+    box-sizing: border-box;
     background: none;
     border-left: 1px dashed var(--pin);
   }
 
   .island-stage[data-raised] .island-labels li[data-behind]::after {
+    box-sizing: border-box;
     background: var(--paper);
     border: 1px solid var(--pin);
   }

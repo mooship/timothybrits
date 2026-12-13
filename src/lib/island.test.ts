@@ -60,7 +60,7 @@ describe("height field", () => {
     for (let x = -1; x <= 1; x += 0.01) {
       for (let y = -ISLAND_DEPTH; y <= ISLAND_DEPTH; y += 0.01) {
         const h = heightAt(x, y);
-        if (Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) > 0.02)
+        if (Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) > 0.005)
           highest = Math.max(highest, h);
       }
     }
@@ -69,6 +69,7 @@ describe("height field", () => {
       ({ x, y }) =>
         Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) < PAD_RADII[1] + 0.02
     );
+    expect(near.length).toBeGreaterThan(0);
     for (const { id, x, y } of near) {
       expect(top, id).toBeGreaterThan(heightAt(x, y));
     }
