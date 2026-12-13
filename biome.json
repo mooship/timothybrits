@@ -12,7 +12,6 @@
       "!**/dist",
       "!**/node_modules",
       "!pnpm-lock.yaml",
-      "!src/schemas/json",
       "!public/_headers",
       "!.claude",
       "!.lighthouseci"
@@ -66,11 +65,16 @@
         "noImportantStyles": "off"
       },
       "style": {
-        "noNonNullAssertion": "off",
         "noDescendingSpecificity": "off"
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["**/*.test.ts"],
+      "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+    }
+  ],
   "assist": {
     "includes": ["**", "!**/*.astro"],
     "actions": {
