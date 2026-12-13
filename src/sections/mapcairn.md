@@ -21,7 +21,7 @@ A map renderer draws a map and leaves everything around it to you: search, zoom 
 
 The map is one custom element. Everything it talks to (search, routing, geolocation, storage, the clipboard, the map engine) sits behind a small interface, and each interface has an in-memory fake. That lets the whole interface be tested without WebGL or a network, and lets a host swap in its own provider.
 
-Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The one exception is optional search suggestions, which a host can turn on and which send the text typed so far. The SDK has no accounts and no tracking.
+Apart from the basemap, nothing is requested until a person asks, so a layer loads when it is switched on and a search when it is submitted. The one exception is optional search suggestions, which a host can turn on and which send the text typed so far.
 
 The SDK is split into five packages: `core`, `map`, `theme`, the MapLibre adapter and the `sdk` package that bundles them. Most apps install only `@mapcairn/sdk`.
 
@@ -47,7 +47,7 @@ MapCairn is a map interface, not a GIS analysis engine. It measures, draws and h
 
 ## Try it
 
-The playground is a complete map built from the SDK's own packages. Search for a place, draw a shape, read its length or area, turn on a data layer, or switch the interface between English and Afrikaans. It has no accounts and sets no cookies.
+The playground is a complete map built from the SDK's own packages. Search for a place, draw a shape, read its length or area, turn on a data layer, or switch the interface between English and Afrikaans.
 
 - [Open the playground](https://mapcairn.org/map)
 - [Read the documentation](https://docs.mapcairn.org/)
