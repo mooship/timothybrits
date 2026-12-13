@@ -21,7 +21,7 @@ Each role has a day and a night value in `tokens.css`; use the role, never a val
 - Structure: `--rule` for the heavy rules, `--hairline` for dividers between rows.
 - Accent: `--link`, `--signal` and `--pin` carry links, buttons, the focus ring and map pins; `--on-signal` is text on a `--signal` fill. `--accent-tint` and `--contour` are decoration only and never carry text.
 - Code: `--code-bg` and `--code-ink` stay one light surface in both schemes.
-- The flat island map: `--sea`, `--sea-line`, `--land-1` to `--land-7`, `--contour-ink`, with `--star-core` and `--star-rim` for the suns on the shelf and `--marker` for the house marker. Labels sit on paper plates, so no tint carries text.
+- The flat island map: `--sea`, `--sea-line`, `--land-1` to `--land-9`, `--contour-ink`, with `--star-core` and `--star-rim` for the suns on the shelf and `--marker` for the house marker. Labels sit on paper plates, so no tint carries text.
 - The raised island: `--shore-*` (water from shallows to deep), `--terrain-*` (ground from coast to summit), `--tree-*` and `--tuft-*`, `--model-*` (walls, washes, roof, stone, glass, lamp) and the light tokens. No text sits on these.
 - The star map egg: the `--star-sky`, `--star-line`, `--star-label` and `--star-planet*` tokens, a night sky in both schemes.
 
@@ -31,7 +31,7 @@ Rules are the structure: a 1.5px ink rule under the header, hairlines between ro
 
 ## The island
 
-The home page map is a dry volcanic island, drawn as a survey and also raised as a model. Stepped terraces climb a round cone, steeper near the top, to a bowl of a crater with a pale lip and a dark floor, and a few thin streaks of darker rock run down the flank that faces the first view. Whitewashed houses with pastel washes sit on flat pads, olive trees and scrub are sparse, and a small fishing boat with a lateen sail goes round the coast. Now and then a whale surfaces in the deep water far out, blows a short spout and slips back under. It is calm, matte and low-poly, over a deep blue sea with pale shallows and a thin foam line, in clear dry light. The flat map keeps the survey tints. The place that inspired it is never named, in code, copy or comments.
+The home page map is a dry volcanic island, drawn as a survey and also raised as a model. Stepped terraces climb a round cone, thinner and closer together near the top so the slope reads as one smooth rise, to a bowl of a crater with a pale lip and a near-black floor, drawn on the flat map as a ring with ticks pointing in, and a few thin streaks of darker rock run down the flank that faces the first view. Whitewashed houses with pastel washes sit on flat pads, olive trees and scrub are sparse, and a small fishing boat with a lateen sail goes round the coast. Now and then a whale surfaces in the deep water far out, blows a short spout and slips back under. It is calm, matte and low-poly, over a deep blue sea with pale shallows and a thin foam line, in clear dry light. The flat map keeps the survey tints. The place that inspired it is never named, in code, copy or comments.
 
 ## The feel in one paragraph
 

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { LEVELS } from "./terrain";
 
 const css = readFileSync(join(__dirname, "../styles/tokens.css"), "utf8");
 const names = [...new Set(css.match(/--[a-z0-9-]+(?=\s*:)/g) ?? [])];
@@ -94,5 +95,33 @@ describe("tokens.css", () => {
       THEME_WORDS.some((word) => name.includes(word))
     );
     expect(themed).toEqual([]);
+  });
+});
+
+describe("the terraces and their colours", () => {
+  const count = (sheet: string, prefix: string) =>
+    new Set(sheet.match(new RegExp(`${prefix}-\\d+(?=\\s*:)`, "g"))).size;
+  const island = read("src/components/Island.astro");
+
+  it("gives every contour level a flat-map tint and a band rule, in both schemes", () => {
+    for (const sheet of [day, night]) {
+      expect(count(sheet, "--land")).toBe(LEVELS.length);
+    }
+    for (let band = 1; band <= LEVELS.length; band++) {
+      expect(island).toContain(`.band-${band} {`);
+      expect(island).toContain(`fill: var(--land-${band});`);
+    }
+    expect(island).not.toContain(`.band-${LEVELS.length + 1} {`);
+  });
+
+  it("numbers the raised terrain tints without a gap, in both schemes", () => {
+    const tints = count(day, "--terrain");
+    expect(tints).toBeGreaterThan(1);
+    expect(tints).toBeLessThanOrEqual(LEVELS.length);
+    expect(count(night, "--terrain")).toBe(tints);
+    for (let tint = 1; tint <= tints; tint++) {
+      expect(day).toContain(`--terrain-${tint}:`);
+      expect(night).toContain(`--terrain-${tint}:`);
+    }
   });
 });

@@ -284,16 +284,17 @@ export function buildPatches(
 }
 
 /**
-The crater: a pale lip laid on the top terrace round the hole, a pale wall
-sloping in from it, and a dark floor sunk `drop` below. The group stands on the
-top terrace at the summit; `bowl` is the wall and floor, which sink and rise
-with the layers.
+The crater: a dark floor on the terrace the bowl bottoms out on, a pale wall
+sloping up from it and a pale lip laid round the top, `drop` above the floor.
+The group stands on the floor's terrace at the summit. `bowl` is the wall,
+whose height follows the rise of the layers, and `rim` is the lip, which rides
+the top of the wall.
 */
 export function buildCrater(
   rim: Material,
   floor: Material,
   { lip, drop }: { lip: number; drop: number }
-): { crater: Group; bowl: Group; dispose(): void } {
+): { crater: Group; bowl: Group; rim: Mesh; dispose(): void } {
   const inset = 0.022;
   const rimGeometry = new RingGeometry(lip - 0.004, lip + 0.024, 40)
     .rotateX(-Math.PI / 2)
@@ -305,25 +306,27 @@ export function buildCrater(
     40,
     1,
     true
-  ).translate(0, 0.002 - drop / 2, 0);
+  ).translate(0, drop / 2, 0);
   const floorGeometry = new CircleGeometry(lip - inset, 40)
     .rotateX(-Math.PI / 2)
-    .translate(0, 0.002 - drop, 0);
+    .translate(0, 0.002, 0);
   const crater = new Group();
   const bowl = new Group();
-  crater.add(bowl);
-  for (const [geometry, material, parent] of [
-    [rimGeometry, rim, crater],
-    [wallGeometry, rim, bowl],
-    [floorGeometry, floor, bowl],
+  const lipMesh = new Mesh(rimGeometry, rim);
+  lipMesh.receiveShadow = true;
+  crater.add(bowl, lipMesh);
+  for (const [geometry, material] of [
+    [wallGeometry, rim],
+    [floorGeometry, floor],
   ] as const) {
     const mesh = new Mesh(geometry, material);
     mesh.receiveShadow = true;
-    parent.add(mesh);
+    bowl.add(mesh);
   }
   return {
     crater,
     bowl,
+    rim: lipMesh,
     dispose() {
       rimGeometry.dispose();
       wallGeometry.dispose();
@@ -336,14 +339,14 @@ export function buildCrater(
 Streaks of dark rock laid over the terraces down one flank. Each is a ribbon
 that follows the stepped ground: flat on every tread, and up a short wall
 where it crosses a terrace edge, which is found exactly so no dark stray hangs
-over the drop. `layer` is one terrace's thickness. Heights are measured from
-the top of the lowest terrace, so the group stands one `layer` up and its
-vertical scale follows the rise of the layers.
+over the drop. `rise(count)` is the height of the top of terrace `count`.
+Heights are measured from the top of the lowest terrace, so the group stands
+`rise(1)` up and its vertical scale follows the rise of the layers.
 */
 export function buildFlows(
   flows: readonly Flow[],
   surface: Material,
-  layer: number
+  rise: (count: number) => number
 ): { streaks: Group; dispose(): void } {
   const stepAt = ([x, z]: Point) => terraceAt(heightAt(x, z));
   const geometries: BufferGeometry[] = [];
@@ -371,7 +374,7 @@ export function buildFlows(
       [lb, rb]: [Point, Point],
       step: number
     ) => {
-      const y = (step - 1) * layer;
+      const y = rise(step) - rise(1);
       quad(
         [la[0], y, la[1]],
         [ra[0], y, ra[1]],
@@ -414,10 +417,10 @@ export function buildFlows(
       const [top, bottom] = [Math.max(from, to), Math.min(from, to)];
       const [l, r] = edge;
       quad(
-        [l[0], (top - 1) * layer, l[1]],
-        [r[0], (top - 1) * layer, r[1]],
-        [r[0], (bottom - 1) * layer, r[1]],
-        [l[0], (bottom - 1) * layer, l[1]]
+        [l[0], rise(top) - rise(1), l[1]],
+        [r[0], rise(top) - rise(1), r[1]],
+        [r[0], rise(bottom) - rise(1), r[1]],
+        [l[0], rise(bottom) - rise(1), l[1]]
       );
     }
     const geometry = new BufferGeometry();

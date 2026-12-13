@@ -95,8 +95,8 @@ const DATA = [
     short: "Projects",
     href: "/projects",
     icon: "workshop",
-    x: -0.35,
-    y: -0.11,
+    x: -0.39,
+    y: -0.1,
     side: "below",
   },
   {
@@ -121,8 +121,8 @@ const DATA = [
     short: "Sci-fi",
     href: "/shelf#science-fiction",
     icon: "observatory",
-    x: -0.27,
-    y: -0.47,
+    x: -0.29,
+    y: -0.45,
     side: "right",
   },
   {

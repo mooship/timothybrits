@@ -2,7 +2,7 @@
 /* Contrast is asserted, not documented here: src/lib/contrast.test.ts holds the text, link, button and focus-ring ratios on both surfaces, and src/lib/code-theme.test.ts holds the syntax colours, which sit on one light surface (--code-bg) in both schemes. A colour change that breaks either fails a test. */
 /* The island map: sea, seven land tints from the coast to the summit, brown contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
-/* The raised 3D island is a lit model: --shore-* run from the shallows to the deep water, --terrain-1 to --terrain-6 from the coast to the summit, --terrain-pan is the pale flat of the coast, --terrain-field the small fields and --terrain-hollow the floor of the crater, --terrain-rim the pale lip round it, --terrain-flow the dark streaks of rock down one flank, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-leaf and --tuft-leaf colour the sparse trees and scrub, and the small models are whitewash (--model-wall) and three pastel washes, terracotta, dark stone and glass. Its light follows the sun over Pretoria: --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
+/* The raised 3D island is a lit model: --shore-* run from the shallows to the deep water, --terrain-1 to --terrain-8 from the coast to the summit, --terrain-pan is the pale flat of the coast, --terrain-field the small fields and --terrain-hollow the floor of the crater, --terrain-rim the pale lip round it, --terrain-flow the dark streaks of rock down one flank, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-leaf and --tuft-leaf colour the sparse trees and scrub, and the small models are whitewash (--model-wall) and three pastel washes, terracotta, dark stone and glass. Its light follows the sun over Pretoria: --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -28,9 +28,11 @@
   --land-2: #d8dcb3;
   --land-3: #cdd09f;
   --land-4: #d5c798;
-  --land-5: #ccb889;
-  --land-6: #c0a67b;
-  --land-7: #b3966f;
+  --land-5: #d0bd8f;
+  --land-6: #c8b284;
+  --land-7: #bfa57a;
+  --land-8: #b79b72;
+  --land-9: #ad9068;
   --contour-ink: #7d5f43;
   --star-core: #b4500c;
   --star-rim: #d98a2b;
@@ -44,12 +46,14 @@
   --terrain-1: #e9ddc0;
   --terrain-2: #d3a965;
   --terrain-3: #b98342;
-  --terrain-4: #8e5a3b;
-  --terrain-5: #7a6454;
-  --terrain-6: #5f4e44;
+  --terrain-4: #a46d3e;
+  --terrain-5: #8e5a3b;
+  --terrain-6: #835e48;
+  --terrain-7: #756052;
+  --terrain-8: #5f4e44;
   --terrain-pan: #bcd8d6;
   --terrain-field: #b3924f;
-  --terrain-hollow: #1f1b1a;
+  --terrain-hollow: #100e0e;
   --terrain-rim: #cdb994;
   --terrain-flow: #66503f;
   --tree-trunk: #6f5236;
@@ -119,9 +123,11 @@
     --land-2: #29342b;
     --land-3: #303d30;
     --land-4: #3b3e2f;
-    --land-5: #463f31;
-    --land-6: #514535;
-    --land-7: #5c4c3a;
+    --land-5: #413f31;
+    --land-6: #484333;
+    --land-7: #4f4636;
+    --land-8: #564a39;
+    --land-9: #5e4e3c;
     --contour-ink: #a08a6c;
     --star-core: #ffd27a;
     --star-rim: #e8873a;
@@ -135,12 +141,14 @@
     --terrain-1: #9a9078;
     --terrain-2: #8a6d40;
     --terrain-3: #755130;
-    --terrain-4: #583a2a;
-    --terrain-5: #4a3e36;
-    --terrain-6: #382e29;
+    --terrain-4: #66442d;
+    --terrain-5: #583a2a;
+    --terrain-6: #503b2f;
+    --terrain-7: #483c34;
+    --terrain-8: #382e29;
     --terrain-pan: #4f7478;
     --terrain-field: #6f5a32;
-    --terrain-hollow: #141212;
+    --terrain-hollow: #0a0909;
     --terrain-rim: #8d7e68;
     --terrain-flow: #3a2d26;
     --tree-trunk: #54402c;
