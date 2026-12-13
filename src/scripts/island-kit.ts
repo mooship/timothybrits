@@ -1,0 +1,312 @@
+import {
+  BoxGeometry,
+  type BufferGeometry,
+  ConeGeometry,
+  CylinderGeometry,
+  Group,
+  type Material,
+  Mesh,
+  MeshStandardMaterial,
+  SphereGeometry,
+} from "three";
+import type { LandmarkIcon } from "../lib/landmarks";
+import { cssColour, type Track } from "./three-helpers";
+
+/** What the house's spinning marker is called in the scene, so the loop can find it again. */
+export const MARKER_NAME = "marker";
+
+/** The materials the landmark models are made of, one per token. */
+export interface Kit {
+  wall: Material;
+  /** The three pastel washes the houses are painted in, besides the whitewash. */
+  washes: readonly [Material, Material, Material];
+  roof: Material;
+  stone: Material;
+  glass: Material;
+  window: Material;
+  band: Material;
+  lamp: Material;
+  wood: Material;
+  pin: Material;
+  gem: Material;
+  leaf: Material;
+}
+
+/** Half the width of the widest model, in island units: the ground under this circle sets where it stands. */
+export const S = 0.016;
+export const FOOTPRINT = S * 3.4;
+/** How far a model's base sits into the ground, so its faces never share a plane with the terrain. */
+export const SINK = 0.0006;
+
+/**
+A small coloured model for each landmark, so the place reads at a glance:
+a striped lighthouse, a library with columns, a workshop with a chimney, a
+domed observatory with its telescope out, a tent by a campfire, broken
+columns, a house under the marker, a keep with a flag and a glasshouse with
+its beds. Houses are whitewashed or in a pastel wash, under tiled roofs. The model stands at y = 0 and faces the front of the board (+z).
+*/
+export function building(icon: LandmarkIcon, kit: Kit): Group {
+  const group = new Group();
+  const add = (
+    geometry: BufferGeometry,
+    material: Material,
+    x = 0,
+    y = 0,
+    z = 0
+  ) => {
+    const mesh = new Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  const box = (w: number, h: number, d: number) =>
+    new BoxGeometry(S * w, S * h, S * d);
+  const post = (r: number, h: number, sides = 8) =>
+    new CylinderGeometry(S * r, S * r, S * h, sides);
+  const gable = (w: number, h: number, d: number) =>
+    new ConeGeometry(S * 0.71, S * h, 4, 1).rotateY(Math.PI / 4).scale(w, 1, d);
+  switch (icon) {
+    case "lighthouse":
+      add(
+        new CylinderGeometry(S * 1.25, S * 1.9, S * 8, 12),
+        kit.wall,
+        0,
+        S * 4
+      );
+      // Each red band hugs the tapering tower, a hair proud of it.
+      for (const y of [2.2, 5.2]) {
+        const radius = (h: number) => 1.95 - (0.65 * h) / 8;
+        add(
+          new CylinderGeometry(
+            S * radius(y + 0.6),
+            S * radius(y - 0.6),
+            S * 1.2,
+            12
+          ),
+          kit.band,
+          0,
+          S * y
+        );
+      }
+      add(post(1.9, 0.3, 12), kit.stone, 0, S * 8.15);
+      add(post(1.05, 1.4, 10), kit.lamp, 0, S * 9);
+      add(new ConeGeometry(S * 1.4, S * 1.4, 12), kit.band, 0, S * 10.4);
+      add(box(2.4, 1.8, 2), kit.wall, S * 2.6, S * 0.9, S * 0.4);
+      add(gable(2.8, 1, 2.4), kit.roof, S * 2.6, S * 2.3, S * 0.4);
+      break;
+    case "library":
+      add(box(7.4, 0.5, 4.8), kit.stone, 0, S * 0.25);
+      add(box(6.6, 3, 3.6), kit.washes[0], 0, S * 2, -S * 0.3);
+      for (const x of [-2.6, -0.9, 0.9, 2.6]) {
+        add(post(0.32, 2.8), kit.stone, S * x, S * 1.9, S * 1.9);
+      }
+      add(box(6.8, 0.4, 4.6), kit.stone, 0, S * 3.5, S * 0.1);
+      add(gable(7.2, 1.6, 4.8), kit.roof, 0, S * 4.5, S * 0.1);
+      add(box(1, 1.2, 0.1), kit.window, -S * 1.8, S * 2, S * 1.52);
+      add(box(1, 1.2, 0.1), kit.window, S * 1.8, S * 2, S * 1.52);
+      break;
+    case "workshop":
+      add(box(6, 3, 4), kit.washes[1], 0, S * 1.5);
+      add(gable(6.6, 1.8, 4.6), kit.roof, 0, S * 3.9);
+      add(box(1, 3.4, 1), kit.stone, S * 2, S * 3.9, -S * 1);
+      add(box(2, 2.2, 0.15), kit.wood, -S * 1, S * 1.1, S * 2.02);
+      add(box(1.2, 1, 0.1), kit.window, S * 1.7, S * 1.8, S * 2.02);
+      break;
+    case "observatory": {
+      add(post(2.7, 2.6, 18), kit.wall, 0, S * 1.3);
+      add(
+        new SphereGeometry(S * 2.6, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
+        kit.stone,
+        0,
+        S * 2.6
+      );
+      const scope = add(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1);
+      scope.rotation.x = 0.7;
+      add(box(1.1, 1.8, 0.15), kit.wood, 0, S * 0.9, S * 2.7);
+      break;
+    }
+    case "camp":
+      add(
+        new ConeGeometry(S * 2.6, S * 3.2, 4).rotateY(Math.PI / 4),
+        kit.band,
+        -S * 0.8,
+        S * 1.6
+      );
+      add(post(0.18, 6, 5), kit.wood, S * 2.6, S * 3);
+      add(box(1.8, 1.1, 0.12), kit.pin, S * 3.5, S * 5.4);
+      add(
+        new ConeGeometry(S * 0.55, S * 0.9, 6),
+        kit.lamp,
+        S * 1.4,
+        S * 0.45,
+        S * 2.2
+      );
+      for (const turn of [0.4, -0.5]) {
+        add(post(0.22, 2, 6), kit.wood, S * 1.4, S * 0.2, S * 2.2).rotation.set(
+          Math.PI / 2,
+          0,
+          turn
+        );
+      }
+      break;
+    case "ruins":
+      add(box(6.6, 0.6, 3.6), kit.stone, 0, S * 0.3);
+      add(post(0.75, 5.4), kit.stone, -S * 2.4, S * 3.3);
+      add(post(0.75, 2.2), kit.stone, 0, S * 1.7);
+      add(post(0.75, 6.2), kit.stone, S * 2.4, S * 3.7);
+      add(box(4.2, 0.8, 1.6), kit.stone, -S * 1.2, S * 6.4);
+      add(post(0.75, 3.6), kit.stone, S * 0.4, S * 1.35, S * 2.6).rotation.z =
+        Math.PI / 2;
+      break;
+    case "house": {
+      add(box(4.4, 3, 3.6), kit.washes[2], 0, S * 1.5);
+      add(gable(4.9, 2, 4.1), kit.roof, 0, S * 4);
+      add(box(0.9, 1.8, 0.12), kit.wood, 0, S * 0.9, S * 1.82);
+      add(box(0.9, 0.9, 0.1), kit.window, -S * 1.4, S * 1.7, S * 1.82);
+      add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
+      add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
+      const marker = new Group();
+      marker.name = MARKER_NAME;
+      marker.position.y = S * 7;
+      marker.add(
+        add(new ConeGeometry(S * 0.9, S * 1.6, 4), kit.gem, 0, S * 0.8),
+        add(
+          new ConeGeometry(S * 0.9, S * 1.6, 4).rotateX(Math.PI),
+          kit.gem,
+          0,
+          -S * 0.8
+        )
+      );
+      group.add(marker);
+      break;
+    }
+    case "keep":
+      add(box(4, 6, 4), kit.stone, 0, S * 3);
+      for (const [x, z] of [
+        [-1, -1],
+        [1, -1],
+        [-1, 1],
+        [1, 1],
+      ] as const) {
+        add(box(1.1, 1.2, 1.1), kit.stone, x * S * 1.45, S * 6.6, z * S * 1.45);
+      }
+      add(box(0.9, 1.6, 0.12), kit.wood, 0, S * 0.8, S * 2.02);
+      add(post(0.14, 3.4, 5), kit.wood, 0, S * 7.7);
+      add(box(1.6, 1, 0.1), kit.pin, S * 0.8, S * 8.8);
+      break;
+    case "greenhouse":
+      add(
+        new CylinderGeometry(
+          S * 2.2,
+          S * 2.2,
+          S * 5.4,
+          12,
+          1,
+          false,
+          0,
+          Math.PI
+        ).rotateZ(Math.PI / 2),
+        kit.glass
+      );
+      for (const x of [-2.7, -0.9, 0.9, 2.7]) {
+        add(
+          new CylinderGeometry(
+            S * 2.25,
+            S * 2.25,
+            S * 0.15,
+            12,
+            1,
+            true,
+            0,
+            Math.PI
+          ).rotateZ(Math.PI / 2),
+          kit.wall,
+          S * x
+        );
+      }
+      for (const x of [-1.6, 1.6]) {
+        add(box(2.4, 0.5, 1.1), kit.wood, S * x, S * 0.25, S * 3);
+        add(box(2.2, 0.3, 0.9), kit.leaf, S * x, S * 0.6, S * 3);
+      }
+      break;
+  }
+  return group;
+}
+
+const COTTAGE_WALL = new BoxGeometry(S * 2.8, S * 2.1, S * 2.4).translate(
+  0,
+  S * 1.05,
+  0
+);
+const COTTAGE_ROOF = new ConeGeometry(S * 1.9, S * 0.8, 4, 1)
+  .rotateY(Math.PI / 4)
+  .scale(1, 1, 0.86)
+  .translate(0, S * 2.5, 0);
+
+/** A small house in a wash, under a tiled hip roof, turned to face a different way each time. */
+export function cottage(wash: Material, roof: Material, index: number): Group {
+  const group = new Group();
+  for (const [geometry, material] of [
+    [COTTAGE_WALL, wash],
+    [COTTAGE_ROOF, roof],
+  ] as const) {
+    const mesh = new Mesh(geometry, material);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+  }
+  group.rotation.y = index * 1.3;
+  return group;
+}
+
+/** The materials every model is made of, read from the page's tokens so they follow the colour scheme. */
+export function buildMaterials(stage: Element, track: Track) {
+  const matte = (name: string, roughness = 0.85, flatShading = true) =>
+    track(
+      new MeshStandardMaterial({
+        color: cssColour(stage, name),
+        roughness,
+        flatShading,
+      })
+    );
+  const lampColour = cssColour(stage, "--model-lamp");
+  const glow = (name: string) =>
+    track(
+      new MeshStandardMaterial({
+        color: cssColour(stage, name),
+        emissive: lampColour,
+        emissiveIntensity: 0,
+        roughness: 0.5,
+      })
+    );
+  const lamp = glow("--model-lamp");
+  const panes = glow("--model-glass");
+  const kit: Kit = {
+    wall: matte("--model-wall"),
+    washes: [
+      matte("--model-wash-1"),
+      matte("--model-wash-2"),
+      matte("--model-wash-3"),
+    ],
+    roof: matte("--model-roof"),
+    stone: matte("--model-stone", 0.95),
+    glass: track(
+      new MeshStandardMaterial({
+        color: cssColour(stage, "--model-glass"),
+        roughness: 0.2,
+        transparent: true,
+        opacity: 0.75,
+      })
+    ),
+    window: panes,
+    band: matte("--model-band"),
+    lamp,
+    wood: matte("--tree-trunk", 0.9),
+    pin: matte("--pin", 0.6, false),
+    gem: matte("--marker", 0.4, false),
+    leaf: matte("--tuft-leaf"),
+  };
+  return { matte, kit, lamp, panes, lampColour };
+}

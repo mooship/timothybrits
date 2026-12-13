@@ -1,13 +1,9 @@
+import { smoothstep } from "./ease";
 import type { Point, Vec3 } from "./geometry";
 
 const LATITUDE = (-25.75 * Math.PI) / 180;
 const LONGITUDE = 28.19;
 const DEGREE = Math.PI / 180;
-
-function smoothstep(from: number, to: number, value: number): number {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
-}
 
 /**
 Where the sun is over Pretoria at a moment, and how the island should be lit:

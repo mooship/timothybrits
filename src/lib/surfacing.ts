@@ -1,3 +1,4 @@
+import { smoothstep } from "./ease";
 import type { Point } from "./geometry";
 import { boatAt } from "./island-life";
 import { LANDMARKS } from "./landmarks";
@@ -151,11 +152,6 @@ export interface Pose {
   arch: number;
   spout: number;
   shown: boolean;
-}
-
-function smoothstep(from: number, to: number, value: number): number {
-  const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
-  return t * t * (3 - 2 * t);
 }
 
 /** The pose a fraction `u` of the way through a surfacing, spout and fluke included. */
