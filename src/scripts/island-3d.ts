@@ -27,7 +27,7 @@ import {
 } from "../lib/surfacing";
 import { BOARD, heightAt, onBoard } from "../lib/terrain";
 import { type Composer, loadBloom } from "./island-era";
-import { buildMaterials, MARKER_NAME } from "./island-kit";
+import { buildMaterials, MARKER_NAME, S } from "./island-kit";
 import { bindLabels } from "./island-labels";
 import { buildLighting } from "./island-light";
 import { placeProps } from "./island-props";
@@ -54,6 +54,8 @@ const BOAT_REST = 0.3;
 const DRIFT_MS = 100;
 /** The boat's shadow is drawn again once the boat has moved this far (island units), about three texels of the shadow map. */
 const SHADOW_STEP = 0.004;
+/** The marker's shadow is drawn again each time it has turned this far (radians). */
+const SHADOW_TURN = 0.3;
 /** With motion reduced, the creature shows one still shape for this long. */
 const STILL_SECONDS = 6;
 /** How often the light catches up with the sun over Pretoria. */
@@ -80,9 +82,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
-  // The shadow map is drawn again only when a caster has moved: the rise, the boat, the light.
+  // The shadow map is drawn again only when a caster has moved: the rise, the boat, the marker, the light.
   renderer.shadowMap.autoUpdate = false;
   let shadowStale = true;
+  let shadowEased = -1;
+  let shadowTurn = 0;
   let shadowBoat: [number, number] = [Number.NaN, Number.NaN];
 
   const scene = new Scene();
@@ -164,7 +168,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     BACKLIGHT,
     lampColour
   );
-  lighting.beacon.position.y = 0.016 * 9;
+  lighting.beacon.position.y = S * 9;
   props.stand("harbour")?.add(lighting.beacon);
   function light(): void {
     lighting.update(loud);
@@ -329,7 +333,16 @@ export function raiseIsland(stage: HTMLElement): () => void {
         boat.position.x - shadowBoat[0],
         boat.position.z - shadowBoat[1]
       ) > SHADOW_STEP;
-    if (shadowStale || t < 1 || boatMoved) {
+    // The house's marker spins, so its shadow is drawn again a few times a turn.
+    const turn = Math.floor((now * 0.0012) / SHADOW_TURN);
+    if (
+      shadowStale ||
+      eased !== shadowEased ||
+      (marker && !reduceMotion && turn !== shadowTurn) ||
+      boatMoved
+    ) {
+      shadowEased = eased;
+      shadowTurn = turn;
       renderer.shadowMap.needsUpdate = true;
       shadowStale = false;
       shadowBoat = [boat.position.x, boat.position.z];
