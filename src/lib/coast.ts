@@ -10,8 +10,8 @@ export const SHORE_BANDS = [0.012, 0.045, 0.1] as const;
 
 /**
 How far out the chart measures the distance to the coast: a little past the
-last band's edge, so nothing further needs measuring. Coast segments are kept
-in square buckets this wide, and a point looks only in the nine around it.
+last band's edge, so nothing further needs measuring. A coast segment is only
+compared with the chart points this close to it.
 */
 export const SHORE_REACH = 0.12;
 
