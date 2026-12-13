@@ -25,16 +25,16 @@
   },
   "devDependencies": {
     "@astrojs/cloudflare": "15.0.0-beta.6",
-    "@astrojs/compiler-rs": "^0.6.0",
     "@astrojs/markdown-remark": "^7.3.9",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "@astrojs/ts-content-mapper": "^0.2.0",
     "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "2.6.10",
-    "@cloudflare/vite-plugin": "2.0.1",
     "@eslint/css": "^2.0.1",
     "@eslint/markdown": "^9.0.0",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "@fontsource/newsreader": "5.3.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "1.65.2",
     "@types/node": "^26.6.11",
@@ -59,6 +59,7 @@
     "remark-stringify": "^11.0.0",
     "satori": "^0.64.3",
     "sharp": "^0.35.6",
+    "three": "^0.187.0",
     "typescript": "7.1.0-beta",
     "unified": "^11.0.5",
     "vitest": "^5.1.2",
@@ -67,10 +68,5 @@
   "engines": {
     "node": "^24.22.1 || ^26.12.0",
     "pnpm": ">=12.23.0"
-  },
-  "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.1",
-    "@fontsource/newsreader": "5.3.1",
-    "three": "^0.187.0"
   }
 }

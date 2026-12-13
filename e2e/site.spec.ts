@@ -531,7 +531,7 @@ test.describe("schemes", () => {
 
   test("reduced motion collapses every animation", async ({ browser }) => {
     const animated = () => {
-      const found: { name: string; duration: string }[] = [];
+      const found: { name: string; duration: string; count: string }[] = [];
       for (const el of document.querySelectorAll("*")) {
         for (const pseudo of [null, "::before", "::after"]) {
           const style = getComputedStyle(el, pseudo);
@@ -539,6 +539,7 @@ test.describe("schemes", () => {
             found.push({
               name: `${el.tagName.toLowerCase()}${pseudo ?? ""} ${style.animationName}`,
               duration: style.animationDuration,
+              count: style.animationIterationCount,
             });
           }
         }
@@ -550,8 +551,9 @@ test.describe("schemes", () => {
     const page = await context.newPage();
     for (const path of ["/", "/shelf", "/blog"]) {
       await page.goto(path);
-      for (const { name, duration } of await page.evaluate(animated)) {
+      for (const { name, duration, count } of await page.evaluate(animated)) {
         expect(collapsed.has(duration), `${path} ${name}`).toBe(true);
+        expect(count, `${path} ${name} iterations`).toBe("1");
       }
     }
     await context.close();
