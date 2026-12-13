@@ -1315,3 +1315,145 @@ test.describe("accessibility scans", () => {
     }
   }
 });
+
+test.describe("share and copy controls", () => {
+  interface Stubs {
+    coarse: boolean;
+    share?: "resolve" | "abort" | "fail";
+    clipboard: "resolve" | "reject";
+  }
+
+  /** Replaces the share sheet, the clipboard and the pointer query before the page's scripts run. */
+  const stub = (page: Page, options: Stubs) =>
+    page.addInitScript((o) => {
+      const calls: { share: unknown[]; clipboard: string[] } = {
+        share: [],
+        clipboard: [],
+      };
+      Object.defineProperty(window, "__calls", { value: calls });
+      const matchMedia = window.matchMedia.bind(window);
+      window.matchMedia = (query: string) =>
+        query === "(pointer: coarse)"
+          ? matchMedia(o.coarse ? "all" : "not all")
+          : matchMedia(query);
+      Object.defineProperty(navigator, "canShare", {
+        value: () => o.share !== undefined,
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "share", {
+        value: async (data: unknown) => {
+          calls.share.push(data);
+          if (o.share === "abort") throw new DOMException("", "AbortError");
+          if (o.share === "fail") throw new DOMException("", "NotAllowedError");
+        },
+        configurable: true,
+      });
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text: string) => {
+            calls.clipboard.push(text);
+            if (o.clipboard === "reject") throw new Error("denied");
+          },
+        },
+        configurable: true,
+      });
+    }, options);
+
+  const calls = (page: Page) =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __calls: { share: unknown[]; clipboard: string[] };
+          }
+        ).__calls
+    );
+
+  const POST = "/blog/geolint";
+
+  test("the native share sheet is used on a touch screen and nothing else happens", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: true, share: "resolve", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(1);
+    const shared = (await calls(page)).share[0] as {
+      title: string;
+      url: string;
+    };
+    expect(shared.url).toContain(POST);
+    expect(shared.title).not.toBe("");
+    expect((await calls(page)).clipboard).toEqual([]);
+    await expect(button).toHaveText("Share");
+    await expect(page.locator("#action-status")).toHaveText("");
+  });
+
+  test("dismissing the share sheet is left alone", async ({ page }) => {
+    await stub(page, { coarse: true, share: "abort", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(1);
+    // The handler has settled once the button answers a second press.
+    await button.click();
+    await expect.poll(async () => (await calls(page)).share).toHaveLength(2);
+    expect((await calls(page)).clipboard).toEqual([]);
+    await expect(button).toHaveText("Share");
+    await expect(page.locator("#action-status")).toHaveText("");
+  });
+
+  test("a share sheet that errors falls back to copying the link", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: true, share: "fail", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Copied!");
+    expect((await calls(page)).clipboard).toHaveLength(1);
+    await expect(page.locator("#action-status")).toHaveText("Copied!");
+  });
+
+  test("a mouse copies the link, announces it and resets the label", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await stub(page, { coarse: false, share: "resolve", clipboard: "resolve" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Copied!");
+    await expect(page.locator("#action-status")).toHaveText("Copied!");
+    const { clipboard, share } = await calls(page);
+    expect(share).toEqual([]);
+    expect(clipboard).toHaveLength(1);
+    expect(clipboard[0]).toContain(POST);
+    await page.clock.runFor(2000);
+    await expect(button).toHaveText("Share");
+  });
+
+  test("a refused clipboard says Failed and announces it", async ({ page }) => {
+    await stub(page, { coarse: false, clipboard: "reject" });
+    await page.goto(POST);
+    const button = page.getByRole("button", { name: "Share this post" });
+    await button.click();
+    await expect(button).toHaveText("Failed");
+    await expect(page.locator("#action-status")).toHaveText("Failed");
+  });
+
+  test("a refused clipboard makes a code block say Failed and announces it", async ({
+    page,
+  }) => {
+    await stub(page, { coarse: false, clipboard: "reject" });
+    await page.goto("/projects/mapcairn");
+    const button = page
+      .locator(".code-block")
+      .first()
+      .getByRole("button", { name: "Copy code" });
+    await button.click();
+    await expect(button).toHaveText("Failed");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Failed");
+  });
+});
