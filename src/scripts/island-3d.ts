@@ -28,7 +28,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { traceContours } from "../lib/contours";
+import { nestRings, traceContours } from "../lib/contours";
 import { FLOWS } from "../lib/flows";
 import type { Point, Vec3 } from "../lib/geometry";
 import {
@@ -46,6 +46,7 @@ import {
   type LandmarkId,
   landmarkPoints,
 } from "../lib/landmarks";
+import { bowlAt, layerBase, layerThickness, rise, topAt } from "../lib/layers";
 import {
   FIELD_HEIGHTS,
   GROWS_NEAR,
@@ -103,10 +104,12 @@ const TERRAIN_LAYERS = [
   "--terrain-4",
   "--terrain-5",
   "--terrain-6",
+  "--terrain-7",
+  "--terrain-8",
+  "--terrain-9",
+  "--terrain-10",
 ] as const satisfies OnePerLevel<typeof LEVELS>;
 
-/** Thickness of one laser-cut layer, in island units. */
-const LAYER = 0.07;
 const RAISE_MS = 1100;
 /** With a mouse, the model turns by itself this long after it rises, then rests until dragged. */
 const AUTO_ROTATE_MS = 15000;
@@ -147,8 +150,12 @@ function token(element: Element, name: string): Color {
 A ring as a smooth shape: the same midpoint curves as the flat map. The shape
 lives in x and y, then the layer is turned so y becomes depth (z).
 */
-function ringShape(ring: readonly Point[]): Shape {
+function ringShape(
+  ring: readonly Point[],
+  holes: readonly (readonly Point[])[] = []
+): Shape {
   const shape = new Shape();
+  for (const hole of holes) shape.holes.push(ringShape(hole));
   const at = (i: number) => ring[i % ring.length] as Point;
   const mid = (a: Point, b: Point): Point => [
     (a[0] + b[0]) / 2,
@@ -446,7 +453,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const camera = new PerspectiveCamera(30, 1, 0.4, 12);
   camera.position.set(...CAMERA_START);
 
-  const sky = new HemisphereLight(0xffffff, token(stage, "--land-7"), 1.1);
+  const sky = new HemisphereLight(0xffffff, token(stage, "--land-11"), 1.1);
   scene.add(sky);
   const ambient = new AmbientLight(0xffffff, 0.35);
   scene.add(ambient);
@@ -517,23 +524,26 @@ export function raiseIsland(stage: HTMLElement): () => void {
       })
     );
     faces.push(material);
-    for (const ring of traceContours(level, 90)) {
+    for (const { outline: ring, holes } of nestRings(
+      traceContours(level, 90)
+    )) {
       const geometry = track(
-        new ExtrudeGeometry(ringShape(ring), {
-          depth: LAYER,
+        new ExtrudeGeometry(ringShape(ring, holes), {
+          depth: layerThickness(index),
           bevelEnabled: false,
           curveSegments: 3,
         })
       );
       geometry.rotateX(Math.PI / 2);
-      geometry.translate(0, LAYER, 0);
+      geometry.translate(0, layerThickness(index), 0);
       const mesh = new Mesh(geometry, material);
       mesh.castShadow = true;
       mesh.receiveShadow = true;
       layer.add(mesh);
-      layer.add(ringLine(ring, LAYER + 0.0005, contourInk));
+      for (const line of [ring, ...holes])
+        layer.add(ringLine(line, layerThickness(index) + 0.0005, contourInk));
     }
-    layer.position.y = index * LAYER;
+    layer.position.y = layerBase(index);
     layers.push(layer);
     model.add(layer);
   });
@@ -590,11 +600,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const size = new Box3();
   for (const landmark of LANDMARKS) {
     const { low, high } = footprint(landmark.x, landmark.y, FOOTPRINT);
-    const base = high * LAYER;
+    const base = rise(high);
     const house = building(landmark.icon, kit);
     // On a terrace edge the model stands on the higher step, on a retaining wall of that step's own colour down to the lower one.
     if (high > low) {
-      const drop = (high - low) * LAYER;
+      const drop = rise(high) - rise(low);
       // Sunk below the step's top and into the lower step, so no face of the plinth shares a plane with the terrain.
       const depth = drop + 2 * SINK;
       const plinth = new Mesh(
@@ -619,9 +629,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   const plant = (id: string, tree: Object3D, [x, z]: Point) => {
     const { high } = footprint(x, z, 0.012);
-    tree.position.set(x, high * LAYER, z);
+    tree.position.set(x, rise(high), z);
     buildings.set(id, tree);
-    anchors.set(id, new Vector3(x, high * LAYER, z));
+    anchors.set(id, new Vector3(x, rise(high), z));
     model.add(tree);
   };
   const stand = (id: LandmarkId) => buildings.get(id);
@@ -684,7 +694,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const field = fields.patches[index];
     if (field) plant(`field-${index}`, field, spot);
   });
-  const top = LEVELS.length;
+  const floorTerrace = terraceAt(heightAt(...SUMMIT));
+  const bowlDepth = rise(LEVELS.length) - rise(floorTerrace);
   const hollow = track(
     buildCrater(
       track(
@@ -698,7 +709,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       matte("--terrain-hollow", 1),
       {
         lip: craterLip(),
-        drop: (top - terraceAt(heightAt(...SUMMIT))) * LAYER,
+        drop: bowlDepth,
       }
     )
   );
@@ -716,10 +727,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
           side: DoubleSide,
         })
       ),
-      LAYER
+      rise
     )
   );
-  rock.streaks.position.y = LAYER + 0.002;
+  rock.streaks.position.y = rise(1) + 0.002;
   model.add(rock.streaks);
   const cottageSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
@@ -870,7 +881,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       projected
         .set(
           SUMMIT[0] + (lipRadius + 0.02) * Math.cos(angle),
-          LEVELS.length * LAYER * eased,
+          topAt(LEVELS.length, eased),
           SUMMIT[1] + (lipRadius + 0.02) * Math.sin(angle)
         )
         .project(camera);
@@ -992,12 +1003,15 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const t = reduceMotion ? 1 : Math.min(1, (now - started) / RAISE_MS);
     const eased = 1 - (1 - t) ** 3;
     layers.forEach((layer, index) => {
-      layer.position.y = index * LAYER * eased;
+      layer.position.y = layerBase(index) * eased;
     });
-    // A layer's top face stands one layer above the layer's own height, which rises with `eased`.
+    // The streaks scale from the top of the lowest terrace, so on the thinner upper terraces they float a little above their tread until the rise ends.
     rock.streaks.scale.y = Math.max(eased, 1e-3);
-    hollow.crater.position.y = (top - 1) * LAYER * eased + LAYER;
-    hollow.bowl.scale.y = Math.max(eased, 1e-3);
+    // The floor rides the top of its own terrace and the lip the top of the highest one.
+    const { floorTop, lipRise } = bowlAt(floorTerrace, eased);
+    hollow.crater.position.y = floorTop;
+    hollow.rim.position.y = lipRise;
+    hollow.bowl.scale.y = Math.max(lipRise / bowlDepth, 1e-3);
     for (const [id, house] of buildings) {
       const anchor = anchors.get(id) as Vector3;
       house.position.y = anchor.y * eased - SINK;
@@ -1031,7 +1045,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (composer) composer.render();
     else renderer.render(scene, camera);
 
-    const ground = (x: number, z: number) => terraceNear(x, z) * LAYER * eased;
+    const ground = (x: number, z: number) => rise(terraceNear(x, z)) * eased;
     const screen = labels.map((li, index) => {
       const id = li.dataset.place ?? "";
       const base = anchors.get(id);

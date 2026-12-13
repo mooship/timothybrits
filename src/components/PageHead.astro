@@ -1,5 +1,11 @@
 ---
-import { contourPaths, MAP_HEIGHT, MAP_WIDTH, toMap } from "../lib/contours";
+import {
+  contourPaths,
+  craterMark,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  toMap,
+} from "../lib/contours";
 import { pageLandmarks } from "../lib/landmarks";
 
 /**
@@ -22,6 +28,7 @@ const pins = landmarks.map((landmark) => toMap([landmark.x, landmark.y]));
     <div class="locator no-print" aria-hidden="true">
       <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} aria-hidden="true" focusable="false">
         <path class="locator-land" d={coast} />
+        <path class="locator-crater" d={craterMark()} />
         {pins.map(([x, y]) => (
           <circle class="locator-halo" cx={x.toFixed(1)} cy={y.toFixed(1)} r="70" />
         ))}

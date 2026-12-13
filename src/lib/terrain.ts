@@ -29,11 +29,27 @@ export function onBoard([x, z]: Point, inset = 0): boolean {
   );
 }
 
-/** Contour levels, from the coastline up. Each one is a filled band. */
-export const LEVELS = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72] as const;
+/**
+Contour levels, from the coastline up. Each one is a filled band. The gaps
+shrink on the cone's upper slope, so its steps are thin there and the
+silhouette reads as one smooth rise instead of a few tall tiers.
+*/
+export const LEVELS = [
+  0, 0.12, 0.24, 0.36, 0.44, 0.51, 0.57, 0.63, 0.68, 0.73, 0.77,
+] as const;
 
-/** Half the gap between two levels. */
-export const HALF_STEP = 0.06;
+/** How thick the top terrace is: it ends this far above its level, below the rim. */
+const TOP_GAP = 0.05;
+
+/** Where terrace `count` (1 is the coast's) begins. */
+export function terraceFloor(count: number): number {
+  return LEVELS[count - 1] as number;
+}
+
+/** Where terrace `count` ends: the next level, or `TOP_GAP` above the last. 0 is the sea's surface. */
+export function terraceTop(count: number): number {
+  return LEVELS[count] ?? (LEVELS.at(-1) as number) + TOP_GAP;
+}
 
 /** Depth lines offshore. */
 export const DEPTHS = [-0.05, -0.12] as const;
@@ -171,8 +187,9 @@ so the model has a flat pad and never hangs over a step.
 */
 function padHeights(): { x: number; y: number; height: number }[] {
   return LANDMARKS.map(({ x, y }) => {
-    const floor = LEVELS[terraceAt(rawHeight(x, y)) - 1] as number;
-    return { x, y, height: floor + HALF_STEP };
+    const terrace = terraceAt(rawHeight(x, y));
+    const floor = terraceFloor(terrace);
+    return { x, y, height: (floor + terraceTop(terrace)) / 2 };
   });
 }
 

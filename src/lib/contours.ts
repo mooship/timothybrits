@@ -1,10 +1,11 @@
 import type { Point } from "./geometry";
 import {
-  HALF_STEP,
+  craterLip,
   heightAt,
   ISLAND_DEPTH,
   ISLAND_WIDTH,
   LEVELS,
+  SUMMIT,
 } from "./terrain";
 
 /** Pixels per island unit in the map's viewBox. */
@@ -13,7 +14,9 @@ export const MAP_WIDTH = ISLAND_WIDTH * MAP_SCALE;
 export const MAP_HEIGHT = 2 * ISLAND_DEPTH * MAP_SCALE;
 
 /** Thin contours between the filled bands. */
-export const MINOR_LEVELS = LEVELS.slice(1).map((level) => level - HALF_STEP);
+export const MINOR_LEVELS = LEVELS.slice(1).map(
+  (level, index) => (level + (LEVELS[index] as number)) / 2
+);
 
 /** Island units to map pixels. */
 export function toMap([x, y]: Point): Point {
@@ -165,4 +168,67 @@ export function contourPaths(
     level,
     d: traceContours(level, columns).map(ringPath).join(""),
   }));
+}
+
+/** Whether `point` lies inside `ring`, by counting how often a ray from it crosses the ring's edges. */
+function contains(ring: readonly Point[], [px, py]: Point): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i] as Point;
+    const [xj, yj] = ring[j] as Point;
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi)
+      inside = !inside;
+  }
+  return inside;
+}
+
+/**
+Groups the rings of one level into filled shapes. A ring inside one other ring
+is a hole in it (a pit in a raised band), a ring inside that is a new outline
+(a peak in the pit), and so on. The rings never cross, so one point of a ring
+says which others hold it.
+*/
+export function nestRings(
+  rings: readonly Point[][]
+): { outline: Point[]; holes: Point[][] }[] {
+  const holders = rings.map((ring) =>
+    rings.filter((other) => other !== ring && contains(other, ring[0] as Point))
+  );
+  return rings.flatMap((ring, index) => {
+    const around = holders[index] as Point[][];
+    if (around.length % 2 === 1) return [];
+    return [
+      {
+        outline: ring,
+        holes: rings.filter(
+          (_, other) =>
+            (holders[other] as Point[][]).length === around.length + 1 &&
+            (holders[other] as Point[][]).includes(ring)
+        ),
+      },
+    ];
+  });
+}
+
+/** How many hachure ticks ring the crater, and how far in they reach, as a share of its radius. */
+const TICKS = 16;
+const TICK_REACH = 0.3;
+
+/**
+The crater as a surveyor draws a pit: a ring at the lip with short ticks
+pointing down into it. One path, in map pixels, from the same lip the raised
+model's rim is built on.
+*/
+export function craterMark(): string {
+  const [cx, cy] = toMap(SUMMIT);
+  const radius = craterLip() * MAP_SCALE;
+  const at = (reach: number, turn: number) =>
+    `${(cx + reach * Math.cos(turn)).toFixed(1)} ${(cy + reach * Math.sin(turn)).toFixed(1)}`;
+  const ring = `M${at(radius, 0)}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 1 1 ${at(radius, Math.PI)}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 1 1 ${at(radius, 0)}Z`;
+  let ticks = "";
+  for (let i = 0; i < TICKS; i++) {
+    const turn = ((i + 0.5) / TICKS) * Math.PI * 2;
+    ticks += `M${at(radius, turn)}L${at(radius * (1 - TICK_REACH), turn)}`;
+  }
+  return ring + ticks;
 }

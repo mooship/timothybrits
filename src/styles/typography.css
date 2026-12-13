@@ -77,6 +77,13 @@
   stroke-width: 6;
 }
 
+.locator-crater {
+  fill: none;
+  stroke: var(--contour-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
 .locator-halo {
   fill: var(--accent-tint);
   opacity: 0.55;

@@ -12,6 +12,8 @@ import {
   PAD_RADII,
   SUMMIT,
   terraceAt,
+  terraceFloor,
+  terraceTop,
   valueNoise,
 } from "./terrain";
 
@@ -114,6 +116,30 @@ describe("terraceAt", () => {
   });
 });
 
+describe("the terraces", () => {
+  it("start at the coast and never get thicker towards the summit, so the upper slope is the smoothest", () => {
+    expect(LEVELS[0]).toBe(0);
+    const gaps = LEVELS.slice(1).map((level, i) => level - LEVELS[i]);
+    gaps.forEach((gap, i) => {
+      expect(gap).toBeGreaterThan(0);
+      if (i > 0)
+        expect(gap).toBeLessThanOrEqual((gaps[i - 1] as number) + 1e-9);
+    });
+    expect(gaps.at(-1)).toBeLessThan(gaps[0] as number);
+  });
+
+  it("know where each one starts and ends, the top one ending below the rim", () => {
+    expect(terraceFloor(1)).toBe(0);
+    expect(terraceTop(0)).toBe(0);
+    LEVELS.forEach((level, i) => {
+      expect(terraceFloor(i + 1)).toBe(level);
+      expect(terraceTop(i)).toBe(level);
+    });
+    expect(terraceTop(LEVELS.length)).toBeGreaterThan(LEVELS.at(-1) as number);
+    expect(terraceTop(LEVELS.length)).toBeLessThan(ringAverage(CRATER.radius));
+  });
+});
+
 describe("the pad under each landmark", () => {
   it("is flat out to the inner radius, on one terrace", () => {
     for (const { id, x, y } of LANDMARKS) {
@@ -187,7 +213,7 @@ describe("the volcano", () => {
     const terraces = Array.from({ length: rows }, (_, j) =>
       Array.from({ length: columns }, (_, i) => terraceAt(heightAt(x(i), y(j))))
     );
-    for (const level of [2, 3, 4, 5, 6, 7]) {
+    for (let level = 2; level <= LEVELS.length; level++) {
       const seen = new Set<number>();
       for (let j = 0; j < rows; j++) {
         for (let i = 0; i < columns; i++) {
