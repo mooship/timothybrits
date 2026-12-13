@@ -40,4 +40,4 @@ export default defineConfig({
 
 Every Markdown file Astro processes (blog posts, content collections, standalone pages) gets proper typographic punctuation for free.
 
-Under the hood, remark-smartypants uses [retext-smartypants](https://github.com/retextjs/retext-smartypants), which itself is a port of John Gruber's [SmartyPants](https://daringfireball.net/projects/smartypants/), the same algorithm that's been cleaning up punctuation since 2003. That is a long time to have met edge cases.
+Under the hood, remark-smartypants uses [retext-smartypants](https://github.com/retextjs/retext-smartypants), which itself is a port of John Gruber's [SmartyPants](https://daringfireball.net/projects/smartypants/), the same algorithm that's been cleaning up punctuation since 2003.
