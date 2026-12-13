@@ -42,13 +42,15 @@ async function settledLabelBoxes(
 ): Promise<Box[]> {
   const measure = () =>
     stage.locator(".island-labels .plate").evaluateAll(
-      (plates, onlyVisible) =>
-        plates
+      (plates, onlyVisible) => ({
+        total: plates.length,
+        boxes: plates
           .filter((plate) => !onlyVisible || plate.checkVisibility())
           .map((plate) => {
             const { left, right, top, bottom } = plate.getBoundingClientRect();
             return { left, right, top, bottom };
           }),
+      }),
       visibleOnly
     );
   let previous = "";
@@ -56,9 +58,10 @@ async function settledLabelBoxes(
   await expect
     .poll(
       async () => {
-        settled = await measure();
-        const key = JSON.stringify(settled);
-        const steady = settled.length > 0 && key === previous;
+        const { total, boxes } = await measure();
+        settled = boxes;
+        const key = JSON.stringify(boxes);
+        const steady = total > 0 && key === previous;
         previous = key;
         return steady;
       },
