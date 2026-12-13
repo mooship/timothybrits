@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { BELLA_LINE, KONAMI } from "../src/lib/easter-eggs";
+import { BELLA_LINE, KONAMI, petal } from "../src/lib/easter-eggs";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { LANDMARKS, plateName } from "../src/lib/island";
 import { requireWebgl } from "./helpers";
@@ -557,6 +557,24 @@ test.describe("without JavaScript", () => {
 });
 
 test.describe("easter eggs", () => {
+  /**
+  The petal count is private to the script, so read it from the page and check
+  each petal sits where `petal()` puts it for that count.
+  */
+  const expectPetalSpread = async (petals: Locator) => {
+    await expect(petals.first()).toBeAttached();
+    const count = await petals.count();
+    expect(count).toBeGreaterThan(1);
+    await expect(petals).toHaveCount(count);
+    for (const index of [0, count - 1]) {
+      expect(
+        await petals
+          .nth(index)
+          .evaluate((el) => el.style.getPropertyValue("--left"))
+      ).toBe(`${petal(index, count).left}vw`);
+    }
+  };
+
   test("keystrokes in the search field are left alone", async ({ page }) => {
     await page.goto("/blog");
     await page.locator("input").first().click();
@@ -575,16 +593,27 @@ test.describe("easter eggs", () => {
       const page = await context.newPage();
       await page.clock.setFixedTime(new Date(iso));
       await page.goto("/");
-      const count = await page.locator(".petals span").count();
-      const violations = count ? await scan(page) : [];
-      await context.close();
-      return { count, violations };
+      // The script has run by load, so a layer that is not there now will not come.
+      await page.waitForLoadState("load");
+      const petals = page.locator(".petals span");
+      return { context, page, petals };
     };
+
     const october = await visit("2026-10-20T10:00:00", "no-preference");
-    expect(october.count).toBe(14);
-    expect(october.violations).toEqual([]);
-    expect((await visit("2026-12-07T10:00:00", "no-preference")).count).toBe(0);
-    expect((await visit("2026-10-20T10:00:00", "reduce")).count).toBe(0);
+    await expectPetalSpread(october.petals);
+    expect(await scan(october.page)).toEqual([]);
+    await october.context.close();
+
+    for (const [iso, reducedMotion] of [
+      ["2026-12-07T10:00:00", "no-preference"],
+      ["2026-10-20T10:00:00", "reduce"],
+    ] as const) {
+      const { context, page, petals } = await visit(iso, reducedMotion);
+      // The script ends with the sound toggle, so once that is wired up the petals decision is made.
+      await expect(page.locator("[data-sound]")).toBeVisible();
+      await expect(petals, `${iso} ${reducedMotion}`).toHaveCount(0);
+      await context.close();
+    }
   });
 
   test("the petals make one short pass a session, then are gone", async ({
@@ -592,7 +621,7 @@ test.describe("easter eggs", () => {
   }) => {
     await page.clock.install({ time: new Date("2026-10-20T10:00:00") });
     await page.goto("/");
-    await expect(page.locator(".petals span")).toHaveCount(14);
+    await expectPetalSpread(page.locator(".petals span"));
     await expect(page.locator(".petals span").first()).toHaveCSS(
       "animation-iteration-count",
       "1"
