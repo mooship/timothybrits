@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "./coast";
+import { traceContours } from "./contours";
+import type { Point } from "./geometry";
 import { BOARD, heightAt } from "./terrain";
 
 describe("shoreDistances", () => {
@@ -32,6 +34,45 @@ describe("shoreDistances", () => {
       }
     }
     expect(inside / land).toBeGreaterThan(0.99);
+  });
+
+  it("agrees with the distance to the traced coast, measured the slow way", () => {
+    const edges = traceContours(0, 96).flatMap((ring) =>
+      ring.map((a, i) => [a, ring[(i + 1) % ring.length] as Point] as const)
+    );
+    const toSegment = (
+      x: number,
+      z: number,
+      [a, b]: (typeof edges)[number]
+    ) => {
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const length = dx * dx + dz * dz;
+      const t = length
+        ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / length))
+        : 0;
+      return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+    };
+    let worst = 0;
+    let measured = 0;
+    for (let row = 5; row < rows; row += 23) {
+      for (let column = 5; column < columns; column += 29) {
+        const x = ((column + 0.5) / columns - 0.5) * width;
+        const z = ((row + 0.5) / rows - 0.5) * depth;
+        const nearest = Math.min(
+          SHORE_REACH,
+          ...edges.map((edge) => toSegment(x, z, edge))
+        );
+        const expected = heightAt(x, z) > 0 ? -nearest : nearest;
+        worst = Math.max(
+          worst,
+          Math.abs((distances[row * columns + column] as number) - expected)
+        );
+        measured++;
+      }
+    }
+    expect(measured).toBeGreaterThan(200);
+    expect(worst).toBeLessThan(0.006);
   });
 
   it("reaches open water at the corners and grows away from the shore", () => {
