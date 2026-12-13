@@ -46,7 +46,6 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
       <h2 id="h-field-book" class="meta-label">Field book</h2>
       <dl>
         <div><dt>Based in</dt><dd>Pretoria, South Africa</dd></div>
-        <div><dt>By day</dt><dd>GIS software for retail analytics</dd></div>
         <div><dt>Reading</dt><dd><cite>The Dark Forest</cite>, Liu Cixin</dd></div>
         <div><dt>Playing</dt><dd>The Sims 4</dd></div>
         <div><dt>Tending</dt><dd>The garden</dd></div>
@@ -68,7 +67,6 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     <div class="sheet-body">
       <figure class="sheet-figure">
         <img src="/img/mapcairn-playground.webp" width="1280" height="800" loading="lazy" decoding="async" alt="The MapCairn playground over Africa with two layers on, countries shaded by population and recent earthquakes, a map key at bottom left, and a line drawn from West Africa across the Congo basin to the Indian Ocean coast. The search box and tools panel are at top left.">
-        <figcaption>The MapCairn playground with two layers on and a line drawn across Africa.</figcaption>
       </figure>
       <OpenSourceContent />
     </div>
@@ -87,12 +85,7 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
           <PostListItem post={post} />
         ))}
       </ul>
-      <p class="more">
-        <a href="/blog">All posts</a>
-        <a href="/rss.xml">RSS</a>
-        <a href="/atom.xml">Atom</a>
-        <a href="/feed.json">JSON Feed</a>
-      </p>
+      <p class="more"><a href="/blog">All posts</a></p>
     </div>
   </section>
 
@@ -114,10 +107,7 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
     <ul role="list">
       <li><a class="badge" href="/rss.xml"><span>RSS</span><span>feed</span></a></li>
-      <li><a class="badge" href="/uses#colophon"><span>Built</span><span>with Astro</span></a></li>
-      <li><a class="badge" href="/uses#performance-and-privacy"><span>No</span><span>cookies</span></a></li>
       <li><a class="badge" href="/now#where-i-am"><span>Made in</span><span>South Africa</span></a></li>
-      <li><a class="badge" href="/uses"><span>Uses</span><span>this</span></a></li>
       <li><a class="badge" href="/projects#why-maps"><span>Best viewed</span><span>with a map</span></a></li>
     </ul>
   </section>
@@ -339,13 +329,6 @@ const nowExcerpt = firstSections(await nowHtml(), 2);
     width: 100%;
     height: auto;
     border: 1px solid var(--hairline);
-  }
-
-  .sheet-figure figcaption {
-    margin-top: var(--s2);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--muted);
   }
 
   .post-list {

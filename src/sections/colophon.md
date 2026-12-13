@@ -9,9 +9,9 @@
 
 ### Design
 
-The site is laid out like a survey sheet, and it is called Datum, after the fixed reference point every measurement on a map is taken from. Each page is a sheet, with its name and the coordinates of Pretoria along the top, ruled lines between sections, a double rule above the footer and a long, comfortable reading column. The drawings are decoration only and are hidden from screen readers. You don't need JavaScript to read any page.
+The design is called Datum, after the fixed point every measurement on a map is taken from. Each page is a survey sheet, with the coordinates of Pretoria along the top and ruled lines between sections. You don't need JavaScript to read any page.
 
-The palette is warm paper and near-black ink with one accent, jacaranda violet, after Pretoria in October. It follows your system setting, so in dark mode it becomes a deep ink chart with a lilac accent. The island on the home page is drawn from one height field: as a contour map in SVG, and, if you ask for it, as a 3D tropical island in three.js that only loads when you press the button. Body text and links pass WCAG AAA contrast in both colour schemes. Motion is limited to CSS transitions, the 3D views you choose to open and a few small easter eggs, and it all stops under a reduced-motion preference.
+The palette is warm paper and ink with one accent, jacaranda violet, after Pretoria in October, and it turns into a deep ink chart in dark mode. The island on the home page is a contour map in SVG, and a 3D island in three.js that loads only when you ask for it. Text passes WCAG AAA contrast in both colour schemes, and nothing moves under a reduced-motion preference.
 
 ### Performance and privacy
 
