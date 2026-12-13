@@ -44,6 +44,33 @@ describe("scatterSpots", () => {
     });
   });
 
+  it("can spread spots across all the ground instead of round the places first", () => {
+    const wide = scatterSpots(
+      LANDMARKS.map(({ x, y }): Point => [x, y]),
+      12,
+      { order: "scattered" }
+    );
+    expect(wide).toHaveLength(12);
+    expect(
+      scatterSpots(
+        LANDMARKS.map(({ x, y }): Point => [x, y]),
+        12,
+        { order: "scattered" }
+      )
+    ).toEqual(wide);
+    const nearest = scatterSpots(
+      LANDMARKS.map(({ x, y }): Point => [x, y]),
+      12
+    );
+    const reach = (found: Point[]) =>
+      Math.max(
+        ...found.map(([x, y]) =>
+          Math.min(...LANDMARKS.map((l) => Math.hypot(x - l.x, y - l.y)))
+        )
+      );
+    expect(reach(wide)).toBeGreaterThan(reach(nearest));
+  });
+
   it("finds none in open water", () => {
     expect(scatterSpots([[0.95, 0.65]], 3)).toEqual([]);
   });

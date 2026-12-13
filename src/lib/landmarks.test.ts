@@ -7,7 +7,7 @@ import {
   pageLandmarks,
   plateName,
 } from "./landmarks";
-import { CRATER, heightAt, ISLAND_DEPTH, SUMMIT } from "./terrain";
+import { heightAt, ISLAND_DEPTH } from "./terrain";
 
 /*
 The name plate's geometry, which the site's CSS repeats: the plate keeps its
@@ -183,26 +183,6 @@ describe("landmarks on the map", () => {
           expect(boxesOverlap(markBox(landmark), markBox(other))).toBe(false);
         });
       });
-    }
-  });
-
-  it("keep the crater's floor clear of every plate and pictogram", () => {
-    const crater = {
-      left: SUMMIT[0] - CRATER.floorRadius,
-      right: SUMMIT[0] + CRATER.floorRadius,
-      top: SUMMIT[1] - CRATER.floorRadius,
-      bottom: SUMMIT[1] + CRATER.floorRadius,
-    };
-    for (const layout of layouts) {
-      for (const landmark of LANDMARKS) {
-        expect(
-          boxesOverlap(plateBox(landmark, layout), crater),
-          `${landmark.id} ${layout}`
-        ).toBe(false);
-        expect(boxesOverlap(markBox(landmark), crater), landmark.id).toBe(
-          false
-        );
-      }
     }
   });
 

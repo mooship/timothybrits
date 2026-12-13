@@ -32,15 +32,13 @@ export function onBoard([x, z]: Point, inset = 0): boolean {
 
 /**
 Contour levels, from the coastline up. Each one is a filled band. The gaps
-shrink on the cone's upper slope, so its steps are thin there and the
-silhouette reads as one smooth rise instead of a few tall tiers.
+shrink towards the summit, so its steps are thin there and the silhouette
+reads as one smooth rise instead of a few tall tiers.
 */
-export const LEVELS = [
-  0, 0.12, 0.24, 0.36, 0.44, 0.51, 0.57, 0.63, 0.68, 0.73, 0.77,
-] as const;
+export const LEVELS = [0, 0.1, 0.2, 0.3, 0.4, 0.48, 0.55, 0.61, 0.66] as const;
 
-/** How thick the top terrace is: it ends this far above its level, below the rim. */
-const TOP_GAP = 0.05;
+/** How thick the top terrace is: it ends this far above its level, below the summit. */
+const TOP_GAP = 0.04;
 
 /** Where terrace `count` (1 is the coast's) begins. */
 export function terraceFloor(count: number): number {
@@ -63,55 +61,62 @@ interface Hill {
 }
 
 /**
-The island's one great cone, round about its summit: a long, gentle skirt that
-steepens towards the top. The terraces are its contour rings, so a ring is
-narrower the higher it is.
+The island's one soft hill, round about its summit and a little wider than it
+is deep: a gentle shoulder rolling down to the shore with a rounded top. The
+terraces are its contour rings.
 */
-const CONE = { x: 0.06, y: -0.1, radius: 0.72, height: 1.465, steepness: 1.7 };
-
-/** The middle of the cone, and of the crater cut into its top. */
-export const SUMMIT: Point = [CONE.x, CONE.y];
-
-/**
-The bowl cut into the cone's top: a flat floor out to `floorRadius`, walls
-that climb to the rim at `radius`, and a floor `depth` below the rim. The rim
-is a ring and the highest ground on the island.
-*/
-export const CRATER = {
-  radius: 0.16,
-  floorRadius: 0.07,
-  depth: 0.17,
+const MOUND = {
+  x: 0.04,
+  y: -0.06,
+  radii: [0.8, 0.68],
+  height: 0.74,
+  skirt: { height: 0.16, spread: 1.3 },
 } as const;
 
-/** Hills and noise fade out towards the summit, so the cone is round and its crater clean. */
-const CALM_RADII = [0.25, 0.7] as const;
+/** The top of the mound, the island's highest ground. */
+export const SUMMIT: Point = [MOUND.x, MOUND.y];
 
-/** Away from the cone the sea floor drops: under water, the depth grows by this factor by the second radius. */
-const SHELF = { deepening: 1.4, radii: [0.4, 0.8] } as const;
+/** Hills and noise fade out towards the summit, so its top stays smooth and the highest ground. */
+const CALM_RADII = [0.3, 0.8] as const;
 
-/** Height of the cone alone, a distance `reach` from its middle. */
-function coneHeight(reach: number): number {
-  return CONE.height * Math.max(0, 1 - reach / CONE.radius) ** CONE.steepness;
+/** Away from the mound the sea floor drops: under water, the depth grows by this factor by the second radius. */
+const SHELF = { deepening: 2.8, radii: [0.3, 0.72] } as const;
+
+/**
+Height of the mound alone at (x, y): a smooth, rounded crown on a wide, low
+skirt that gives the island broad flats along the shore.
+*/
+function moundHeight(x: number, y: number): number {
+  const reach = Math.hypot(
+    (x - MOUND.x) / MOUND.radii[0],
+    (y - MOUND.y) / MOUND.radii[1]
+  );
+  const crown = MOUND.height * (1 - clamp01(reach) ** 2) ** 2;
+  const skirt =
+    MOUND.skirt.height * smooth(1 - clamp01(reach / MOUND.skirt.spread));
+  return crown + skirt;
 }
 
 /** Lower, rounder hills around the cone, and the hollows between them. */
 const HILLS: readonly Hill[] = [
-  { x: -0.45, y: 0.04, radius: 0.19, height: 0.34 },
-  { x: -0.42, y: -0.14, radius: 0.13, height: 0.3 },
-  { x: 0.56, y: -0.06, radius: 0.12, height: 0.3 },
-  { x: 0.42, y: -0.2, radius: 0.15, height: 0.34 },
-  { x: 0.66, y: 0.1, radius: 0.16, height: 0.46 },
-  { x: 0.2, y: 0.14, radius: 0.18, height: 0.3 },
-  { x: 0.08, y: 0.34, radius: 0.18, height: 0.44 },
-  { x: -0.3, y: 0.3, radius: 0.15, height: 0.28 },
-  { x: -0.62, y: 0.24, radius: 0.12, height: 0.28 },
-  { x: -0.78, y: 0.32, radius: 0.09, height: 0.26 },
-  { x: -0.18, y: -0.32, radius: 0.15, height: 0.22 },
+  { x: -0.45, y: 0.04, radius: 0.19, height: 0.23 },
+  { x: -0.42, y: -0.14, radius: 0.13, height: 0.2 },
+  { x: 0.56, y: -0.06, radius: 0.12, height: 0.2 },
+  { x: 0.42, y: -0.2, radius: 0.15, height: 0.23 },
+  { x: 0.66, y: 0.1, radius: 0.16, height: 0.31 },
+  { x: 0.2, y: 0.14, radius: 0.18, height: 0.2 },
+  { x: 0.08, y: 0.34, radius: 0.18, height: 0.3 },
+  { x: -0.3, y: 0.3, radius: 0.15, height: 0.19 },
+  { x: -0.62, y: 0.24, radius: 0.12, height: 0.19 },
+  { x: -0.78, y: 0.32, radius: 0.09, height: 0.18 },
+  { x: -0.18, y: -0.32, radius: 0.15, height: 0.15 },
   { x: 0.4, y: 0.4, radius: 0.13, height: -0.45 },
   { x: -0.5, y: -0.28, radius: 0.12, height: -0.3 },
-  { x: 0.8, y: -0.36, radius: 0.06, height: 0.3 },
-  { x: -0.86, y: -0.12, radius: 0.05, height: 0.26 },
+  { x: 0.8, y: -0.36, radius: 0.06, height: 0.2 },
+  { x: -0.86, y: -0.12, radius: 0.05, height: 0.18 },
 ];
+
+const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
 const SEA_LEVEL_OFFSET = 0.12;
 const ROUGHNESS = 0.07;
@@ -120,8 +125,6 @@ function hash(x: number, y: number): number {
   const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return s - Math.floor(s);
 }
-
-const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
 /** Smooth value noise in the range 0 to 1, the same on every run. */
 export function valueNoise(x: number, y: number): number {
@@ -140,17 +143,8 @@ export const PAD_RADII = [0.065, 0.1] as const;
 const OUTER_PAD_SQUARED = PAD_RADII[1] ** 2;
 
 function rawHeight(x: number, y: number): number {
-  let h = -SEA_LEVEL_OFFSET;
-  const reach = Math.hypot(x - CONE.x, y - CONE.y);
-  if (reach >= CRATER.radius) {
-    h += coneHeight(reach);
-  } else {
-    const rim = coneHeight(CRATER.radius);
-    const wall = clamp01(
-      (reach - CRATER.floorRadius) / (CRATER.radius - CRATER.floorRadius)
-    );
-    h += rim - CRATER.depth * (1 - smooth(wall));
-  }
+  let h = moundHeight(x, y) - SEA_LEVEL_OFFSET;
+  const reach = Math.hypot(x - SUMMIT[0], y - SUMMIT[1]);
   const calm = smooth(
     clamp01((reach - CALM_RADII[0]) / (CALM_RADII[1] - CALM_RADII[0]))
   );
@@ -161,7 +155,7 @@ function rawHeight(x: number, y: number): number {
   const rough =
     (valueNoise(x * 5 + 10, y * 5 + 10) - 0.5) * 2 * ROUGHNESS +
     (valueNoise(x * 13 + 3, y * 13 + 7) - 0.5) * ROUGHNESS;
-  h += rough * (0.3 + 0.7 * calm);
+  h += rough * (0.2 + 0.8 * calm);
   if (h < 0) {
     h *=
       1 +
@@ -210,35 +204,4 @@ export function heightAt(x: number, y: number): number {
 /** How many contour levels lie at or below a height: 0 in the sea, 7 at the top. */
 export function terraceAt(height: number): number {
   return LEVELS.filter((level) => height >= level).length;
-}
-
-/**
-How far from the summit the top terrace begins inside the crater: the ground
-under this radius is the bowl's floor and walls, and above it is the rim. The
-ring's average is used, so noise does not move it.
-*/
-let lip: number | undefined;
-export function craterLip(): number {
-  if (lip !== undefined) return lip;
-  const top = LEVELS.at(-1) as number;
-  const around = (reach: number) => {
-    let total = 0;
-    for (let i = 0; i < 24; i++) {
-      const angle = (i / 24) * Math.PI * 2;
-      total += heightAt(
-        SUMMIT[0] + reach * Math.cos(angle),
-        SUMMIT[1] + reach * Math.sin(angle)
-      );
-    }
-    return total / 24;
-  };
-  let inner: number = CRATER.floorRadius;
-  let outer: number = CRATER.radius;
-  for (let i = 0; i < 20; i++) {
-    const middle = (inner + outer) / 2;
-    if (around(middle) < top) inner = middle;
-    else outer = middle;
-  }
-  lip = outer;
-  return outer;
 }

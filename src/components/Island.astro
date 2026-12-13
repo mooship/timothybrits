@@ -1,7 +1,6 @@
 ---
 import {
   contourPaths,
-  craterMark,
   MAP_HEIGHT,
   MAP_WIDTH,
   MINOR_LEVELS,
@@ -103,7 +102,6 @@ const places = LANDMARKS.map((landmark) => {
         {upper.map(({ id }) => (
           <use class="contour" href={`#${id}`} />
         ))}
-        <path class="crater-mark" d={craterMark()} />
         <use class="coast" href="#island-coast" />
 
         <g class="sea-labels">
@@ -361,26 +359,11 @@ const places = LANDMARKS.map((landmark) => {
     fill: var(--land-9);
   }
 
-  .band-10 {
-    fill: var(--land-10);
-  }
-
-  .band-11 {
-    fill: var(--land-11);
-  }
-
   .contour {
     fill: none;
     stroke: var(--contour-ink);
     stroke-width: 1;
     stroke-linejoin: round;
-  }
-
-  .crater-mark {
-    fill: none;
-    stroke: var(--contour-ink);
-    stroke-width: 1.2;
-    stroke-linecap: round;
   }
 
   .contour.minor {

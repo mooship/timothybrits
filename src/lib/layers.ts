@@ -2,8 +2,8 @@ import { LEVELS, terraceTop } from "./terrain";
 
 /**
 The raised model is a stack of laser-cut layers, one for each contour level.
-This is where the model's heights come from, so the layers, the crater and the
-things standing on them agree at every moment of the rise.
+This is where the model's heights come from, so the layers and the things
+standing on them agree at every moment of the rise.
 */
 
 /** Island units of model height for each unit of terrain height: a 0.12 step of terrain is 0.07 of model, as it was when every layer was one thickness. */
@@ -31,17 +31,4 @@ is its base, which grows with `eased`, plus its thickness.
 */
 export function topAt(count: number, eased: number): number {
   return layerBase(count - 1) * eased + layerThickness(count - 1);
-}
-
-/**
-The crater while the island rises: its floor rides the top of the terrace the
-bowl bottoms out on, and its lip the top of the highest, `lipRise` above the
-floor.
-*/
-export function bowlAt(
-  floorTerrace: number,
-  eased: number
-): { floorTop: number; lipRise: number } {
-  const floorTop = topAt(floorTerrace, eased);
-  return { floorTop, lipRise: topAt(LEVELS.length, eased) - floorTop };
 }

@@ -142,22 +142,19 @@ less than `gap` and every one stays inside the frame. The label lowest on the
 screen, nearest the eye, is placed first; the ones behind rise above it, or
 hang below their landmark where rising would leave the frame. In a frame too
 crowded for that, a label keeps to the frame and may cover another.
-Each of the `clear` boxes is kept free of plates as if a plate stood there
-already, so the summit's crater is never covered.
 */
 export function placeLabels(
   labels: readonly ScreenLabel[],
   stalk: number,
   gap: number,
-  frame: LabelFrame,
-  clear: readonly Box[] = []
+  frame: LabelFrame
 ): LabelPlacement[] {
   const { width, height, margin } = frame;
   const places = labels.map(() => ({ lift: 0, shift: 0, below: false }));
   const order = labels
     .map((label, index) => ({ label, index }))
     .sort((a, b) => b.label.y - a.label.y || a.index - b.index);
-  const placed: Box[] = [...clear];
+  const placed: Box[] = [];
   for (const { label, index } of order) {
     if (label.x < 0 || label.x > width || label.y < 0 || label.y > height)
       continue;

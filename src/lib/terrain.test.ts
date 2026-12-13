@@ -2,8 +2,6 @@ import { describe, expect, it } from "vitest";
 import { LANDMARKS } from "./landmarks";
 import {
   BOARD,
-  CRATER,
-  craterLip,
   heightAt,
   ISLAND_DEPTH,
   ISLAND_WIDTH,
@@ -16,11 +14,6 @@ import {
   terraceTop,
   valueNoise,
 } from "./terrain";
-
-/** How far a point is from the crater's rim: negative inside the bowl. */
-function rimDistance([x, y]: readonly [number, number]): number {
-  return Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) - CRATER.radius;
-}
 
 /** The average height on a circle round the summit, which smooths out hills and noise. */
 function ringAverage(radius: number): number {
@@ -59,7 +52,7 @@ describe("height field", () => {
     expect(heightAt(...SUMMIT)).toBeGreaterThan(0.3);
   });
 
-  it("keeps the crater's rim the highest ground, even where a landmark pad reaches it", () => {
+  it("keeps the summit the highest ground, even where a landmark pad reaches it", () => {
     let highest = -Infinity;
     let at = SUMMIT;
     for (let x = -1; x <= 1; x += 0.01) {
@@ -71,8 +64,9 @@ describe("height field", () => {
         }
       }
     }
-    expect(Math.abs(rimDistance(at))).toBeLessThan(0.02);
+    expect(Math.hypot(at[0] - SUMMIT[0], at[1] - SUMMIT[1])).toBeLessThan(0.12);
     expect(highest).toBeGreaterThan(LEVELS.at(-1) as number);
+    expect(heightAt(...SUMMIT)).toBeGreaterThan(highest - 0.02);
     for (const { id, x, y } of LANDMARKS) {
       expect(highest, id).toBeGreaterThan(heightAt(x, y));
     }
@@ -111,7 +105,7 @@ describe("terraceAt", () => {
   it("counts the terraces under a height", () => {
     expect(terraceAt(-0.2)).toBe(0);
     expect(terraceAt(0)).toBe(1);
-    expect(terraceAt(0.3)).toBe(3);
+    expect(terraceAt(0.3)).toBe(4);
     expect(terraceAt(2)).toBe(LEVELS.length);
   });
 });
@@ -128,7 +122,7 @@ describe("the terraces", () => {
     expect(gaps.at(-1)).toBeLessThan(gaps[0] as number);
   });
 
-  it("know where each one starts and ends, the top one ending below the rim", () => {
+  it("know where each one starts and ends, the top one ending below the summit", () => {
     expect(terraceFloor(1)).toBe(0);
     expect(terraceTop(0)).toBe(0);
     LEVELS.forEach((level, i) => {
@@ -136,7 +130,7 @@ describe("the terraces", () => {
       expect(terraceTop(i)).toBe(level);
     });
     expect(terraceTop(LEVELS.length)).toBeGreaterThan(LEVELS.at(-1) as number);
-    expect(terraceTop(LEVELS.length)).toBeLessThan(ringAverage(CRATER.radius));
+    expect(terraceTop(LEVELS.length)).toBeLessThan(heightAt(...SUMMIT));
   });
 });
 
@@ -164,47 +158,24 @@ describe("the pad under each landmark", () => {
   });
 });
 
-describe("the volcano", () => {
-  it("is a cone: the ground falls away evenly in every direction from the rim to the shore", () => {
-    let last = Infinity;
-    for (let r = CRATER.radius; r <= 0.5; r += 0.05) {
+describe("the hill", () => {
+  it("is round: the ground falls away evenly in every direction from the summit to the shore", () => {
+    let last = heightAt(...SUMMIT);
+    for (let r = 0.05; r <= 0.5; r += 0.05) {
       const here = ringAverage(r);
       expect(here, `radius ${r}`).toBeLessThan(last);
       last = here;
     }
   });
 
-  it("is steeper in its upper third than on its skirt", () => {
-    const upper = (ringAverage(CRATER.radius) - ringAverage(0.3)) / 0.15;
-    const skirt = (ringAverage(0.3) - ringAverage(0.45)) / 0.15;
-    expect(upper).toBeGreaterThan(skirt * 1.2);
+  it("has a rounded crown that is flatter than its flanks", () => {
+    const crown = (ringAverage(0) - ringAverage(0.15)) / 0.15;
+    const flank = (ringAverage(0.3) - ringAverage(0.45)) / 0.15;
+    expect(crown).toBeGreaterThanOrEqual(0);
+    expect(crown).toBeLessThan(flank * 0.6);
   });
 
-  it("has a bowl at the top: a flat floor well below a ring of rim", () => {
-    const floor = heightAt(...SUMMIT);
-    for (const angle of [0, 1.3, 2.6, 3.9, 5.2]) {
-      const rim = heightAt(
-        SUMMIT[0] + CRATER.radius * Math.cos(angle),
-        SUMMIT[1] + CRATER.radius * Math.sin(angle)
-      );
-      expect(rim - floor, `angle ${angle}`).toBeGreaterThan(0.12);
-      const edge = heightAt(
-        SUMMIT[0] + CRATER.floorRadius * 0.9 * Math.cos(angle),
-        SUMMIT[1] + CRATER.floorRadius * 0.9 * Math.sin(angle)
-      );
-      expect(terraceAt(edge), `floor at ${angle}`).toBe(terraceAt(floor));
-    }
-  });
-
-  it("starts its rim, the top terrace, between the floor and the crest", () => {
-    const lip = craterLip();
-    expect(lip).toBeGreaterThan(CRATER.floorRadius);
-    expect(lip).toBeLessThan(CRATER.radius);
-    expect(ringAverage(lip - 0.01)).toBeLessThan(LEVELS.at(-1) as number);
-    expect(ringAverage(lip + 0.01)).toBeGreaterThan(LEVELS.at(-1) as number);
-  });
-
-  it("has no other hollow: every pit on the island is the crater", () => {
+  it("has no hollow anywhere: no pit holds water on any terrace", () => {
     const step = 0.02;
     const columns = Math.round(ISLAND_WIDTH / step) + 1;
     const rows = Math.round((2 * ISLAND_DEPTH) / step) + 1;
@@ -245,32 +216,12 @@ describe("the volcano", () => {
               found.push(next);
             }
           }
-          if (touchesEdge || found.length < 4) continue;
-          const [mx, my] = [0, 0].map((_, axis) => {
-            const sum = found.reduce(
-              (total, cell) =>
-                total +
-                (axis === 0
-                  ? x(cell % columns)
-                  : y(Math.floor(cell / columns))),
-              0
-            );
-            return sum / found.length;
-          }) as [number, number];
           expect(
-            Math.hypot(mx - SUMMIT[0], my - SUMMIT[1]),
-            `a hollow ${found.length} cells wide at ${mx.toFixed(2)}, ${my.toFixed(2)} on terrace ${level}`
-          ).toBeLessThan(CRATER.radius);
+            touchesEdge || found.length < 4,
+            `a hollow ${found.length} cells wide on terrace ${level}`
+          ).toBe(true);
         }
       }
-    }
-  });
-
-  it("leaves the crater clear of every landmark and its pad", () => {
-    for (const { id, x, y } of LANDMARKS) {
-      expect(Math.hypot(x - SUMMIT[0], y - SUMMIT[1]), id).toBeGreaterThan(
-        CRATER.radius + PAD_RADII[1]
-      );
     }
   });
 });

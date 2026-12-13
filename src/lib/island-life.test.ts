@@ -170,18 +170,6 @@ describe("placeLabels", () => {
     ]);
   });
 
-  it("keeps a plate off the boxes it is told to keep clear", () => {
-    const labels = [{ x: 300, y: 300, width: 80, height: 24 }];
-    const clear = [{ left: 250, right: 350, top: 240, bottom: 290 }];
-    const places = placeLabels(labels, 12, 4, roomy, clear);
-    const [box] = boxes(labels, 12, places);
-    expect(places[0]?.lift).toBeGreaterThan(0);
-    expect(box?.bottom).toBeLessThanOrEqual(240 - 4);
-    expect(placeLabels(labels, 12, 4, roomy)).toEqual([
-      { lift: 0, shift: 0, below: false },
-    ]);
-  });
-
   it("lifts the farther of two overlapping labels clear of the nearer", () => {
     const places = placeLabels(
       [

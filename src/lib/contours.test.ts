@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   contourPaths,
-  craterMark,
   MAP_HEIGHT,
-  MAP_SCALE,
   MAP_WIDTH,
   MINOR_LEVELS,
   nestRings,
@@ -13,14 +11,7 @@ import {
   traceContours,
 } from "./contours";
 import type { Point } from "./geometry";
-import {
-  craterLip,
-  DEPTHS,
-  heightAt,
-  ISLAND_DEPTH,
-  LEVELS,
-  SUMMIT,
-} from "./terrain";
+import { DEPTHS, heightAt, ISLAND_DEPTH, LEVELS } from "./terrain";
 
 describe("contours", () => {
   it("traces closed rings at the coast", () => {
@@ -124,34 +115,13 @@ describe("nestRings", () => {
     ]);
   });
 
-  it("finds the crater as a hole in the upper terraces and in no other", () => {
-    for (const level of LEVELS) {
+  it("finds no hole in any layer above the coast: the hill is solid", () => {
+    for (const level of LEVELS.slice(1)) {
       const shapes = nestRings(traceContours(level, 90));
-      const holes = shapes.flatMap(({ holes: inner }) => inner);
-      const pits = holes.filter((ring) =>
-        ring.every(([x, y]) => Math.hypot(x - SUMMIT[0], y - SUMMIT[1]) < 0.2)
-      );
-      expect(pits.length > 0, `level ${level}`).toBe(
-        heightAt(...SUMMIT) < level
-      );
-    }
-  });
-});
-
-describe("craterMark", () => {
-  it("draws the lip as a ring round the summit, with a tick at each point pointing in", () => {
-    const [cx, cy] = toMap(SUMMIT);
-    const radius = craterLip() * MAP_SCALE;
-    const d = craterMark();
-    expect(d).toMatch(/^M[\d. -]+A[^M]+Z/);
-    const ticks = [...d.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)];
-    expect(ticks).toHaveLength(16);
-    for (const [, x1, y1, x2, y2] of ticks) {
-      const outer = Math.hypot(Number(x1) - cx, Number(y1) - cy);
-      const inner = Math.hypot(Number(x2) - cx, Number(y2) - cy);
-      expect(outer).toBeCloseTo(radius, 0);
-      expect(inner).toBeLessThan(outer);
-      expect(inner).toBeGreaterThan(radius * 0.5);
+      expect(
+        shapes.flatMap(({ holes }) => holes),
+        `level ${level}`
+      ).toEqual([]);
     }
   });
 });

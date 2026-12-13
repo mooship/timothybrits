@@ -19,11 +19,17 @@ import {
   TUFT_HEIGHTS,
 } from "../lib/scatter";
 import { building, cottage, FOOTPRINT, type Kit, SINK } from "./island-kit";
-import { buildPatches, buildTrees, buildTufts } from "./island-terrain";
+import {
+  buildBlooms,
+  buildPatches,
+  buildTrees,
+  buildTufts,
+} from "./island-terrain";
 import type { Track } from "./three-helpers";
 
-const TREES = 5;
-const TUFTS = 16;
+const TREES = 24;
+const TUFTS = 36;
+const BLOOMS = 14;
 const PANS = 3;
 const FIELDS = 9;
 const COTTAGES = 11;
@@ -90,9 +96,16 @@ export function placeProps(
     model.add(tree);
   };
   const stand = (id: LandmarkId) => buildings.get(id);
-  const trunk = matte("--tree-trunk", 0.9);
-  const spots = scatterSpots(landmarkPoints(GROWS_NEAR.trees), TREES);
-  const grove = track(buildTrees(spots, trunk, matte("--tree-leaf", 0.85)));
+  const spots = scatterSpots(landmarkPoints(GROWS_NEAR.trees), TREES, {
+    order: "scattered",
+  });
+  const grove = track(
+    buildTrees(spots, {
+      trunk: matte("--tree-trunk", 0.9),
+      frond: matte("--tree-frond", 0.85),
+      leaf: matte("--tree-leaf", 0.85),
+    })
+  );
   spots.forEach((spot, index) => {
     const tree = grove.trees[index];
     if (tree) plant(`tree-${index}`, tree, spot);
@@ -101,11 +114,28 @@ export function placeProps(
     heights: TUFT_HEIGHTS,
     avoid: spots,
     gap: 0.03,
+    order: "scattered",
   });
   const scrub = track(buildTufts(tuftSpots, matte("--tuft-leaf", 0.9)));
   tuftSpots.forEach((spot, index) => {
     const tuft = scrub.tufts[index];
     if (tuft) plant(`tuft-${index}`, tuft, spot);
+  });
+  const bloomSpots = scatterSpots(landmarkPoints(GROWS_NEAR.blooms), BLOOMS, {
+    heights: TUFT_HEIGHTS,
+    avoid: [...spots, ...tuftSpots],
+    gap: 0.04,
+    order: "scattered",
+  });
+  const flowers = track(
+    buildBlooms(bloomSpots, [
+      matte("--tuft-bloom-1", 0.7),
+      matte("--tuft-bloom-2", 0.7),
+    ])
+  );
+  bloomSpots.forEach((spot, index) => {
+    const bloom = flowers.blooms[index];
+    if (bloom) plant(`bloom-${index}`, bloom, spot);
   });
   /** Spots on level ground only: a pan or a house over a terrace edge would hang in the air. */
   const level = (found: Point[], count: number, radius: number) =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bowlAt, layerBase, layerThickness, RISE, rise, topAt } from "./layers";
+import { layerBase, layerThickness, RISE, rise, topAt } from "./layers";
 import { LEVELS, terraceTop } from "./terrain";
 
 const STEPS = [0, 0.01, 0.1, 0.25, 0.5, 0.75, 0.9, 0.99, 1];
@@ -62,23 +62,5 @@ describe("the model's layers", () => {
         );
       }
     }
-  });
-});
-
-describe("bowlAt", () => {
-  const floor = 7;
-  it("puts the floor on the top of its terrace and the lip on the top terrace at every step of the rise", () => {
-    for (const eased of STEPS) {
-      const { floorTop, lipRise } = bowlAt(floor, eased);
-      expect(floorTop).toBeCloseTo(topAt(floor, eased), 10);
-      expect(floorTop + lipRise).toBeCloseTo(topAt(LEVELS.length, eased), 10);
-    }
-  });
-
-  it("is the full depth of the bowl when risen", () => {
-    expect(bowlAt(floor, 1).lipRise).toBeCloseTo(
-      rise(LEVELS.length) - rise(floor),
-      10
-    );
   });
 });

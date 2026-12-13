@@ -128,7 +128,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   model.add(water.mesh);
 
   const { matte, kit, lamp, panes, lampColour } = buildMaterials(stage, track);
-  const relief = buildRelief(stage, model, track, matte);
+  const relief = buildRelief(stage, model, track);
   const props = placeProps(model, kit, relief.faces, track, matte);
 
   const sail = track(
