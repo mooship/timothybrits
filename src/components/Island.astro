@@ -250,6 +250,11 @@ const places = LANDMARKS.map((landmark) => {
     .island-plate {
       padding: 2px;
     }
+
+    /* Raised, a phone's canvas is taller than the map, so the plates have room above the island. */
+    .island-stage[data-raised] {
+      aspect-ratio: 800 / 700;
+    }
   }
 
   .island-stage {

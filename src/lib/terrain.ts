@@ -8,6 +8,7 @@ Coordinates are in island units: x runs from -1 (west) to 1 (east) and y from
 -ISLAND_DEPTH (north) to ISLAND_DEPTH (south). A height of 0 is the coastline.
 */
 
+import { smooth } from "./ease";
 import type { Point } from "./geometry";
 import { LANDMARKS } from "./landmarks";
 
@@ -121,10 +122,6 @@ function hash(x: number, y: number): number {
 }
 
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
-
-function smooth(t: number): number {
-  return t * t * (3 - 2 * t);
-}
 
 /** Smooth value noise in the range 0 to 1, the same on every run. */
 export function valueNoise(x: number, y: number): number {

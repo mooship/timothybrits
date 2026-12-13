@@ -852,6 +852,22 @@ test.describe("easter eggs", () => {
     await expect(stage).not.toHaveAttribute("data-era", RENDER);
   });
 
+  test("typing 2004 still raises the island when the bloom code cannot load", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.route(/UnrealBloomPass.*\.js/, (route) => route.abort());
+    await page.goto("/");
+    await requireWebgl(page);
+    const stage = page.locator("[data-island-stage]");
+    await page.keyboard.type("2004");
+    await expect(stage).toHaveAttribute("data-raised", RENDER);
+    await expect(stage).toHaveAttribute("data-era", "2004", RENDER);
+    await expect(page.locator("[data-island-stage] canvas")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test("a printed page ends with the sheet title block", async ({ page }) => {
     await page.goto("/now");
     await page.emulateMedia({ media: "print" });
