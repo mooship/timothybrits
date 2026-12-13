@@ -16,9 +16,9 @@ I think about Liu Cixin's Three-Body trilogy every day. I'm partway through the 
 
 Beside it on the shelf sits *The Expanse*. It looks like a future that could be ours, for better or worse. I like the idea of a unified Earth, and humanity spread across the whole solar system is a future I'd happily sign up for. It has some properly strong women too, in the lead and right through the supporting cast.
 
-Then there's *Altered Carbon*, in the books and the show. Your mind is kept on a small device called a stack, and if your body dies the stack can be put into a new one. They call the bodies sleeves.
+Then there's *Altered Carbon*, in Richard K. Morgan's books and in the show. Everyone has a stack at the base of the skull that holds who they are. When a body dies, the stack can go into another one, which they call a sleeve. Only a destroyed stack is final, and that's called Real Death.
 
-It makes me think about what being alive or dead means when death isn't always the end. In that world only losing the stack is final, and they call that Real Death. It also makes me ask what makes you you. If you wake up in a new sleeve with a different face and a different build, are you still the same person? I think I'd feel like me, but I'm not sure that settles it.
+It keeps me asking what dead and alive even mean when death can be undone. And what makes you you. If you wake up in a sleeve with a different face, a different build, even a different sex, is it still you? Your memories came with you and your body didn't, and I can't decide how much of me lives in each.
 
 <div class="three-body no-print" data-three-body>
 <figure>
