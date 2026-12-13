@@ -2,7 +2,6 @@
 import {
   contourPaths,
   DEPTHS,
-  exploredLabel,
   LANDMARK_ICONS,
   LANDMARKS,
   LEVELS,
@@ -15,8 +14,8 @@ import {
 /**
 The island on the home page: a contour map drawn from the same height field
 as the 3D model, with every landmark's plate a link to part of the site. The
-map and the list under it work without scripts. With scripts, places you have
-visited get a tick and a button raises the island in 3D.
+map and the list under it work without scripts. With scripts, a button raises
+the island in 3D.
 
 The plates and the list both link every place. The plates are the map's own
 labels, so a keyboard user can tour the map in its drawn order and a sighted
@@ -167,7 +166,7 @@ const places = LANDMARKS.map((landmark) => {
             data-place={place.id}
             data-side={place.side}
           >
-            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="name-comma">,</span></span><span class="plate-label">{place.label}</span><span class="tick plate-tick" aria-hidden="true">✓</span></a>
+            <a href={place.href} class="plate"><span class="plate-short">{place.short}</span><span class="plate-name">{place.name}<span class="name-comma">,</span></span><span class="plate-label">{place.label}</span></a>
           </li>
         ))}
       </ul>
@@ -178,7 +177,6 @@ const places = LANDMARKS.map((landmark) => {
         <span class="meta-label">Sheet 1 · The island</span>
         <span>Fictional. Any resemblance to a real coastline is a coincidence.</span>
       </p>
-      <p class="explored meta-label" data-explored hidden>{exploredLabel(new Set())}</p>
       <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
         Raise the island
       </button>
@@ -189,7 +187,7 @@ const places = LANDMARKS.map((landmark) => {
     {places.map((place) => (
       <li data-place={place.id}>
         <a href={place.href}>
-          <span class="list-name">{place.name}<span class="name-comma">,</span><span class="tick" aria-hidden="true"> ✓</span></span>
+          <span class="list-name">{place.name}<span class="name-comma">,</span></span>
           <span class="list-label">{place.label}</span>
         </a>
         <span class="list-blurb">{place.blurb}</span>
@@ -601,28 +599,6 @@ const places = LANDMARKS.map((landmark) => {
     background: color-mix(in srgb, var(--bloom) 25%, var(--paper));
   }
 
-  .tick {
-    display: none;
-    color: var(--muted);
-  }
-
-  .visited .tick {
-    display: inline;
-  }
-
-  /* On a plate the tick sits on the corner, so a visited plate keeps its size. */
-  .plate-tick {
-    position: absolute;
-    top: -7px;
-    right: -7px;
-    padding: 0 3px;
-    font-size: 0.6875rem;
-    line-height: 1.3;
-    background: var(--paper);
-    border: 1px solid var(--rule);
-    border-radius: 50%;
-  }
-
   .island-legend {
     display: flex;
     flex-wrap: wrap;
@@ -643,10 +619,6 @@ const places = LANDMARKS.map((landmark) => {
 
   .cartouche .meta-label {
     font-style: normal;
-  }
-
-  .explored {
-    margin: 0 0 0 auto;
   }
 
   .island-list {

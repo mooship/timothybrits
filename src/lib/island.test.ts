@@ -4,14 +4,12 @@ import {
   boxesOverlap,
   contourPaths,
   DEPTHS,
-  exploredLabel,
   heightAt,
   ISLAND_DEPTH,
   LANDMARK_ICONS,
   LANDMARKS,
   type Landmark,
   LEVELS,
-  landmarkForPath,
   landShare,
   MAP_HEIGHT,
   MAP_WIDTH,
@@ -20,11 +18,9 @@ import {
   markBox,
   type PlateLayout,
   pageLandmarks,
-  parseVisited,
   plateBox,
   plateName,
   plateSize,
-  recordVisit,
   ringPath,
   saddlePairs,
   terraceAt,
@@ -149,15 +145,6 @@ describe("landmarks", () => {
     expect(new Set(ids).size).toBe(ids.length);
     for (const { href } of LANDMARKS) expect(href).toMatch(/^\//);
   });
-
-  it("match the page a visitor is on", () => {
-    expect(landmarkForPath("/work")).toBe("harbour");
-    expect(landmarkForPath("/blog/looking-back")).toBe("library");
-    expect(landmarkForPath("/shelf", "#old-republic")).toBe("ruins");
-    expect(landmarkForPath("/shelf")).toBeUndefined();
-    expect(landmarkForPath("/")).toBeUndefined();
-    expect(landmarkForPath("/workshop")).toBeUndefined();
-  });
 });
 
 describe("landmarks on the map", () => {
@@ -227,30 +214,6 @@ describe("landmarks on the map", () => {
     expect(at("right").left).toBeGreaterThan(base.x);
     expect(at("left").right).toBeLessThan(base.x);
     expect(landShare({ left: 0.95, right: 1, top: 0.6, bottom: 0.65 })).toBe(0);
-  });
-});
-
-describe("visits", () => {
-  it("reads only known landmarks from storage", () => {
-    expect(parseVisited(null).size).toBe(0);
-    expect(parseVisited("")).toEqual(new Set());
-    expect(parseVisited("library,nowhere,camp")).toEqual(
-      new Set(["library", "camp"])
-    );
-  });
-
-  it("records each visit once, in a stable order", () => {
-    const once = recordVisit(null, "camp");
-    expect(once).toBe("camp");
-    expect(recordVisit(once, "library")).toBe("camp,library");
-    expect(recordVisit("camp,library", "camp")).toBe("camp,library");
-    expect(recordVisit("camp", "nowhere")).toBe("camp");
-  });
-
-  it("counts what has been explored", () => {
-    expect(exploredLabel(new Set(["camp"]))).toBe(
-      `Explored 1 of ${LANDMARKS.length}`
-    );
   });
 });
 

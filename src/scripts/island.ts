@@ -1,22 +1,9 @@
 import { grumpyLine, recordPoke } from "../lib/easter-eggs";
-import {
-  exploredLabel,
-  LANDMARKS,
-  parseVisited,
-  VISITS_KEY,
-} from "../lib/island";
+import { LANDMARKS } from "../lib/island";
 import { bindWebglToggle } from "./webgl";
 
 const island = document.querySelector<HTMLElement>("[data-island]");
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function readVisits(): Set<string> {
-  try {
-    return parseVisited(localStorage.getItem(VISITS_KEY));
-  } catch {
-    return new Set();
-  }
-}
 
 /**
 The grumpy egg, after the units in Warcraft III that got testy when clicked
@@ -65,17 +52,6 @@ function listenForPokes(root: HTMLElement): void {
 }
 
 if (island) {
-  const visited = readVisits();
-  for (const id of visited) {
-    for (const place of island.querySelectorAll(`[data-place="${id}"]`)) {
-      place.classList.add("visited");
-    }
-  }
-  const explored = island.querySelector<HTMLElement>("[data-explored]");
-  if (explored) {
-    explored.textContent = exploredLabel(visited);
-    explored.hidden = false;
-  }
   listenForPokes(island);
 
   const button = island.querySelector<HTMLButtonElement>("[data-island-raise]");
