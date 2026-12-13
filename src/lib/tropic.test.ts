@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 import {
+  BLOOM_HEIGHTS,
   glintPoint,
   PALM_HEIGHTS,
   palmSpots,
@@ -98,5 +99,26 @@ describe("palmSpots", () => {
 
   it("finds none in open water", () => {
     expect(palmSpots([[0.95, 0.65]], 3)).toEqual([]);
+  });
+
+  it("grows trees in another band of height when asked", () => {
+    const camp = LANDMARKS.find((l) => l.id === "camp");
+    if (!camp) throw new Error("The map has no camp");
+    const blooms = palmSpots([[camp.x, camp.y]], 3, { heights: BLOOM_HEIGHTS });
+    expect(blooms).toHaveLength(3);
+    for (const [x, y] of blooms) {
+      const height = heightAt(x, y);
+      expect(height).toBeGreaterThanOrEqual(BLOOM_HEIGHTS[0]);
+      expect(height).toBeLessThanOrEqual(BLOOM_HEIGHTS[1]);
+    }
+  });
+
+  it("keeps clear of the spots it is told to avoid", () => {
+    const others = palmSpots(near, 5, { avoid: spots });
+    for (const [x, y] of others) {
+      for (const [ax, ay] of spots) {
+        expect(Math.hypot(x - ax, y - ay)).toBeGreaterThan(0.05);
+      }
+    }
   });
 });

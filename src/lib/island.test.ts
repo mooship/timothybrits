@@ -228,8 +228,8 @@ describe("pageLandmarks", () => {
 
   it("finds every landmark on the shelf, ignoring their anchors", () => {
     expect(pageLandmarks("/shelf").map((l) => l.id)).toEqual([
-      "observatory",
       "ruins",
+      "observatory",
       "house",
       "keep",
       "greenhouse",

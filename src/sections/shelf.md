@@ -1,4 +1,12 @@
-My favourite books, shows and games, and the garden.
+My favourite games, books and shows, and the garden.
+
+<h2 id="old-republic">Knights of the Old Republic</h2>
+
+*Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.
+
+I got to the sequel, *Star Wars: Knights of the Old Republic II: The Sith Lords*, years later, and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
+
+What I love about both games is how many planets you get to visit. They feel galactic in scale despite their age.
 
 <h2 id="science-fiction">Science fiction</h2>
 
@@ -28,14 +36,6 @@ Then there's *Altered Carbon*, where a mind can be stored and moved into a new b
 </figure>
 <button type="button" class="app-button" data-three-body-toggle hidden>Watch three suns</button>
 </div>
-
-<h2 id="old-republic">Knights of the Old Republic</h2>
-
-*Star Wars: Knights of the Old Republic* is my favourite game of all time. I played it as a kid through the early and mid 2000s, before I'd even seen all six films, so it's the Star Wars I grew up with. Taris will always feel like my childhood, and Bastila Shan was my first crush.
-
-I got to the sequel, *Star Wars: Knights of the Old Republic II: The Sith Lords*, years later, and I'm playing it again now. A remake of KOTOR is on the way, and I can hardly wait.
-
-What I love about both games is how many planets you get to visit. They feel galactic in scale despite their age.
 
 <h2 id="the-sims">The Sims</h2>
 

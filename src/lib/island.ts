@@ -341,6 +341,19 @@ export const LANDMARKS: readonly Landmark[] = [
     side: "above",
   },
   {
+    id: "ruins",
+    name: "The ruins",
+    label: "Star Wars",
+    blurb:
+      "Knights of the Old Republic, my favourite game and the Star Wars I grew up with.",
+    short: "Star Wars",
+    href: "/shelf#old-republic",
+    icon: "ruins",
+    x: 0.5,
+    y: -0.18,
+    side: "below",
+  },
+  {
     id: "observatory",
     name: "The observatory",
     label: "Sci-fi",
@@ -364,19 +377,6 @@ export const LANDMARKS: readonly Landmark[] = [
     x: 0.3,
     y: -0.185,
     side: "above",
-  },
-  {
-    id: "ruins",
-    name: "The ruins",
-    label: "Star Wars",
-    blurb:
-      "Knights of the Old Republic, my favourite game and the Star Wars I grew up with.",
-    short: "Star Wars",
-    href: "/shelf#old-republic",
-    icon: "ruins",
-    x: 0.5,
-    y: -0.18,
-    side: "below",
   },
   {
     id: "house",

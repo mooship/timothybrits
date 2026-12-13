@@ -50,11 +50,22 @@ const PALM_GAP = 0.055;
 const LANDMARK_GAP = 0.085;
 const STEP = 0.015;
 
+/** Jacarandas grow on the gentle middle slopes, above the palms and below the rock. */
+export const BLOOM_HEIGHTS = [0.2, 0.5] as const;
+
 /**
-Up to `count` spots for palms near the given points: on low land, clear of
-every landmark and of each other, nearest first. The same every time.
+Up to `count` spots for trees near the given points: on land between
+`heights` (low land for palms by default), clear of every landmark, of the
+spots in `avoid` and of each other, nearest first. The same every time.
 */
-export function palmSpots(near: readonly Point[], count: number): Point[] {
+export function palmSpots(
+  near: readonly Point[],
+  count: number,
+  {
+    heights = PALM_HEIGHTS,
+    avoid = [],
+  }: { heights?: readonly [number, number]; avoid?: readonly Point[] } = {}
+): Point[] {
   const reach = (x: number, y: number) =>
     Math.min(...near.map(([nx, ny]) => Math.hypot(x - nx, y - ny)));
   const candidates: { spot: Point; distance: number }[] = [];
@@ -63,10 +74,12 @@ export function palmSpots(near: readonly Point[], count: number): Point[] {
       const distance = reach(x, y);
       if (distance > PALM_REACH) continue;
       const height = heightAt(x, y);
-      if (height < PALM_HEIGHTS[0] || height > PALM_HEIGHTS[1]) continue;
-      const clear = LANDMARKS.every(
-        (landmark) => Math.hypot(x - landmark.x, y - landmark.y) > LANDMARK_GAP
-      );
+      if (height < heights[0] || height > heights[1]) continue;
+      const clear =
+        LANDMARKS.every(
+          (landmark) =>
+            Math.hypot(x - landmark.x, y - landmark.y) > LANDMARK_GAP
+        ) && avoid.every(([ax, ay]) => Math.hypot(x - ax, y - ay) > PALM_GAP);
       if (clear) candidates.push({ spot: [x, y], distance });
     }
   }
