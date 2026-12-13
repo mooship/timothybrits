@@ -18,9 +18,9 @@ export interface Flow {
 
 /** Three streaks on the flank that faces the first view, none the same. */
 export const FLOWS: readonly Flow[] = [
-  { angle: 1.2, length: 0.31, width: 0.022, sway: 0.016, phase: 0.4 },
-  { angle: 1.62, length: 0.27, width: 0.018, sway: 0.014, phase: 2.1 },
-  { angle: 1.98, length: 0.3, width: 0.02, sway: 0.018, phase: 4.2 },
+  { angle: 1.2, length: 0.31, width: 0.022, sway: 0.006, phase: 0.4 },
+  { angle: 1.62, length: 0.27, width: 0.018, sway: 0.005, phase: 2.1 },
+  { angle: 1.98, length: 0.3, width: 0.02, sway: 0.006, phase: 4.2 },
 ];
 
 const STEPS = 48;
