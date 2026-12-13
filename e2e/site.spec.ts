@@ -990,7 +990,7 @@ test.describe("the island", () => {
     ).toBeFocused(RENDER);
   });
 
-  for (const width of [1440, 820, 390]) {
+  for (const width of [1440, 1280, 820, 390]) {
     test(`raised at ${width}px, the labels keep a visible gap and stay links`, async ({
       page,
     }) => {

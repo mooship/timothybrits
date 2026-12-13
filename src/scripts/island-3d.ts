@@ -362,7 +362,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       (swimming && !reduceMotion)
     )
       wake();
-    // Otherwise only the boat, the sea's lap and the scenery drift, so a few frames a second are plenty.
+    // Otherwise only the boat, the sea's lap and the scenery drift, so twenty frames a second are plenty.
     else if (!reduceMotion && drift === 0)
       drift = window.setTimeout(() => {
         drift = 0;
