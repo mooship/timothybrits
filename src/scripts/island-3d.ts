@@ -44,7 +44,7 @@ import {
   daylight,
   footprint,
   occluded,
-  spreadLabels,
+  placeLabels,
   sunDirection,
 } from "../lib/island-life";
 import {
@@ -80,7 +80,10 @@ const DRIFT_MS = 100;
 /** How often the light catches up with the sun over Pretoria. */
 const DAYLIGHT_MS = 5 * 60 * 1000;
 /** The stalk under each label in the raised view, in pixels, before any lift. */
+/** A raised plate's stalk in pixels, shorter on a phone, and the space kept between plates and inside the canvas's edges. */
 const STALK = 12;
+const PHONE_STALK = 8;
+const PHONE_WIDTH = 480;
 const LABEL_GAP = 4;
 const DEGREE = Math.PI / 180;
 
@@ -638,9 +641,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
   /*
   Each label is pinned to the stage's top left corner and moved with a
   transform, which the browser can do without laying the page out again. It
-  stands on a stalk over its landmark: labels that would cover one another are
-  lifted apart (--lift), and one whose landmark a hill hides is dimmed
-  (data-behind) but still takes focus.
+  stands on a stalk over its landmark, or hangs from one under it near the top
+  of the canvas (--stalk, --shift, data-below), so no label covers another or
+  leaves the canvas; one whose landmark a hill hides is dimmed (data-behind)
+  but still takes focus.
   */
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [
@@ -655,7 +659,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const projected = new Vector3();
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
-  const lifted = new Map<HTMLElement, string>();
+  const shaped = new Map<HTMLElement, string>();
   const plumbob = buildings.get("house")?.getObjectByName("plumbob");
 
   let width = stage.clientWidth;
@@ -762,22 +766,28 @@ export function raiseIsland(stage: HTMLElement): () => void {
         index,
       };
     });
-    const lifts = spreadLabels(
+    const stalk = width < PHONE_WIDTH ? PHONE_STALK : STALK;
+    const places = placeLabels(
       screen.map(({ x, y, index }) => ({
         x,
-        y: y - STALK,
+        y,
         ...(sizes[index] ?? { width: 0, height: 0 }),
       })),
-      LABEL_GAP
+      stalk,
+      LABEL_GAP,
+      { width, height, margin: LABEL_GAP }
     );
     labels.forEach((li, index) => {
       const at = screen[index];
-      if (!at) return;
+      const place = places[index];
+      if (!at || !place) return;
       li.toggleAttribute("data-behind", at.behind);
-      const lift = `${Math.round(lifts[index] ?? 0)}px`;
-      if (lifted.get(li) !== lift) {
-        lifted.set(li, lift);
-        li.style.setProperty("--lift", lift);
+      const look = `${Math.round(stalk + place.lift)}px ${Math.round(place.shift)}px ${place.below}`;
+      if (shaped.get(li) !== look) {
+        shaped.set(li, look);
+        li.style.setProperty("--stalk", `${Math.round(stalk + place.lift)}px`);
+        li.style.setProperty("--shift", `${Math.round(place.shift)}px`);
+        li.toggleAttribute("data-below", place.below);
       }
       const transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
       if (placed.get(li) === transform) return;
@@ -866,8 +876,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
     stage.toggleAttribute("data-raised", false);
     labels.forEach((li, index) => {
       li.style.removeProperty("transform");
-      li.style.removeProperty("--lift");
+      li.style.removeProperty("--stalk");
+      li.style.removeProperty("--shift");
       li.removeAttribute("data-behind");
+      li.removeAttribute("data-below");
       li.style.setProperty("--left", original[index]?.[0] ?? "");
       li.style.setProperty("--top", original[index]?.[1] ?? "");
     });

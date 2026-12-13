@@ -564,12 +564,15 @@ const places = LANDMARKS.map((landmark) => {
 
   /*
   Raised, each plate stands on a stalk with a dot on its landmark's roof.
-  island-3d.ts lifts a plate that would cover another (--lift, which lengthens
-  its stalk) and dims one whose landmark is behind a hill (data-behind); a dim
-  plate still takes focus, and comes back in full on hover or focus.
+  island-3d.ts sets the stalk's length (--stalk), slides the plate sideways to
+  keep it inside the canvas (--shift), hangs it below the landmark where there
+  is no room above (data-below), and dims one whose landmark is behind a hill
+  (data-behind); a dim plate still takes focus, and comes back in full on
+  hover or focus.
   */
   .island-stage[data-raised] .island-labels li {
-    --stalk: calc(12px + var(--lift, 0px));
+    --stalk: 12px;
+    --shift: 0px;
     transition: opacity 0.25s;
   }
 
@@ -587,6 +590,11 @@ const places = LANDMARKS.map((landmark) => {
     height: var(--stalk);
   }
 
+  .island-stage[data-raised] .island-labels li[data-below]::before {
+    top: 0;
+    bottom: auto;
+  }
+
   .island-stage[data-raised] .island-labels li::after {
     left: -2.5px;
     top: -2.5px;
@@ -596,7 +604,14 @@ const places = LANDMARKS.map((landmark) => {
   }
 
   .island-stage[data-raised] .island-labels [data-side] .plate {
-    transform: translate(-50%, calc(-100% - var(--stalk)));
+    transform: translate(
+      calc(-50% + var(--shift)),
+      calc(-100% - var(--stalk))
+    );
+  }
+
+  .island-stage[data-raised] .island-labels li[data-below] .plate {
+    transform: translate(calc(-50% + var(--shift)), var(--stalk));
   }
 
   .island-stage[data-raised] .island-labels li[data-behind] {
