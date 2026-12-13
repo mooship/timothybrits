@@ -21,20 +21,18 @@ line, the shallows and the middle depth. Open water lies beyond the last.
 export const SHORE_BANDS = [0.012, 0.045, 0.1] as const;
 
 /**
-Which band of water lies at a distance from the coast, like the depth tints on
-a chart: 0 is the foam line (and the land under the island), 1 the shallows,
-2 the middle depth and 3 open water.
+How far out the chart measures the distance to the coast: a little past the
+last band's edge, so nothing further needs measuring. Coast segments are kept
+in square buckets this wide, and a point looks only in the nine around it.
 */
-export function shoreBand(distance: number): number {
-  return SHORE_BANDS.filter((edge) => distance >= edge).length;
-}
+export const SHORE_REACH = 0.12;
 
 /**
-How far out the chart measures the distance to the coast: open water starts at
-the last band's edge, so nothing further needs measuring. Coast segments are
-kept in square buckets this wide, and a point looks only in the nine around it.
+The sea's slow lap against the shore: every band's edge moves in and out by
+`amplitude`, a full swing every `seconds`, in a swell `wavelength` long that
+rolls in from open water.
 */
-const REACH = 0.12;
+export const LAP = { amplitude: 0.004, seconds: 7, wavelength: 0.16 } as const;
 
 /** The distance from a point to the segment from a to b. */
 function segmentDistance(
@@ -53,19 +51,19 @@ function segmentDistance(
 }
 
 /**
-The water band under each texel of a `columns` by `rows` chart covering a
-`width` by `depth` sea centred on the island, so the bands ring every coast at
-an even distance. Distances are measured on a grid `coarse` times coarser
-(negative on land) and blended between samples, which keeps the edges smooth
-for a fraction of the cost of measuring every texel.
+The distance to the coast under each texel of a `columns` by `rows` chart
+covering a `width` by `depth` sea centred on the island, negative on land and
+capped at `SHORE_REACH`, so the bands drawn from it ring every coast at an even
+distance. Distances are measured on a grid `coarse` times coarser and blended
+between samples, for a fraction of the cost of measuring every texel.
 */
-export function chartBands(
+export function shoreDistances(
   columns: number,
   rows: number,
   width: number,
   depth: number,
   coarse = 4
-): Uint8Array {
+): Float32Array {
   const coast = traceContours(0, 96)
     .flatMap((ring) =>
       ring.map(
@@ -75,7 +73,7 @@ export function chartBands(
     )
     .filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 0);
   const bucket = (x: number, z: number) =>
-    `${Math.floor(x / REACH)},${Math.floor(z / REACH)}`;
+    `${Math.floor(x / SHORE_REACH)},${Math.floor(z / SHORE_REACH)}`;
   const buckets = new Map<string, (typeof coast)[number][]>();
   for (const segment of coast) {
     const key = bucket(...segment[0]);
@@ -90,10 +88,12 @@ export function chartBands(
     for (let i = 0; i < gridColumns; i++) {
       const x = xAt(i * coarse);
       const z = zAt(j * coarse);
-      let nearest = REACH;
+      let nearest = SHORE_REACH;
       for (let dj = -1; dj <= 1; dj++) {
         for (let di = -1; di <= 1; di++) {
-          const near = buckets.get(bucket(x + di * REACH, z + dj * REACH));
+          const near = buckets.get(
+            bucket(x + di * SHORE_REACH, z + dj * SHORE_REACH)
+          );
           for (const [a, b] of near ?? []) {
             nearest = Math.min(nearest, segmentDistance(x, z, a, b));
           }
@@ -103,7 +103,7 @@ export function chartBands(
     }
   }
   const at = (i: number, j: number) => grid[j * gridColumns + i] as number;
-  const bands = new Uint8Array(columns * rows);
+  const distances = new Float32Array(columns * rows);
   for (let row = 0; row < rows; row++) {
     const j = Math.floor(row / coarse);
     const v = (row % coarse) / coarse;
@@ -112,10 +112,10 @@ export function chartBands(
       const u = (column % coarse) / coarse;
       const top = at(i, j) + (at(i + 1, j) - at(i, j)) * u;
       const bottom = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * u;
-      bands[row * columns + column] = shoreBand(top + (bottom - top) * v);
+      distances[row * columns + column] = top + (bottom - top) * v;
     }
   }
-  return bands;
+  return distances;
 }
 
 export type Vec3 = readonly [number, number, number];

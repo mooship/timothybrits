@@ -3,24 +3,26 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DataTexture,
   ExtrudeGeometry,
   Group,
   IcosahedronGeometry,
+  LinearFilter,
   type Material,
   Mesh,
   MeshPhongMaterial,
   PlaneGeometry,
   QuadraticBezierCurve3,
+  RedFormat,
   RepeatWrapping,
   Shape,
   ShapeGeometry,
-  SRGBColorSpace,
   TubeGeometry,
   Vector3,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { ISLAND_DEPTH, type Point } from "../lib/island";
-import { chartBands } from "../lib/tropic";
+import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/tropic";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -83,65 +85,99 @@ export interface WaterColours {
 const CHART_WIDTH = 640;
 
 /**
-The sea's colours drawn flat onto a canvas, like the depth tints on a chart:
-a pale foam line hugging the shore, then shallows, a middle depth and open
-water, each a crisp step at the flat map's depth lines.
+The distance to the coast under every texel, packed into one byte each from
+minus to plus `SHORE_REACH`. The shader turns it into crisp bands, so the edges
+stay sharp however close the camera gets.
 */
-function seaChart(colours: WaterColours, width: number, depth: number) {
+function seaShore(width: number, depth: number): DataTexture {
   const columns = CHART_WIDTH;
   const rows = Math.round((CHART_WIDTH * depth) / width);
-  const element = document.createElement("canvas");
-  element.width = columns;
-  element.height = rows;
-  const context = element.getContext("2d") as CanvasRenderingContext2D;
-  const middle = colours.shallow.clone().lerp(colours.deep, 0.5);
-  const bands = [colours.surf, colours.shallow, middle, colours.deep].map(
-    (colour) => {
-      const rgb = { r: 0, g: 0, b: 0 };
-      colour.getRGB(rgb, SRGBColorSpace);
-      return [rgb.r * 255, rgb.g * 255, rgb.b * 255];
-    }
-  );
-  const image = context.createImageData(columns, rows);
-  chartBands(columns, rows, width, depth).forEach((band, texel) => {
-    image.data.set(bands[band] as number[], texel * 4);
-    image.data[texel * 4 + 3] = 255;
+  const distances = shoreDistances(columns, rows, width, depth);
+  const bytes = new Uint8Array(distances.length);
+  distances.forEach((distance, texel) => {
+    bytes[texel] = Math.round((distance / SHORE_REACH / 2 + 0.5) * 255);
   });
-  context.putImageData(image, 0, 0);
-  const texture = new CanvasTexture(element);
-  texture.colorSpace = SRGBColorSpace;
-  texture.anisotropy = 4;
+  const texture = new DataTexture(bytes, columns, rows, RedFormat);
+  texture.unpackAlignment = 1;
+  texture.magFilter = LinearFilter;
+  texture.minFilter = LinearFilter;
+  texture.needsUpdate = true;
   return texture;
 }
 
+const glsl = (value: number) => value.toFixed(5);
+
 /**
-The sea as one plane with the chart drawn on it. It starts calm and matte;
-`glint(true)` turns on the swell normals and the sun's highlight for the
-"2004" egg, and moving the swell's offset then makes the water shimmer.
+Paints the chart's bands from the packed distance: a pale foam line at the
+shore, then shallows, a middle depth and open water. Every edge rolls in and
+out with the slow lap, softened by a pixel so it never flickers.
+*/
+const SEA_BANDS = `
+float seaDistance = (texture2D(seaShore, vSeaUv).r * 2.0 - 1.0) * ${glsl(SHORE_REACH)};
+float seaEdge = seaDistance + ${glsl(LAP.amplitude)} * sin(6.28318 * (seaTime / ${glsl(LAP.seconds)} - seaDistance / ${glsl(LAP.wavelength)}));
+float seaSoft = fwidth(seaEdge) * 0.75;
+vec3 seaColour = mix(seaSurf, seaShallow, smoothstep(${glsl(SHORE_BANDS[0])} - seaSoft, ${glsl(SHORE_BANDS[0])} + seaSoft, seaEdge));
+seaColour = mix(seaColour, seaMiddle, smoothstep(${glsl(SHORE_BANDS[1])} - seaSoft, ${glsl(SHORE_BANDS[1])} + seaSoft, seaEdge));
+seaColour = mix(seaColour, seaDeep, smoothstep(${glsl(SHORE_BANDS[2])} - seaSoft, ${glsl(SHORE_BANDS[2])} + seaSoft, seaEdge));
+diffuseColor.rgb *= seaColour;
+`;
+
+/**
+The sea as one plane, its bands drawn in the shader. It starts calm and matte;
+`lap(seconds)` moves the bands' edges in and out, and `glint(true)` turns on
+the swell normals and the sun's highlight for the "2004" egg, where moving the
+swell's offset makes the water shimmer.
 */
 export function buildWater(colours: WaterColours): {
   mesh: Mesh;
   swell: CanvasTexture;
-  chart: CanvasTexture;
+  shore: DataTexture;
+  lap(seconds: number): void;
   glint(on: boolean): void;
 } {
   const width = 2.08;
   const depth = 2 * ISLAND_DEPTH + 0.08;
   const geometry = new PlaneGeometry(width, depth).rotateX(-Math.PI / 2);
-  const chart = seaChart(colours, width, depth);
+  const shore = seaShore(width, depth);
   const swell = swellNormals();
-  const material = new MeshPhongMaterial({ map: chart, normalMap: swell });
+  const material = new MeshPhongMaterial({ normalMap: swell });
+  const uniforms = {
+    seaShore: { value: shore },
+    seaTime: { value: 0 },
+    seaSurf: { value: colours.surf },
+    seaShallow: { value: colours.shallow },
+    seaMiddle: { value: colours.shallow.clone().lerp(colours.deep, 0.5) },
+    seaDeep: { value: colours.deep },
+  };
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vSeaUv;")
+      .replace(
+        "#include <uv_vertex>",
+        "#include <uv_vertex>\nvSeaUv = vec2(uv.x, 1.0 - uv.y);"
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        "#include <common>\nvarying vec2 vSeaUv;\nuniform sampler2D seaShore;\nuniform float seaTime;\nuniform vec3 seaSurf, seaShallow, seaMiddle, seaDeep;"
+      )
+      .replace("#include <map_fragment>", SEA_BANDS);
+  };
   const matte = new Color(0, 0, 0);
   function glint(on: boolean): void {
     material.normalScale.setScalar(on ? 0.7 : 0);
     material.shininess = on ? 90 : 8;
     material.specular.copy(on ? colours.sun : matte);
   }
+  function lap(seconds: number): void {
+    uniforms.seaTime.value = seconds;
+  }
   glint(false);
   const mesh = new Mesh(geometry, material);
   mesh.position.y = 0.0015;
   mesh.receiveShadow = true;
-  return { mesh, swell, chart, glint };
+  return { mesh, swell, shore, lap, glint };
 }
 
 const PALM_HEIGHT = 0.068;

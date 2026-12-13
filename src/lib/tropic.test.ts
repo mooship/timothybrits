@@ -2,12 +2,13 @@ import { describe, expect, it } from "vitest";
 import { heightAt, LANDMARKS, LEVELS, type Point } from "./island";
 import {
   BLOOM_HEIGHTS,
-  chartBands,
   glintPoint,
+  LAP,
   PALM_HEIGHTS,
   palmSpots,
   SHORE_BANDS,
-  shoreBand,
+  SHORE_REACH,
+  shoreDistances,
   sunFor,
   TROPIC_LAYERS,
 } from "./tropic";
@@ -20,62 +21,60 @@ describe("TROPIC_LAYERS", () => {
   });
 });
 
-describe("shoreBand", () => {
-  it("is foam on land and in a thin line along the shore", () => {
-    expect(shoreBand(-0.2)).toBe(0);
-    expect(shoreBand(0)).toBe(0);
-    expect(shoreBand(SHORE_BANDS[0] / 2)).toBe(0);
-  });
-
-  it("steps out to open water at each band's edge", () => {
-    expect(shoreBand(SHORE_BANDS[0])).toBe(1);
-    expect(shoreBand(SHORE_BANDS[1])).toBe(2);
-    expect(shoreBand(SHORE_BANDS[2])).toBe(3);
-    expect(shoreBand(1)).toBe(3);
-  });
-});
-
-describe("chartBands", () => {
+describe("shoreDistances", () => {
   const width = 2.08;
   const depth = 1.48;
   const columns = 640;
   const rows = 456;
-  const bands = chartBands(columns, rows, width, depth);
+  const distances = shoreDistances(columns, rows, width, depth);
   const texel = (x: number, z: number) =>
-    bands[
+    distances[
       Math.floor((z / depth + 0.5) * rows) * columns +
         Math.floor((x / width + 0.5) * columns)
-    ];
+    ] as number;
 
-  it("gives one band for every texel", () => {
-    expect(bands).toHaveLength(columns * rows);
-    expect(bands.every((band) => band <= 3)).toBe(true);
+  it("measures every texel, no further than the reach", () => {
+    expect(distances).toHaveLength(columns * rows);
+    expect(distances.every((d) => Math.abs(d) <= SHORE_REACH)).toBe(true);
   });
 
-  it("keeps the land under the island as foam", () => {
+  it("counts the land under the island as inside the coast", () => {
     let land = 0;
-    let foam = 0;
+    let inside = 0;
     for (let row = 0; row < rows; row += 3) {
       for (let column = 0; column < columns; column += 3) {
         const x = ((column + 0.5) / columns - 0.5) * width;
         const z = ((row + 0.5) / rows - 0.5) * depth;
         if (heightAt(x, z) <= 0.01) continue;
         land++;
-        if (bands[row * columns + column] === 0) foam++;
+        if ((distances[row * columns + column] as number) < SHORE_BANDS[0])
+          inside++;
       }
     }
-    expect(foam / land).toBeGreaterThan(0.99);
+    expect(inside / land).toBeGreaterThan(0.99);
   });
 
-  it("steps out from the shore to open water at the corners", () => {
-    expect(bands[0]).toBe(3);
-    expect(bands.at(-1)).toBe(3);
-    const bandsWest = [-0.2, -0.86, -0.9, -0.95, -1].map((x) => texel(x, 0.1));
-    expect(bandsWest[0]).toBe(0);
-    expect(bandsWest.at(-1)).toBe(3);
-    for (let i = 1; i < bandsWest.length; i++) {
-      expect(bandsWest[i]).toBeGreaterThanOrEqual(bandsWest[i - 1] as number);
+  it("reaches open water at the corners and grows away from the shore", () => {
+    expect(distances[0]).toBeCloseTo(SHORE_REACH, 5);
+    expect(distances.at(-1)).toBeCloseTo(SHORE_REACH, 5);
+    expect(SHORE_REACH).toBeGreaterThan(SHORE_BANDS.at(-1) as number);
+    const west = [-0.2, -0.86, -0.9, -0.95, -1].map((x) => texel(x, 0.1));
+    expect(west[0]).toBeLessThan(SHORE_BANDS[0]);
+    expect(west.at(-1)).toBeGreaterThan(SHORE_BANDS.at(-1) as number);
+    for (let i = 1; i < west.length; i++) {
+      expect(west[i]).toBeGreaterThanOrEqual(west[i - 1] as number);
     }
+  });
+});
+
+describe("LAP", () => {
+  it("never moves the foam line far enough to lose it", () => {
+    expect(LAP.amplitude * 2).toBeLessThan(SHORE_BANDS[0]);
+  });
+
+  it("is a slow swell, longer than a band is wide", () => {
+    expect(LAP.seconds).toBeGreaterThanOrEqual(5);
+    expect(LAP.wavelength).toBeGreaterThan(SHORE_BANDS[1]);
   });
 });
 

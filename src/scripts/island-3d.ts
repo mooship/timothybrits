@@ -413,7 +413,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     sun: sunColour,
   });
   track(water.swell);
-  track(water.chart);
+  track(water.shore);
   track(water.mesh.material as { dispose(): void });
   model.add(water.mesh);
 
@@ -730,6 +730,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
     if (!reduceMotion)
       sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
+    if (!reduceMotion) water.lap((now - started) / 1000);
     if (loud && !reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
     const moved = controls.update();
     eye.copy(camera.position);
@@ -786,7 +787,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     // In the "2004" look the water keeps shimmering while the model is on screen, unless motion is reduced.
     if (t < 1 || controls.autoRotate || moved || (loud && !reduceMotion))
       wake();
-    // Otherwise only the boat moves, a pixel or so a second, so a few frames a second are plenty.
+    // Otherwise only the boat and the sea's lap move, a pixel or so a second, so a few frames a second are plenty.
     else if (!reduceMotion && drift === 0)
       drift = window.setTimeout(() => {
         drift = 0;
