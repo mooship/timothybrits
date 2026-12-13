@@ -1,3 +1,5 @@
+import type { Point } from "./geometry";
+
 export type LandmarkIcon =
   | "lighthouse"
   | "library"
@@ -9,7 +11,7 @@ export type LandmarkIcon =
   | "keep"
   | "greenhouse";
 
-export interface Landmark {
+interface LandmarkData {
   id: string;
   name: string;
   /** What lives there, in a few words. */
@@ -24,6 +26,10 @@ export interface Landmark {
   y: number;
   /** Which side of the pictogram the name plate sits on. */
   side: LabelSide;
+}
+
+export interface Landmark extends LandmarkData {
+  id: LandmarkId;
 }
 
 /** Each landmark's pictogram on a 24-unit grid centred on 0, drawn as strokes. */
@@ -56,7 +62,7 @@ export const LANDMARK_ICONS: Readonly<Record<LandmarkIcon, readonly string[]>> =
 
 type LabelSide = "below" | "above" | "right" | "left";
 
-export const LANDMARKS: readonly Landmark[] = [
+const DATA = [
   {
     id: "harbour",
     name: "The harbour",
@@ -168,7 +174,20 @@ export const LANDMARKS: readonly Landmark[] = [
     y: 0.15,
     side: "right",
   },
-];
+] as const satisfies readonly LandmarkData[];
+
+/** The id of every landmark, so a place named by id breaks the type check when it is renamed. */
+export type LandmarkId = (typeof DATA)[number]["id"];
+
+export const LANDMARKS: readonly Landmark[] = DATA;
+
+/** Where each of the given landmarks stands. */
+export function landmarkPoints(ids: readonly LandmarkId[]): Point[] {
+  return LANDMARKS.filter(({ id }) => ids.includes(id)).map(({ x, y }) => [
+    x,
+    y,
+  ]);
+}
 
 /**
 What a plate's link is called on a wide map: the place and what it opens, such

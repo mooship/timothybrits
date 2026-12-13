@@ -1,6 +1,17 @@
 import type { Point } from "./geometry";
-import { LANDMARKS } from "./landmarks";
+import { LANDMARKS, type LandmarkId } from "./landmarks";
 import { heightAt, ISLAND_DEPTH, ISLAND_WIDTH } from "./terrain";
+
+const CLUSTER = ["harbour", "house", "greenhouse", "keep"] as const;
+
+/** The landmarks each kind of ground cover is scattered near, so it gathers round the settled places. */
+export const GROWS_NEAR = {
+  trees: ["harbour", "greenhouse", "house"],
+  tufts: ["camp", "library", "greenhouse", "harbour", "house"],
+  pans: ["harbour", "house", "keep"],
+  fields: CLUSTER,
+  cottages: CLUSTER,
+} as const satisfies Record<string, readonly LandmarkId[]>;
 
 /** Trees grow from just above the waterline to the lower slopes. */
 export const TREE_HEIGHTS = [0.03, 0.2] as const;

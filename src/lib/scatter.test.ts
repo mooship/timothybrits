@@ -3,6 +3,7 @@ import type { Point } from "./geometry";
 import { LANDMARKS } from "./landmarks";
 import {
   FIELD_HEIGHTS,
+  GROWS_NEAR,
   PAN_HEIGHTS,
   scatterSpots,
   TREE_HEIGHTS,
@@ -103,6 +104,16 @@ describe("height bands for what lies on the ground", () => {
         expect(heightAt(x, y)).toBeGreaterThanOrEqual(heights[0]);
         expect(heightAt(x, y)).toBeLessThanOrEqual(heights[1]);
       }
+    }
+  });
+});
+
+describe("GROWS_NEAR", () => {
+  it("names only landmarks that exist, so renaming one cannot silently thin the scene", () => {
+    const ids = new Set<string>(LANDMARKS.map(({ id }) => id));
+    for (const [kind, near] of Object.entries(GROWS_NEAR)) {
+      expect(near.length, kind).toBeGreaterThan(0);
+      for (const id of near) expect(ids.has(id), `${kind}: ${id}`).toBe(true);
     }
   });
 });

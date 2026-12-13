@@ -37,9 +37,15 @@ import {
   occluded,
   placeLabels,
 } from "../lib/island-life";
-import { LANDMARKS, type LandmarkIcon } from "../lib/landmarks";
+import {
+  LANDMARKS,
+  type LandmarkIcon,
+  type LandmarkId,
+  landmarkPoints,
+} from "../lib/landmarks";
 import {
   FIELD_HEIGHTS,
+  GROWS_NEAR,
   PAN_HEIGHTS,
   scatterSpots,
   TUFT_HEIGHTS,
@@ -102,6 +108,8 @@ const AUTO_ROTATE_MS = 15000;
 const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
+/** What the house's spinning marker is called in the scene, so the loop can find it again. */
+const MARKER_NAME = "marker";
 /** The lens flare stays this far inside the board's edge. */
 const GLINT_INSET = 0.02;
 const TREES = 5;
@@ -315,7 +323,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
       add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
       const marker = new Group();
-      marker.name = "marker";
+      marker.name = MARKER_NAME;
       marker.position.y = S * 7;
       marker.add(
         add(new ConeGeometry(S * 0.9, S * 1.6, 4), kit.gem, 0, S * 0.8),
@@ -611,22 +619,19 @@ export function raiseIsland(stage: HTMLElement): () => void {
     anchors.set(id, new Vector3(x, high * LAYER, z));
     model.add(tree);
   };
-  const near = (...ids: string[]) =>
-    LANDMARKS.filter((landmark) => ids.includes(landmark.id)).map(
-      (landmark): Point => [landmark.x, landmark.y]
-    );
+  const stand = (id: LandmarkId) => buildings.get(id);
   const trunk = matte("--tree-trunk", 0.9);
-  const spots = scatterSpots(near("harbour", "greenhouse", "house"), TREES);
+  const spots = scatterSpots(landmarkPoints(GROWS_NEAR.trees), TREES);
   const grove = track(buildTrees(spots, trunk, matte("--tree-leaf", 0.85)));
   spots.forEach((spot, index) => {
     const tree = grove.trees[index];
     if (tree) plant(`tree-${index}`, tree, spot);
   });
-  const tuftSpots = scatterSpots(
-    near("camp", "library", "greenhouse", "harbour", "house"),
-    TUFTS,
-    { heights: TUFT_HEIGHTS, avoid: spots, gap: 0.03 }
-  );
+  const tuftSpots = scatterSpots(landmarkPoints(GROWS_NEAR.tufts), TUFTS, {
+    heights: TUFT_HEIGHTS,
+    avoid: spots,
+    gap: 0.03,
+  });
   const scrub = track(buildTufts(tuftSpots, matte("--tuft-leaf", 0.9)));
   tuftSpots.forEach((spot, index) => {
     const tuft = scrub.tufts[index];
@@ -641,7 +646,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       })
       .slice(0, count);
   const panSpots = level(
-    scatterSpots(near("harbour", "house", "keep"), PANS * 6, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.pans), PANS * 6, {
       heights: PAN_HEIGHTS,
       gap: 0.09,
     }),
@@ -656,7 +661,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (pan) plant(`pan-${index}`, pan, spot);
   });
   const fieldSpots = level(
-    scatterSpots(near("harbour", "house", "greenhouse", "keep"), FIELDS * 5, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.fields), FIELDS * 5, {
       heights: FIELD_HEIGHTS,
       gap: 0.075,
     }),
@@ -679,7 +684,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   );
   plant("crater", hollow.crater, SUMMIT);
   const cottageSpots = level(
-    scatterSpots(near("harbour", "house", "greenhouse", "keep"), COTTAGES * 4, {
+    scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
       heights: [0.04, 0.3],
       avoid: [...spots, ...tuftSpots, ...panSpots, ...fieldSpots],
       gap: 0.045,
@@ -732,7 +737,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   const beacon = new PointLight(lampColour, 0, 0.7, 2);
   beacon.position.y = S * 9;
-  buildings.get("harbour")?.add(beacon);
+  stand("harbour")?.add(beacon);
   const white = new Color(0xffffff);
   const dawn = token(stage, "--light-horizon");
   const moonlight = token(stage, "--light-night");
@@ -814,7 +819,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
-  const marker = buildings.get("house")?.getObjectByName("marker");
+  const marker = stand("house")?.getObjectByName(MARKER_NAME);
 
   let width = stage.clientWidth;
   let height = stage.clientHeight;
