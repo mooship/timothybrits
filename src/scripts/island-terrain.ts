@@ -1,6 +1,7 @@
 import {
   BoxGeometry,
   BufferAttribute,
+  BufferGeometry,
   CanvasTexture,
   CircleGeometry,
   Color,
@@ -10,7 +11,6 @@ import {
   ExtrudeGeometry,
   Group,
   IcosahedronGeometry,
-  LatheGeometry,
   LinearFilter,
   type Material,
   Mesh,
@@ -23,14 +23,14 @@ import {
   RingGeometry,
   Shape,
   ShapeGeometry,
-  Vector2,
 } from "three";
 import { Lensflare, LensflareElement } from "three/addons/objects/Lensflare.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
-import type { Point } from "../lib/geometry";
+import { type Flow, flowPoints, flowWidth } from "../lib/flows";
+import type { Point, Vec3 } from "../lib/geometry";
 import type { Pose } from "../lib/surfacing";
-import { BOARD } from "../lib/terrain";
+import { BOARD, heightAt, terraceAt } from "../lib/terrain";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -283,28 +283,38 @@ export function buildPatches(
   return { patches, dispose: () => geometry.dispose() };
 }
 
-/** The hollow at the top of the cone: a ring of rock that slopes in to a dark floor sunk below its lip. */
+/**
+The crater: a pale lip laid on the top terrace round the hole, a pale wall
+sloping in from it, and a dark floor sunk `drop` below. The group stands on the
+top terrace at the summit.
+*/
 export function buildCrater(
   rim: Material,
-  floor: Material
+  floor: Material,
+  { lip, drop }: { lip: number; drop: number }
 ): { crater: Group; dispose(): void } {
-  const profile = [
-    new Vector2(0.056, 0),
-    new Vector2(0.045, 0.024),
-    new Vector2(0.037, 0.028),
-    new Vector2(0.028, 0.008),
-  ];
-  const rimGeometry = new LatheGeometry(profile, 12);
-  const floorGeometry = new CircleGeometry(0.027, 12)
+  const inset = 0.022;
+  const rimGeometry = new RingGeometry(lip - 0.004, lip + 0.024, 40)
     .rotateX(-Math.PI / 2)
-    .translate(0, 0.0085, 0);
+    .translate(0, 0.002, 0);
+  const wallGeometry = new CylinderGeometry(
+    lip - 0.004,
+    lip - inset,
+    drop,
+    40,
+    1,
+    true
+  ).translate(0, 0.002 - drop / 2, 0);
+  const floorGeometry = new CircleGeometry(lip - inset, 40)
+    .rotateX(-Math.PI / 2)
+    .translate(0, 0.002 - drop, 0);
   const crater = new Group();
   for (const [geometry, material] of [
     [rimGeometry, rim],
+    [wallGeometry, rim],
     [floorGeometry, floor],
   ] as const) {
     const mesh = new Mesh(geometry, material);
-    mesh.castShadow = true;
     mesh.receiveShadow = true;
     crater.add(mesh);
   }
@@ -312,7 +322,114 @@ export function buildCrater(
     crater,
     dispose() {
       rimGeometry.dispose();
+      wallGeometry.dispose();
       floorGeometry.dispose();
+    },
+  };
+}
+
+/**
+Streaks of dark rock laid over the terraces down one flank. Each is a ribbon
+that follows the stepped ground: flat on every tread, and up a short wall
+where it crosses a terrace edge, which is found exactly so no dark stray hangs
+over the drop. `layer` is one terrace's thickness.
+*/
+export function buildFlows(
+  flows: readonly Flow[],
+  surface: Material,
+  layer: number
+): { streaks: Group; dispose(): void } {
+  const lift = 0.002;
+  const stepAt = ([x, z]: Point) => terraceAt(heightAt(x, z));
+  const geometries: BufferGeometry[] = [];
+  const streaks = new Group();
+  for (const flow of flows) {
+    const path = flowPoints(flow);
+    const edges = (at: Point, index: number): [Point, Point] => {
+      const before = path[Math.max(0, index - 1)] as Point;
+      const after = path[Math.min(path.length - 1, index + 1)] as Point;
+      const length =
+        Math.hypot(after[0] - before[0], after[1] - before[1]) || 1;
+      const half = flowWidth(flow, index / (path.length - 1)) / 2;
+      const nx = (-(after[1] - before[1]) / length) * half;
+      const nz = ((after[0] - before[0]) / length) * half;
+      return [
+        [at[0] + nx, at[1] + nz],
+        [at[0] - nx, at[1] - nz],
+      ];
+    };
+    const positions: number[] = [];
+    const quad = (a: Vec3, b: Vec3, c: Vec3, d: Vec3) =>
+      positions.push(...a, ...b, ...c, ...a, ...c, ...d);
+    const tread = (
+      [la, ra]: [Point, Point],
+      [lb, rb]: [Point, Point],
+      step: number
+    ) => {
+      const y = step * layer + lift;
+      quad(
+        [la[0], y, la[1]],
+        [ra[0], y, ra[1]],
+        [rb[0], y, rb[1]],
+        [lb[0], y, lb[1]]
+      );
+    };
+    const lerp = (a: Point, b: Point, f: number): Point => [
+      a[0] + (b[0] - a[0]) * f,
+      a[1] + (b[1] - a[1]) * f,
+    ];
+    const mix = (
+      [la, ra]: [Point, Point],
+      [lb, rb]: [Point, Point],
+      f: number
+    ): [Point, Point] => [lerp(la, lb, f), lerp(ra, rb, f)];
+    for (let i = 0; i < path.length - 1; i++) {
+      const here = edges(path[i] as Point, i);
+      const next = edges(path[i + 1] as Point, i + 1);
+      const from = stepAt(path[i] as Point);
+      const to = stepAt(path[i + 1] as Point);
+      if (from === to) {
+        tread(here, next, from);
+        continue;
+      }
+      let [low, high] = [0, 1];
+      for (let k = 0; k < 12; k++) {
+        const middle = (low + high) / 2;
+        const at = mix(here, next, middle);
+        const centre: Point = [
+          (at[0][0] + at[1][0]) / 2,
+          (at[0][1] + at[1][1]) / 2,
+        ];
+        if (stepAt(centre) === from) low = middle;
+        else high = middle;
+      }
+      const edge = mix(here, next, (low + high) / 2);
+      tread(here, edge, from);
+      tread(edge, next, to);
+      const [top, bottom] = [Math.max(from, to), Math.min(from, to)];
+      const [l, r] = edge;
+      quad(
+        [l[0], top * layer + lift, l[1]],
+        [r[0], top * layer + lift, r[1]],
+        [r[0], bottom * layer + lift, r[1]],
+        [l[0], bottom * layer + lift, l[1]]
+      );
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute(
+      "position",
+      new BufferAttribute(new Float32Array(positions), 3)
+    );
+    geometry.computeVertexNormals();
+    geometries.push(geometry);
+    const mesh = new Mesh(geometry, surface);
+    mesh.receiveShadow = true;
+    streaks.add(mesh);
+  }
+  return {
+    streaks,
+    dispose() {
+      for (const geometry of geometries) geometry.dispose();
     },
   };
 }

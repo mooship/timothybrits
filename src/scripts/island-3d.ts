@@ -29,9 +29,11 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { traceContours } from "../lib/contours";
+import { FLOWS } from "../lib/flows";
 import type { Point, Vec3 } from "../lib/geometry";
 import {
   BOAT_ROUTE,
+  type Box,
   boatAt,
   footprint,
   occluded,
@@ -62,12 +64,21 @@ import {
   stillPose,
   whalePose,
 } from "../lib/surfacing";
-import { BOARD, heightAt, LEVELS, onBoard, SUMMIT } from "../lib/terrain";
+import {
+  BOARD,
+  craterLip,
+  heightAt,
+  LEVELS,
+  onBoard,
+  SUMMIT,
+  terraceAt,
+} from "../lib/terrain";
 import {
   buildBoat,
   buildCrater,
   buildCreature,
   buildFlare,
+  buildFlows,
   buildPatches,
   buildTrees,
   buildTufts,
@@ -673,10 +684,44 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const field = fields.patches[index];
     if (field) plant(`field-${index}`, field, spot);
   });
+  const top = LEVELS.length;
   const hollow = track(
-    buildCrater(matte("--terrain-5", 0.95), matte("--terrain-hollow", 1))
+    buildCrater(
+      track(
+        new MeshStandardMaterial({
+          color: token(stage, "--terrain-rim"),
+          roughness: 0.95,
+          flatShading: true,
+          side: DoubleSide,
+        })
+      ),
+      matte("--terrain-hollow", 1),
+      {
+        lip: craterLip(),
+        drop: (top - terraceAt(heightAt(...SUMMIT))) * LAYER,
+      }
+    )
   );
-  plant("crater", hollow.crater, SUMMIT);
+  hollow.crater.position.x = SUMMIT[0];
+  hollow.crater.position.z = SUMMIT[1];
+  buildings.set("crater", hollow.crater);
+  anchors.set("crater", new Vector3(SUMMIT[0], top * LAYER, SUMMIT[1]));
+  model.add(hollow.crater);
+  const rock = track(
+    buildFlows(
+      FLOWS,
+      track(
+        new MeshStandardMaterial({
+          color: token(stage, "--terrain-flow"),
+          roughness: 0.95,
+          flatShading: true,
+          side: DoubleSide,
+        })
+      ),
+      LAYER
+    )
+  );
+  model.add(rock.streaks);
   const cottageSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
       heights: [0.04, 0.3],
@@ -812,6 +857,33 @@ export function raiseIsland(stage: HTMLElement): () => void {
     li.style.setProperty("--top", "0px");
   }
   const projected = new Vector3();
+  const lipRadius = craterLip();
+  /** The rectangle on the canvas the crater and its lip cover, with room round it, that no plate may cover. */
+  const craterOnScreen = (eased: number): Box => {
+    const box = {
+      left: Infinity,
+      right: -Infinity,
+      top: Infinity,
+      bottom: -Infinity,
+    };
+    for (let i = 0; i < 12; i++) {
+      const angle = (i / 12) * Math.PI * 2;
+      projected
+        .set(
+          SUMMIT[0] + (lipRadius + 0.02) * Math.cos(angle),
+          LEVELS.length * LAYER * eased,
+          SUMMIT[1] + (lipRadius + 0.02) * Math.sin(angle)
+        )
+        .project(camera);
+      const x = ((projected.x + 1) / 2) * width;
+      const y = ((1 - projected.y) / 2) * height;
+      box.left = Math.min(box.left, x);
+      box.right = Math.max(box.right, x);
+      box.top = Math.min(box.top, y);
+      box.bottom = Math.max(box.bottom, y);
+    }
+    return box;
+  };
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
@@ -923,6 +995,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     layers.forEach((layer, index) => {
       layer.position.y = index * LAYER * eased;
     });
+    rock.streaks.scale.y = Math.max(eased, 1e-3);
     for (const [id, house] of buildings) {
       const anchor = anchors.get(id) as Vector3;
       house.position.y = anchor.y * eased - SINK;
@@ -978,6 +1051,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       };
     });
     const stalk = width < PHONE_WIDTH ? PHONE_STALK : STALK;
+    const crater = craterOnScreen(eased);
     const places = placeLabels(
       screen.map(({ x, y, index }) => ({
         x,
@@ -986,7 +1060,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
       })),
       stalk,
       LABEL_GAP,
-      { width, height, margin: LABEL_GAP }
+      { width, height, margin: LABEL_GAP },
+      [crater]
     );
     labels.forEach((li, index) => {
       const at = screen[index];

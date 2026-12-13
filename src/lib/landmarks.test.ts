@@ -7,7 +7,7 @@ import {
   pageLandmarks,
   plateName,
 } from "./landmarks";
-import { heightAt, ISLAND_DEPTH } from "./terrain";
+import { CRATER, heightAt, ISLAND_DEPTH, SUMMIT } from "./terrain";
 
 /*
 The name plate's geometry, which the site's CSS repeats: the plate keeps its
@@ -186,6 +186,26 @@ describe("landmarks on the map", () => {
     }
   });
 
+  it("keep the crater's floor clear of every plate and pictogram", () => {
+    const crater = {
+      left: SUMMIT[0] - CRATER.floorRadius,
+      right: SUMMIT[0] + CRATER.floorRadius,
+      top: SUMMIT[1] - CRATER.floorRadius,
+      bottom: SUMMIT[1] + CRATER.floorRadius,
+    };
+    for (const layout of layouts) {
+      for (const landmark of LANDMARKS) {
+        expect(
+          boxesOverlap(plateBox(landmark, layout), crater),
+          `${landmark.id} ${layout}`
+        ).toBe(false);
+        expect(boxesOverlap(markBox(landmark), crater), landmark.id).toBe(
+          false
+        );
+      }
+    }
+  });
+
   it("name a wide map's plate by its place and page", () => {
     expect(plateName(LANDMARKS[0] as Landmark)).toBe("The harbour, Work");
   });
@@ -212,8 +232,8 @@ describe("landmarks on the map", () => {
 describe("landmarkPoints", () => {
   it("gives where each named landmark stands, in the order the landmarks are listed", () => {
     expect(landmarkPoints(["keep", "harbour"])).toEqual([
-      [-0.7, 0.26],
-      [0.74, 0.125],
+      [-0.7, 0.25],
+      [0.73, 0.09],
     ]);
     expect(landmarkPoints([])).toEqual([]);
   });

@@ -31,7 +31,7 @@ Rules are the structure: a 1.5px ink rule under the header, hairlines between ro
 
 ## The island
 
-The home page map is a dry volcanic island, drawn as a survey and also raised as a model. Stepped terraces climb to a bare basalt cone with a crater. Whitewashed houses with pastel washes sit on flat pads, olive trees and scrub are sparse, and a small fishing boat with a lateen sail goes round the coast. Now and then a whale surfaces in the deep water far out, blows a short spout and slips back under. It is calm, matte and low-poly, over a deep blue sea with pale shallows and a thin foam line, in clear dry light. The flat map keeps the survey tints. The place that inspired it is never named, in code, copy or comments.
+The home page map is a dry volcanic island, drawn as a survey and also raised as a model. Stepped terraces climb a round cone, steeper near the top, to a bowl of a crater with a pale lip and a dark floor, and a few thin streaks of darker rock run down the flank that faces the first view. Whitewashed houses with pastel washes sit on flat pads, olive trees and scrub are sparse, and a small fishing boat with a lateen sail goes round the coast. Now and then a whale surfaces in the deep water far out, blows a short spout and slips back under. It is calm, matte and low-poly, over a deep blue sea with pale shallows and a thin foam line, in clear dry light. The flat map keeps the survey tints. The place that inspired it is never named, in code, copy or comments.
 
 ## The feel in one paragraph
 
