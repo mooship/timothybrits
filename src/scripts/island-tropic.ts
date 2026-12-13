@@ -2,14 +2,19 @@ import {
   CanvasTexture,
   Color,
   ConeGeometry,
+  CylinderGeometry,
+  ExtrudeGeometry,
   Float32BufferAttribute,
   Group,
+  IcosahedronGeometry,
   type Material,
   Mesh,
   MeshPhongMaterial,
   PlaneGeometry,
   QuadraticBezierCurve3,
   RepeatWrapping,
+  Shape,
+  ShapeGeometry,
   TubeGeometry,
   Vector3,
 } from "three";
@@ -164,6 +169,103 @@ export function buildPalms(
     dispose() {
       trunkGeometry.dispose();
       frondGeometry.dispose();
+    },
+  };
+}
+
+const BLOOM_HEIGHT = 0.05;
+
+/**
+Jacarandas: a short trunk under a wide, flat crown of purple, the way they
+stand over Pretoria's streets in October. Each is turned and sized a little
+differently.
+*/
+export function buildJacarandas(
+  spots: readonly Point[],
+  trunk: Material,
+  bloom: Material
+): { trees: Group[]; dispose(): void } {
+  const trunkGeometry = new CylinderGeometry(
+    0.0026,
+    0.0042,
+    BLOOM_HEIGHT,
+    5
+  ).translate(0, BLOOM_HEIGHT / 2, 0);
+  const crownGeometry = new IcosahedronGeometry(0.026, 0).scale(1, 0.5, 1);
+  const crown = [
+    [0, BLOOM_HEIGHT, 0, 1],
+    [0.016, BLOOM_HEIGHT - 0.006, 0.008, 0.7],
+    [-0.014, BLOOM_HEIGHT - 0.004, -0.01, 0.75],
+  ] as const;
+  const trees = spots.map((_, index) => {
+    const tree = new Group();
+    const stem = new Mesh(trunkGeometry, trunk);
+    stem.castShadow = true;
+    tree.add(stem);
+    for (const [x, y, z, size] of crown) {
+      const puff = new Mesh(crownGeometry, bloom);
+      puff.position.set(x, y, z);
+      puff.scale.setScalar(size);
+      puff.castShadow = true;
+      puff.receiveShadow = true;
+      tree.add(puff);
+    }
+    tree.rotation.y = index * 1.9;
+    tree.scale.setScalar(0.9 + ((index * 0.53) % 1) * 0.25);
+    return tree;
+  });
+  return {
+    trees,
+    dispose() {
+      trunkGeometry.dispose();
+      crownGeometry.dispose();
+    },
+  };
+}
+
+/** A small sailing boat with its bow along +x: a wooden hull, a mast and one white sail. */
+export function buildBoat(
+  hull: Material,
+  sail: Material
+): { boat: Group; dispose(): void } {
+  const outline = new Shape();
+  outline.moveTo(-0.03, -0.009);
+  outline.lineTo(0.016, -0.009);
+  outline.quadraticCurveTo(0.03, -0.006, 0.036, 0);
+  outline.quadraticCurveTo(0.03, 0.006, 0.016, 0.009);
+  outline.lineTo(-0.03, 0.009);
+  outline.lineTo(-0.03, -0.009);
+  const hullGeometry = new ExtrudeGeometry(outline, {
+    depth: 0.008,
+    bevelEnabled: false,
+  }).rotateX(-Math.PI / 2);
+  const mastGeometry = new CylinderGeometry(0.0012, 0.0012, 0.056, 4).translate(
+    0,
+    0.036,
+    0
+  );
+  const canvas = new Shape();
+  canvas.moveTo(0.002, 0.012);
+  canvas.lineTo(0.002, 0.06);
+  canvas.lineTo(-0.026, 0.012);
+  canvas.lineTo(0.002, 0.012);
+  const sailGeometry = new ShapeGeometry(canvas);
+  const boat = new Group();
+  for (const [geometry, material] of [
+    [hullGeometry, hull],
+    [mastGeometry, hull],
+    [sailGeometry, sail],
+  ] as const) {
+    const mesh = new Mesh(geometry, material);
+    mesh.castShadow = true;
+    boat.add(mesh);
+  }
+  return {
+    boat,
+    dispose() {
+      hullGeometry.dispose();
+      mastGeometry.dispose();
+      sailGeometry.dispose();
     },
   };
 }

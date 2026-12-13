@@ -863,6 +863,44 @@ test.describe("the island", () => {
     ).toBeFocused();
   });
 
+  test("raised, the labels stand clear of one another and stay links", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const webgl = await page.evaluate(
+      () => document.createElement("canvas").getContext("webgl2") !== null
+    );
+    test.skip(!webgl, "WebGL is not available");
+    await page.getByRole("button", { name: "Raise the island" }).click();
+    const stage = page.locator("[data-island-stage]");
+    await expect(stage).toHaveAttribute("data-raised");
+    await page.waitForTimeout(500);
+    const boxes = await stage
+      .locator(".island-labels .plate")
+      .evaluateAll((plates) =>
+        plates.map((plate) => {
+          const { left, right, top, bottom } = plate.getBoundingClientRect();
+          return { left, right, top, bottom };
+        })
+      );
+    expect(boxes).toHaveLength(9);
+    for (let a = 0; a < boxes.length; a++) {
+      for (let b = a + 1; b < boxes.length; b++) {
+        const one = boxes[a] as (typeof boxes)[number];
+        const two = boxes[b] as (typeof boxes)[number];
+        const apart =
+          one.right <= two.left ||
+          two.right <= one.left ||
+          one.bottom <= two.top ||
+          two.bottom <= one.top;
+        expect(apart, `plates ${a} and ${b} overlap`).toBe(true);
+      }
+    }
+    await expect(stage.getByRole("link", { name: /Star Wars/ })).toBeVisible();
+  });
+
   test("without a WebGL context the button explains and hands focus on", async ({
     page,
   }) => {

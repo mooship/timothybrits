@@ -562,6 +562,52 @@ const places = LANDMARKS.map((landmark) => {
     transform: translate(calc(-100% - var(--clear)), -50%);
   }
 
+  /*
+  Raised, each plate stands on a stalk with a dot on its landmark's roof.
+  island-3d.ts lifts a plate that would cover another (--lift, which lengthens
+  its stalk) and dims one whose landmark is behind a hill (data-behind); a dim
+  plate still takes focus, and comes back in full on hover or focus.
+  */
+  .island-stage[data-raised] .island-labels li {
+    --stalk: calc(12px + var(--lift, 0px));
+    transition: opacity 0.25s;
+  }
+
+  .island-stage[data-raised] .island-labels li::before,
+  .island-stage[data-raised] .island-labels li::after {
+    content: "";
+    position: absolute;
+    background: var(--pin);
+  }
+
+  .island-stage[data-raised] .island-labels li::before {
+    left: -0.5px;
+    bottom: 0;
+    width: 1px;
+    height: var(--stalk);
+  }
+
+  .island-stage[data-raised] .island-labels li::after {
+    left: -2.5px;
+    top: -2.5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .island-stage[data-raised] .island-labels [data-side] .plate {
+    transform: translate(-50%, calc(-100% - var(--stalk)));
+  }
+
+  .island-stage[data-raised] .island-labels li[data-behind] {
+    opacity: 0.4;
+  }
+
+  .island-stage[data-raised] .island-labels li[data-behind]:hover,
+  .island-stage[data-raised] .island-labels li[data-behind]:focus-within {
+    opacity: 1;
+  }
+
   .plate-short,
   .plate-label {
     font-family: var(--font-mono);

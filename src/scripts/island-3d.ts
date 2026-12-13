@@ -1,21 +1,25 @@
 import {
   AmbientLight,
+  Box3,
   BoxGeometry,
   BufferGeometry,
   Color,
   ConeGeometry,
   CylinderGeometry,
   DirectionalLight,
+  DoubleSide,
   ExtrudeGeometry,
   Group,
   HemisphereLight,
   LineBasicMaterial,
   LineLoop,
+  type Material,
   Mesh,
   MeshStandardMaterial,
   type Object3D,
   PCFSoftShadowMap,
   PerspectiveCamera,
+  PointLight,
   Scene,
   Shape,
   SphereGeometry,
@@ -35,13 +39,29 @@ import {
   traceContours,
 } from "../lib/island";
 import {
+  BOAT_ROUTE,
+  boatAt,
+  daylight,
+  footprint,
+  occluded,
+  spreadLabels,
+  sunDirection,
+} from "../lib/island-life";
+import {
+  BLOOM_HEIGHTS,
   glintPoint,
   palmSpots,
   sunFor,
   TROPIC_LAYERS,
   type Vec3,
 } from "../lib/tropic";
-import { buildFlare, buildPalms, buildWater } from "./island-tropic";
+import {
+  buildBoat,
+  buildFlare,
+  buildJacarandas,
+  buildPalms,
+  buildWater,
+} from "./island-tropic";
 
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.045;
@@ -52,6 +72,17 @@ const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
 const PALMS = 7;
+const JACARANDAS = 5;
+/** Where the boat sits when motion is reduced: off the front of the island, in view. */
+const BOAT_REST = 0.3;
+/** With only the boat moving, frames come this far apart: it moves less than a pixel between them. */
+const DRIFT_MS = 100;
+/** How often the light catches up with the sun over Pretoria. */
+const DAYLIGHT_MS = 5 * 60 * 1000;
+/** The stalk under each label in the raised view, in pixels, before any lift. */
+const STALK = 12;
+const LABEL_GAP = 4;
+const DEGREE = Math.PI / 180;
 
 /** Reads a colour token off the page, so the model follows the scheme. */
 function token(element: Element, name: string): Color {
@@ -90,20 +121,40 @@ function ringLine(
   return new LineLoop(new BufferGeometry().setFromPoints(points), material);
 }
 
-/** A small building for each landmark, in the paper colour like a card model. */
-function building(
-  icon: LandmarkIcon,
-  paper: MeshStandardMaterial,
-  pin: MeshStandardMaterial,
-  gem: MeshStandardMaterial
-): Group {
+/** The materials the landmark models are made of, one per token. */
+interface Kit {
+  wall: Material;
+  roof: Material;
+  stone: Material;
+  glass: Material;
+  window: Material;
+  band: Material;
+  lamp: Material;
+  wood: Material;
+  pin: Material;
+  gem: Material;
+  leaf: Material;
+}
+
+/** Half the width of the widest model, in island units: the ground under this circle sets where it stands. */
+const S = 0.016;
+const FOOTPRINT = S * 3.4;
+
+/**
+A small coloured model for each landmark, so the place reads at a glance:
+a striped lighthouse, a library with columns, a workshop with a chimney, a
+domed observatory with its telescope out, a tent by a campfire, broken
+columns, a house under the plumbob, a keep with a flag and a glasshouse with
+its beds. The model stands at y = 0 and faces the front of the board (+z).
+*/
+function building(icon: LandmarkIcon, kit: Kit): Group {
   const group = new Group();
   const add = (
     geometry: BufferGeometry,
+    material: Material,
     x = 0,
     y = 0,
-    z = 0,
-    material = paper
+    z = 0
   ) => {
     const mesh = new Mesh(geometry, material);
     mesh.position.set(x, y, z);
@@ -112,102 +163,175 @@ function building(
     group.add(mesh);
     return mesh;
   };
-  const s = 0.012;
+  const box = (w: number, h: number, d: number) =>
+    new BoxGeometry(S * w, S * h, S * d);
+  const post = (r: number, h: number, sides = 8) =>
+    new CylinderGeometry(S * r, S * r, S * h, sides);
+  const gable = (w: number, h: number, d: number) =>
+    new ConeGeometry(S * 0.71, S * h, 4, 1).rotateY(Math.PI / 4).scale(w, 1, d);
   switch (icon) {
     case "lighthouse":
-      add(new CylinderGeometry(s * 1.2, s * 1.8, s * 7, 10), 0, s * 3.5);
       add(
-        new CylinderGeometry(s * 1.3, s * 1.3, s * 1.4, 10),
+        new CylinderGeometry(S * 1.25, S * 1.9, S * 8, 12),
+        kit.wall,
         0,
-        s * 7.5,
-        0,
-        pin
+        S * 4
       );
-      add(new ConeGeometry(s * 1.6, s * 1.6, 10), 0, s * 9);
+      // Each red band hugs the tapering tower, a hair proud of it.
+      for (const y of [2.2, 5.2]) {
+        const radius = (h: number) => 1.95 - (0.65 * h) / 8;
+        add(
+          new CylinderGeometry(
+            S * radius(y + 0.6),
+            S * radius(y - 0.6),
+            S * 1.2,
+            12
+          ),
+          kit.band,
+          0,
+          S * y
+        );
+      }
+      add(post(1.9, 0.3, 12), kit.stone, 0, S * 8.15);
+      add(post(1.05, 1.4, 10), kit.lamp, 0, S * 9);
+      add(new ConeGeometry(S * 1.4, S * 1.4, 12), kit.band, 0, S * 10.4);
+      add(box(2.4, 1.8, 2), kit.wall, S * 2.6, S * 0.9, S * 0.4);
+      add(gable(2.8, 1, 2.4), kit.roof, S * 2.6, S * 2.3, S * 0.4);
       break;
     case "library":
-      add(new BoxGeometry(s * 7, s * 3, s * 4), 0, s * 1.5);
-      add(
-        new ConeGeometry(s * 4.6, s * 1.8, 4, 1)
-          .rotateY(Math.PI / 4)
-          .scale(1, 1, 0.6),
-        0,
-        s * 3.9
-      );
+      add(box(7.4, 0.5, 4.8), kit.stone, 0, S * 0.25);
+      add(box(6.6, 3, 3.6), kit.wall, 0, S * 2, -S * 0.3);
+      for (const x of [-2.6, -0.9, 0.9, 2.6]) {
+        add(post(0.32, 2.8), kit.stone, S * x, S * 1.9, S * 1.9);
+      }
+      add(box(6.8, 0.4, 4.6), kit.stone, 0, S * 3.5, S * 0.1);
+      add(gable(7.2, 1.6, 4.8), kit.roof, 0, S * 4.5, S * 0.1);
+      add(box(1, 1.2, 0.1), kit.window, -S * 1.8, S * 2, S * 1.52);
+      add(box(1, 1.2, 0.1), kit.window, S * 1.8, S * 2, S * 1.52);
       break;
     case "workshop":
-      add(new BoxGeometry(s * 6, s * 3, s * 4), 0, s * 1.5);
-      add(new CylinderGeometry(s * 0.6, s * 0.6, s * 2.4, 6), s * 2, s * 4);
+      add(box(6, 3, 4), kit.wall, 0, S * 1.5);
+      add(gable(6.6, 1.8, 4.6), kit.roof, 0, S * 3.9);
+      add(box(1, 3.4, 1), kit.stone, S * 2, S * 3.9, -S * 1);
+      add(box(2, 2.2, 0.15), kit.wood, -S * 1, S * 1.1, S * 2.02);
+      add(box(1.2, 1, 0.1), kit.window, S * 1.7, S * 1.8, S * 2.02);
       break;
-    case "observatory":
-      add(new CylinderGeometry(s * 2.6, s * 2.6, s * 2.6, 16), 0, s * 1.3);
+    case "observatory": {
+      add(post(2.7, 2.6, 18), kit.wall, 0, S * 1.3);
       add(
-        new SphereGeometry(s * 2.6, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+        new SphereGeometry(S * 2.6, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
+        kit.stone,
         0,
-        s * 2.6
+        S * 2.6
       );
+      const scope = add(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1);
+      scope.rotation.x = 0.7;
+      add(box(1.1, 1.8, 0.15), kit.wood, 0, S * 0.9, S * 2.7);
       break;
+    }
     case "camp":
-      add(new ConeGeometry(s * 2.8, s * 3.6, 4), 0, s * 1.8);
-      add(new CylinderGeometry(s * 0.2, s * 0.2, s * 6, 4), s * 3.4, s * 3);
-      add(new BoxGeometry(s * 1.8, s * 1.1, s * 0.2), s * 4.3, s * 5.4, 0, pin);
+      add(
+        new ConeGeometry(S * 2.6, S * 3.2, 4).rotateY(Math.PI / 4),
+        kit.band,
+        -S * 0.8,
+        S * 1.6
+      );
+      add(post(0.18, 6, 5), kit.wood, S * 2.6, S * 3);
+      add(box(1.8, 1.1, 0.12), kit.pin, S * 3.5, S * 5.4);
+      add(
+        new ConeGeometry(S * 0.55, S * 0.9, 6),
+        kit.lamp,
+        S * 1.4,
+        S * 0.45,
+        S * 2.2
+      );
+      for (const turn of [0.4, -0.5]) {
+        add(post(0.22, 2, 6), kit.wood, S * 1.4, S * 0.2, S * 2.2).rotation.set(
+          Math.PI / 2,
+          0,
+          turn
+        );
+      }
       break;
     case "ruins":
-      add(new CylinderGeometry(s * 0.8, s * 0.8, s * 5, 8), -s * 2.4, s * 2.5);
-      add(new CylinderGeometry(s * 0.8, s * 0.8, s * 2.4, 8), 0, s * 1.2);
-      add(new CylinderGeometry(s * 0.8, s * 0.8, s * 6, 8), s * 2.4, s * 3);
-      add(new BoxGeometry(s * 4, s * 0.8, s * 1.6), -s * 1.6, s * 5.4);
+      add(box(6.6, 0.6, 3.6), kit.stone, 0, S * 0.3);
+      add(post(0.75, 5.4), kit.stone, -S * 2.4, S * 3.3);
+      add(post(0.75, 2.2), kit.stone, 0, S * 1.7);
+      add(post(0.75, 6.2), kit.stone, S * 2.4, S * 3.7);
+      add(box(4.2, 0.8, 1.6), kit.stone, -S * 1.2, S * 6.4);
+      add(post(0.75, 3.6), kit.stone, S * 0.4, S * 1.35, S * 2.6).rotation.z =
+        Math.PI / 2;
       break;
     case "house": {
-      add(new BoxGeometry(s * 4.4, s * 3, s * 3.6), 0, s * 1.5);
-      add(new ConeGeometry(s * 3.4, s * 2, 4).rotateY(Math.PI / 4), 0, s * 4);
+      add(box(4.4, 3, 3.6), kit.wall, 0, S * 1.5);
+      add(gable(4.9, 2, 4.1), kit.roof, 0, S * 4);
+      add(box(0.9, 1.8, 0.12), kit.wood, 0, S * 0.9, S * 1.82);
+      add(box(0.9, 0.9, 0.1), kit.window, -S * 1.4, S * 1.7, S * 1.82);
+      add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
+      add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
       const plumbob = new Group();
       plumbob.name = "plumbob";
-      plumbob.position.y = s * 6.4;
+      plumbob.position.y = S * 7;
       plumbob.add(
-        add(new ConeGeometry(s * 0.9, s * 1.6, 4), 0, s * 0.8, 0, gem),
+        add(new ConeGeometry(S * 0.9, S * 1.6, 4), kit.gem, 0, S * 0.8),
         add(
-          new ConeGeometry(s * 0.9, s * 1.6, 4).rotateX(Math.PI),
+          new ConeGeometry(S * 0.9, S * 1.6, 4).rotateX(Math.PI),
+          kit.gem,
           0,
-          -s * 0.8,
-          0,
-          gem
+          -S * 0.8
         )
       );
       group.add(plumbob);
       break;
     }
     case "keep":
-      add(new BoxGeometry(s * 4, s * 6, s * 4), 0, s * 3);
+      add(box(4, 6, 4), kit.stone, 0, S * 3);
       for (const [x, z] of [
         [-1, -1],
         [1, -1],
         [-1, 1],
         [1, 1],
       ] as const) {
-        add(
-          new BoxGeometry(s * 1.1, s * 1.2, s * 1.1),
-          x * s * 1.45,
-          s * 6.6,
-          z * s * 1.45
-        );
+        add(box(1.1, 1.2, 1.1), kit.stone, x * S * 1.45, S * 6.6, z * S * 1.45);
       }
+      add(box(0.9, 1.6, 0.12), kit.wood, 0, S * 0.8, S * 2.02);
+      add(post(0.14, 3.4, 5), kit.wood, 0, S * 7.7);
+      add(box(1.6, 1, 0.1), kit.pin, S * 0.8, S * 8.8);
       break;
     case "greenhouse":
       add(
         new CylinderGeometry(
-          s * 2.4,
-          s * 2.4,
-          s * 6,
+          S * 2.2,
+          S * 2.2,
+          S * 5.4,
           12,
           1,
           false,
           0,
           Math.PI
         ).rotateZ(Math.PI / 2),
-        0,
-        0
+        kit.glass
       );
+      for (const x of [-2.7, -0.9, 0.9, 2.7]) {
+        add(
+          new CylinderGeometry(
+            S * 2.25,
+            S * 2.25,
+            S * 0.15,
+            12,
+            1,
+            true,
+            0,
+            Math.PI
+          ).rotateZ(Math.PI / 2),
+          kit.wall,
+          S * x
+        );
+      }
+      for (const x of [-1.6, 1.6]) {
+        add(box(2.4, 0.5, 1.1), kit.wood, S * x, S * 0.25, S * 3);
+        add(box(2.2, 0.3, 0.9), kit.leaf, S * x, S * 0.6, S * 3);
+      }
       break;
   }
   return group;
@@ -238,10 +362,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const camera = new PerspectiveCamera(30, 1, 0.05, 20);
   camera.position.set(...CAMERA_START);
 
-  scene.add(new HemisphereLight(0xffffff, token(stage, "--land-7"), 1.1));
-  scene.add(new AmbientLight(0xffffff, 0.35));
+  const sky = new HemisphereLight(0xffffff, token(stage, "--land-7"), 1.1);
+  scene.add(sky);
+  const ambient = new AmbientLight(0xffffff, 0.35);
+  scene.add(ambient);
   const sun = new DirectionalLight(0xffffff, 2.2);
-  sun.position.set(-1.4, 2.2, 0.9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -1.3;
@@ -250,6 +375,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
   sun.shadow.camera.bottom = -1.3;
   sun.shadow.bias = -0.0008;
   scene.add(sun);
+  const moon = new DirectionalLight(token(stage, "--moon"), 0);
+  moon.position.set(...sunDirection(50 * DEGREE, 30 * DEGREE));
+  scene.add(moon);
   // The "2004" egg's low, warm sun behind the island: no shadows, just the glint on the water and a rim on the hills.
   const sunColour = token(stage, "--tropic-sun");
   const backlight = new DirectionalLight(sunColour, 2.4);
@@ -322,61 +450,163 @@ export function raiseIsland(stage: HTMLElement): () => void {
     model.add(layer);
   });
 
-  const paper = track(
-    new MeshStandardMaterial({
-      color: token(stage, "--paper"),
-      roughness: 0.8,
-      flatShading: true,
-    })
-  );
-  const pin = track(
-    new MeshStandardMaterial({ color: token(stage, "--pin"), roughness: 0.6 })
-  );
-  const gem = track(
-    new MeshStandardMaterial({
-      color: token(stage, "--plumbob"),
-      roughness: 0.4,
-    })
-  );
+  const matte = (name: string, roughness = 0.85, flatShading = true) =>
+    track(
+      new MeshStandardMaterial({
+        color: token(stage, name),
+        roughness,
+        flatShading,
+      })
+    );
+  const lampColour = token(stage, "--model-lamp");
+  const glow = (name: string) =>
+    track(
+      new MeshStandardMaterial({
+        color: token(stage, name),
+        emissive: lampColour,
+        emissiveIntensity: 0,
+        roughness: 0.5,
+      })
+    );
+  const lamp = glow("--model-lamp");
+  const panes = glow("--model-glass");
+  const kit: Kit = {
+    wall: matte("--model-wall"),
+    roof: matte("--model-roof"),
+    stone: matte("--model-stone", 0.95),
+    glass: track(
+      new MeshStandardMaterial({
+        color: token(stage, "--model-glass"),
+        roughness: 0.2,
+        transparent: true,
+        opacity: 0.75,
+      })
+    ),
+    window: panes,
+    band: matte("--model-band"),
+    lamp,
+    wood: matte("--tropic-trunk", 0.9),
+    pin: matte("--pin", 0.6, false),
+    gem: matte("--plumbob", 0.4, false),
+    leaf: matte("--tropic-grass"),
+  };
+  /** Where each model's base sits, and the top of each landmark, where its label's stalk ends. */
   const anchors = new Map<string, Vector3>();
+  const tops = new Map<string, Vector3>();
   const buildings = new Map<string, Object3D>();
+  const size = new Box3();
   for (const landmark of LANDMARKS) {
-    const top = terraceAt(heightAt(landmark.x, landmark.y)) * LAYER;
-    const house = building(landmark.icon, paper, pin, gem);
-    house.position.set(landmark.x, top, landmark.y);
+    const { low, high } = footprint(landmark.x, landmark.y, FOOTPRINT);
+    const base = high * LAYER;
+    const house = building(landmark.icon, kit);
+    // On a terrace edge the model stands on the higher step, on a plinth of rock down to the lower one.
+    if (high > low) {
+      const drop = (high - low) * LAYER;
+      const plinth = new Mesh(
+        new CylinderGeometry(FOOTPRINT * 0.95, FOOTPRINT, drop, 14),
+        kit.stone
+      );
+      plinth.position.y = -drop / 2;
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      house.add(plinth);
+    }
+    size.setFromObject(house);
+    house.position.set(landmark.x, base, landmark.y);
     buildings.set(landmark.id, house);
     model.add(house);
-    anchors.set(landmark.id, new Vector3(landmark.x, top, landmark.y));
+    anchors.set(landmark.id, new Vector3(landmark.x, base, landmark.y));
+    tops.set(
+      landmark.id,
+      new Vector3(landmark.x, base + size.max.y + 0.006, landmark.y)
+    );
   }
 
-  const near = LANDMARKS.filter(
-    (landmark) => landmark.id === "harbour" || landmark.id === "greenhouse"
-  ).map((landmark): Point => [landmark.x, landmark.y]);
-  const trunk = track(
-    new MeshStandardMaterial({
-      color: token(stage, "--tropic-trunk"),
-      roughness: 0.9,
-      flatShading: true,
-    })
-  );
-  const frond = track(
-    new MeshStandardMaterial({
-      color: token(stage, "--tropic-canopy"),
-      roughness: 0.8,
-      flatShading: true,
-    })
-  );
-  const spots = palmSpots(near, PALMS);
-  const grove = track(buildPalms(spots, trunk, frond));
-  spots.forEach(([x, z], index) => {
+  const plant = (id: string, tree: Object3D, [x, z]: Point) => {
+    const { high } = footprint(x, z, 0.012);
+    tree.position.set(x, high * LAYER, z);
+    buildings.set(id, tree);
+    anchors.set(id, new Vector3(x, high * LAYER, z));
+    model.add(tree);
+  };
+  const near = (...ids: string[]) =>
+    LANDMARKS.filter((landmark) => ids.includes(landmark.id)).map(
+      (landmark): Point => [landmark.x, landmark.y]
+    );
+  const trunk = matte("--tropic-trunk", 0.9);
+  const spots = palmSpots(near("harbour", "greenhouse"), PALMS);
+  const grove = track(buildPalms(spots, trunk, matte("--tropic-canopy", 0.8)));
+  spots.forEach((spot, index) => {
     const palm = grove.palms[index];
-    if (!palm) return;
-    const top = terraceAt(heightAt(x, z)) * LAYER;
-    palm.position.set(x, top, z);
-    buildings.set(`palm-${index}`, palm);
-    anchors.set(`palm-${index}`, new Vector3(x, top, z));
-    model.add(palm);
+    if (palm) plant(`palm-${index}`, palm, spot);
   });
+  const bloomSpots = palmSpots(
+    near("camp", "library", "greenhouse"),
+    JACARANDAS,
+    { heights: BLOOM_HEIGHTS, avoid: spots }
+  );
+  const blooms = track(
+    buildJacarandas(bloomSpots, trunk, matte("--bloom", 0.8))
+  );
+  bloomSpots.forEach((spot, index) => {
+    const tree = blooms.trees[index];
+    if (tree) plant(`bloom-${index}`, tree, spot);
+  });
+
+  const sail = track(
+    new MeshStandardMaterial({
+      color: token(stage, "--model-wall"),
+      roughness: 0.9,
+      side: DoubleSide,
+    })
+  );
+  const vessel = track(buildBoat(kit.wood, sail));
+  const boat = vessel.boat;
+  boat.position.y = 0.002;
+  model.add(boat);
+  function sailTo(turns: number): void {
+    const { x, z, heading } = boatAt(turns);
+    boat.position.x = x;
+    boat.position.z = z;
+    boat.rotation.y = heading;
+  }
+  sailTo(BOAT_REST);
+
+  const beacon = new PointLight(lampColour, 0, 0.7, 2);
+  beacon.position.y = S * 9;
+  buildings.get("harbour")?.add(beacon);
+  const white = new Color(0xffffff);
+  const dawn = token(stage, "--dawn");
+  const moonlight = token(stage, "--moon");
+  /** The light the island had before it followed the clock, kept for the "2004" look. */
+  const STUDIO = {
+    elevation: 53 * DEGREE,
+    azimuth: 237 * DEGREE,
+    strength: 1,
+    warmth: 0,
+  };
+  /*
+  The light follows the sun over Pretoria: a low, warm sun at dawn and dusk,
+  high and white at midday, and at night a dim blue moon, with the lighthouse
+  lamp, the campfire and the windows lit.
+  */
+  function light(): void {
+    const day = loud ? STUDIO : daylight(new Date());
+    const night = 1 - day.strength;
+    sun.visible = day.strength > 0;
+    sun.intensity = 2.2 * day.strength;
+    sun.color.copy(white).lerp(dawn, day.warmth * 0.85);
+    sun.position
+      .set(...sunDirection(Math.max(day.elevation, 5 * DEGREE), day.azimuth))
+      .multiplyScalar(3);
+    moon.intensity = 0.9 * night;
+    sky.color.copy(white).lerp(moonlight, night);
+    sky.intensity = 0.45 + 0.65 * day.strength;
+    ambient.intensity = 0.2 + 0.15 * day.strength;
+    lamp.emissiveIntensity = 0.15 + 1.6 * night;
+    panes.emissiveIntensity = 0.7 * night;
+    beacon.intensity = 0.05 * night;
+  }
 
   const lens = buildFlare(sunColour, token(stage, "--tropic-shallow"));
   const flare = lens.flare;
@@ -406,7 +636,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   /*
   Each label is pinned to the stage's top left corner and moved with a
-  transform, which the browser can do without laying the page out again.
+  transform, which the browser can do without laying the page out again. It
+  stands on a stalk over its landmark: labels that would cover one another are
+  lifted apart (--lift), and one whose landmark a hill hides is dimmed
+  (data-behind) but still takes focus.
   */
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [
@@ -419,6 +652,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
     li.style.setProperty("--top", "0px");
   }
   const projected = new Vector3();
+  const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
+  let sizes = plates.map(() => ({ width: 0, height: 0 }));
+  const lifted = new Map<HTMLElement, string>();
   const plumbob = buildings.get("house")?.getObjectByName("plumbob");
 
   let width = stage.clientWidth;
@@ -438,6 +674,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
     camera.updateProjectionMatrix();
     lens.scale((width / 800) * (loud ? 1.7 : 1));
     composer?.setSize(width, height);
+    sizes = plates.map((plate) => ({
+      width: plate?.offsetWidth ?? 0,
+      height: plate?.offsetHeight ?? 0,
+    }));
   }
   const observer = new ResizeObserver(([entry]) => {
     if (!entry) return;
@@ -448,9 +688,15 @@ export function raiseIsland(stage: HTMLElement): () => void {
   });
   observer.observe(stage);
   resize();
+  light();
+  const clock = setInterval(() => {
+    light();
+    wake();
+  }, DAYLIGHT_MS);
 
   const started = performance.now();
   let frame = 0;
+  let drift = 0;
   let onScreen = true;
   let gone = false;
   function wake(): void {
@@ -481,6 +727,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
       house.position.y = anchor.y * eased;
     }
     if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
+    if (!reduceMotion)
+      sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
     if (loud && !reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
     const moved = controls.update();
     eye.copy(camera.position);
@@ -495,20 +743,54 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (composer) composer.render();
     else renderer.render(scene, camera);
 
-    for (const li of labels) {
-      const anchor = anchors.get(li.dataset.place ?? "");
-      if (!anchor) continue;
-      projected.set(anchor.x, anchor.y * eased, anchor.z).project(camera);
-      const x = (((projected.x + 1) / 2) * width).toFixed(1);
-      const y = (((1 - projected.y) / 2) * height).toFixed(1);
-      const transform = `translate(${x}px, ${y}px)`;
-      if (placed.get(li) === transform) continue;
+    const ground = (x: number, z: number) =>
+      terraceAt(heightAt(x, z)) * LAYER * eased;
+    const screen = labels.map((li, index) => {
+      const id = li.dataset.place ?? "";
+      const base = anchors.get(id);
+      const top = tops.get(id);
+      if (!base || !top) return { x: -1e4, y: -1e4, behind: false, index };
+      const y = base.y * eased + (top.y - base.y);
+      const behind = occluded([eye.x, eye.y, eye.z], [top.x, y, top.z], ground);
+      projected.set(top.x, y, top.z).project(camera);
+      return {
+        x: ((projected.x + 1) / 2) * width,
+        y: ((1 - projected.y) / 2) * height,
+        behind,
+        index,
+      };
+    });
+    const lifts = spreadLabels(
+      screen.map(({ x, y, index }) => ({
+        x,
+        y: y - STALK,
+        ...(sizes[index] ?? { width: 0, height: 0 }),
+      })),
+      LABEL_GAP
+    );
+    labels.forEach((li, index) => {
+      const at = screen[index];
+      if (!at) return;
+      li.toggleAttribute("data-behind", at.behind);
+      const lift = `${Math.round(lifts[index] ?? 0)}px`;
+      if (lifted.get(li) !== lift) {
+        lifted.set(li, lift);
+        li.style.setProperty("--lift", lift);
+      }
+      const transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px)`;
+      if (placed.get(li) === transform) return;
       placed.set(li, transform);
       li.style.transform = transform;
-    }
+    });
     // In the "2004" look the water keeps shimmering while the model is on screen, unless motion is reduced.
     if (t < 1 || controls.autoRotate || moved || (loud && !reduceMotion))
       wake();
+    // Otherwise only the boat moves, a pixel or so a second, so a few frames a second are plenty.
+    else if (!reduceMotion && drift === 0)
+      drift = window.setTimeout(() => {
+        drift = 0;
+        wake();
+      }, DRIFT_MS);
   }
   /*
   The island is calm and matte by default. Typing "2004" turns on the look of a
@@ -546,6 +828,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     else delete stage.dataset.era;
     backlight.visible = loud;
     water.glint(loud);
+    light();
     resize();
     era ??= loadEra();
     void era.then(() => {
@@ -566,6 +849,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
     flare.dispose();
     delete stage.dataset.era;
     cancelAnimationFrame(frame);
+    clearTimeout(drift);
+    clearInterval(clock);
     observer.disconnect();
     visibility.disconnect();
     controls.dispose();
@@ -579,6 +864,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
     stage.toggleAttribute("data-raised", false);
     labels.forEach((li, index) => {
       li.style.removeProperty("transform");
+      li.style.removeProperty("--lift");
+      li.removeAttribute("data-behind");
       li.style.setProperty("--left", original[index]?.[0] ?? "");
       li.style.setProperty("--top", original[index]?.[1] ?? "");
     });

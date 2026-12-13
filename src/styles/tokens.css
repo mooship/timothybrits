@@ -4,7 +4,7 @@
 /* Code blocks keep one light surface in both schemes (--code-bg #e9e3d7), so the syntax colours in src/lib/code-theme.ts are measured against it once: text #26231f 12.24, comment #5f584b 5.51, keyword #a3201a 5.91, string #1e6b2e 5.14, constant #1d4f91 6.37, function #6a3aa8 5.90, parameter #8a4b00 5.32. */
 /* The island map: sea, seven land tints from the coast to the summit, brown contours and jacaranda pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns on the shelf (a core and its glow) and the plumbob over the island's house are decorative, but the core and the plumbob hold 3:1 against paper so they never fade out. */
-/* The raised 3D island is a tropical model, after island games of the early 2000s: turquoise shallows into deep blue, a sand ring, jungle and rock, and palms. Moonlit by night. The flat map keeps its survey tints, and nothing on these colours carries text. */
+/* The raised 3D island is a tropical model, after island games of the early 2000s: turquoise shallows into deep blue, a sand ring, jungle and rock, palms and jacarandas, and small landmark models in plaster, terracotta, stone and glass. Its light follows the sun over Pretoria: --dawn warms sunrise and sunset, --moon lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -48,6 +48,14 @@
   --tropic-peak: #c2b59c;
   --tropic-trunk: #8a6640;
   --tropic-sun: #fff0c8;
+  --model-wall: #f3ebdc;
+  --model-roof: #b5563a;
+  --model-stone: #b3a88f;
+  --model-glass: #bfe6de;
+  --model-band: #c4473a;
+  --model-lamp: #ffd27a;
+  --dawn: #ffb070;
+  --moon: #9fb3e6;
   --code-bg: #e9e3d7;
   --code-ink: #26231f;
   --sun-core: #ffe9a8;
@@ -118,5 +126,13 @@
     --tropic-peak: #6e6656;
     --tropic-trunk: #5a4630;
     --tropic-sun: #c9d4ff;
+    --model-wall: #cfc6b4;
+    --model-roof: #8f4632;
+    --model-stone: #857d6b;
+    --model-glass: #6f9e97;
+    --model-band: #9c3c32;
+    --model-lamp: #ffd27a;
+    --dawn: #e8975c;
+    --moon: #7f91c4;
   }
 }
