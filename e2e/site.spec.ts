@@ -1393,7 +1393,7 @@ test.describe("share and copy controls", () => {
     expect(shared.title).not.toBe("");
     expect((await calls(page)).clipboard).toEqual([]);
     await expect(button).toHaveText("Share");
-    await expect(page.locator("#action-status")).toHaveText("");
+    await expect(page.locator("[data-copy-status]")).toHaveText("");
   });
 
   test("dismissing the share sheet is left alone", async ({ page }) => {
@@ -1407,7 +1407,7 @@ test.describe("share and copy controls", () => {
     await expect.poll(async () => (await calls(page)).share).toHaveLength(2);
     expect((await calls(page)).clipboard).toEqual([]);
     await expect(button).toHaveText("Share");
-    await expect(page.locator("#action-status")).toHaveText("");
+    await expect(page.locator("[data-copy-status]")).toHaveText("");
   });
 
   test("a share sheet that errors falls back to copying the link", async ({
@@ -1419,7 +1419,7 @@ test.describe("share and copy controls", () => {
     await button.click();
     await expect(button).toHaveText("Copied!");
     expect((await calls(page)).clipboard).toHaveLength(1);
-    await expect(page.locator("#action-status")).toHaveText("Copied!");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Copied!");
   });
 
   test("a mouse copies the link, announces it and resets the label", async ({
@@ -1431,7 +1431,7 @@ test.describe("share and copy controls", () => {
     const button = page.getByRole("button", { name: "Share this post" });
     await button.click();
     await expect(button).toHaveText("Copied!");
-    await expect(page.locator("#action-status")).toHaveText("Copied!");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Copied!");
     const { clipboard, share } = await calls(page);
     expect(share).toEqual([]);
     expect(clipboard).toHaveLength(1);
@@ -1446,7 +1446,7 @@ test.describe("share and copy controls", () => {
     const button = page.getByRole("button", { name: "Share this post" });
     await button.click();
     await expect(button).toHaveText("Failed");
-    await expect(page.locator("#action-status")).toHaveText("Failed");
+    await expect(page.locator("[data-copy-status]")).toHaveText("Failed");
   });
 
   test("a refused clipboard makes a code block say Failed and announces it", async ({
