@@ -2,7 +2,7 @@
   <li class="app-card">
     <h3>MapCairn</h3>
     <p class="project-desc">
-      An open-source map interface for MapLibre GL JS: search, measuring, drawing, a layers panel and keyboard support in one <code>&lt;mapcairn-map&gt;</code> tag that works with any framework. No accounts, cookies or tracking.
+      A map interface for MapLibre GL JS: search, measuring, drawing and layers in one <code>&lt;mapcairn-map&gt;</code> tag that works with any framework. No accounts or tracking.
     </p>
     <p class="app-actions">
       <a class="app-button" href="https://mapcairn.org">Open MapCairn</a>
@@ -13,7 +13,7 @@
   <li class="app-card">
     <h3>geolint</h3>
     <p class="project-desc">
-      A linter for GeoJSON that catches the mistakes schema validation misses: latitude and longitude swapped, projected coordinates in a WGS 84 file, rings wound the wrong way, polygons that cross themselves and shapes that cross the antimeridian without being split. It is a command and a library on npm, licensed Apache-2.0.
+      A GeoJSON linter for the mistakes schema validation misses, like swapped coordinates, rings wound the wrong way and shapes that cross the antimeridian. A command and a library on npm.
     </p>
     <p class="app-actions">
       <a class="app-button" href="https://github.com/MapCairn/geolint">View geolint</a>
