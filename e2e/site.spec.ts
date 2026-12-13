@@ -523,6 +523,42 @@ test.describe("schemes", () => {
     expect(["0s", "0.00001s", "1e-05s"]).toContain(duration);
     await context.close();
   });
+
+  test("reduced motion collapses every animation", async ({ browser }) => {
+    const animated = () => {
+      const found: { name: string; duration: string }[] = [];
+      for (const el of document.querySelectorAll("*")) {
+        for (const pseudo of [null, "::before", "::after"]) {
+          const style = getComputedStyle(el, pseudo);
+          if (style.animationName !== "none") {
+            found.push({
+              name: `${el.tagName.toLowerCase()}${pseudo ?? ""} ${style.animationName}`,
+              duration: style.animationDuration,
+            });
+          }
+        }
+      }
+      return found;
+    };
+    const collapsed = new Set(["0s", "0.00001s", "1e-05s"]);
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
+    for (const path of ["/", "/shelf", "/blog"]) {
+      await page.goto(path);
+      for (const { name, duration } of await page.evaluate(animated)) {
+        expect(collapsed.has(duration), `${path} ${name}`).toBe(true);
+      }
+    }
+    await context.close();
+
+    // The control: without the preference the probe does see the marker's animation.
+    const control = await (
+      await browser.newContext({ reducedMotion: "no-preference" })
+    ).newPage();
+    await control.goto("/");
+    expect(await control.evaluate(animated)).not.toEqual([]);
+    await control.context().close();
+  });
 });
 
 test.describe("without JavaScript", () => {
