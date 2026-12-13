@@ -320,31 +320,17 @@ test.describe("layout", () => {
 });
 
 test.describe("home page", () => {
-  test("the island comes first, then projects, writing and now", async ({
+  test("the island comes first, then projects and writing", async ({
     page,
   }) => {
     await page.goto("/");
     const order = await page
-      .locator("#h-projects, #h-island, #h-writing, #h-now")
+      .locator("#h-projects, #h-island, #h-writing")
       .evaluateAll((els) => els.map((el) => el.id));
-    expect(order).toEqual(["h-island", "h-projects", "h-writing", "h-now"]);
+    expect(order).toEqual(["h-island", "h-projects", "h-writing"]);
     await expect(
       page.locator("#projects img[src='/img/mapcairn-playground.webp']")
     ).toHaveAttribute("width", "1280");
-  });
-
-  test("now shows two lines from the Now page and links to the rest", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const now = page.locator(".sheet-body.now");
-    await expect(now.getByRole("heading", { level: 2 })).toHaveText([
-      "What I’m doing",
-      "What I’m reading",
-    ]);
-    await expect(
-      now.getByRole("link", { name: "More on the Now page" })
-    ).toHaveAttribute("href", "/now");
   });
 
   test("the email button opens a mail to the contact address", async ({
