@@ -1029,7 +1029,7 @@ test.describe("field note", () => {
     expect(second).not.toBe(first);
   });
 
-  for (const width of [320, 390, 768, 1280]) {
+  for (const width of [320, 340, 360, 390, 768, 1280]) {
     test(`filling it in moves nothing at ${width}px, whichever note it is`, async ({
       browser,
     }) => {
