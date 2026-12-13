@@ -78,7 +78,7 @@
 }
 
 .locator-halo {
-  fill: var(--bloom);
+  fill: var(--accent-tint);
   opacity: 0.55;
 }
 

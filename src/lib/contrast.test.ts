@@ -77,9 +77,9 @@ describe.each([
     expect(ratio("rule", "paper")).toBeGreaterThanOrEqual(3);
   });
 
-  it("keeps the suns and the plumbob visible against paper (3:1)", () => {
+  it("keeps the suns and the marker visible against paper (3:1)", () => {
     expect(ratio("star-core", "paper")).toBeGreaterThanOrEqual(3);
-    expect(ratio("plumbob", "paper")).toBeGreaterThanOrEqual(3);
+    expect(ratio("marker", "paper")).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps selected text readable", () => {

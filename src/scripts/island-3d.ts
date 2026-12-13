@@ -29,6 +29,14 @@ import {
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
+  ACCENT_TREE_HEIGHTS,
+  glintPoint,
+  sunFor,
+  TERRAIN_LAYERS,
+  treeSpots,
+  type Vec3,
+} from "../lib/coast";
+import {
   heightAt,
   ISLAND_DEPTH,
   LANDMARKS,
@@ -48,20 +56,12 @@ import {
   sunDirection,
 } from "../lib/island-life";
 import {
-  BLOOM_HEIGHTS,
-  glintPoint,
-  palmSpots,
-  sunFor,
-  TROPIC_LAYERS,
-  type Vec3,
-} from "../lib/tropic";
-import {
+  buildAccentTrees,
   buildBoat,
   buildFlare,
-  buildJacarandas,
-  buildPalms,
+  buildTrees,
   buildWater,
-} from "./island-tropic";
+} from "./island-terrain";
 
 /** Thickness of one laser-cut layer, in island units. */
 const LAYER = 0.045;
@@ -71,8 +71,8 @@ const AUTO_ROTATE_MS = 15000;
 const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
-const PALMS = 7;
-const JACARANDAS = 5;
+const TREES = 7;
+const ACCENT_TREES = 5;
 /** Where the boat sits when motion is reduced: off the front of the island, in view. */
 const BOAT_REST = 0.3;
 /** With only the boat moving, frames come this far apart: it moves less than a pixel between them. */
@@ -149,7 +149,7 @@ const SINK = 0.0006;
 A small coloured model for each landmark, so the place reads at a glance:
 a striped lighthouse, a library with columns, a workshop with a chimney, a
 domed observatory with its telescope out, a tent by a campfire, broken
-columns, a house under the plumbob, a keep with a flag and a glasshouse with
+columns, a house under the marker, a keep with a flag and a glasshouse with
 its beds. The model stands at y = 0 and faces the front of the board (+z).
 */
 function building(icon: LandmarkIcon, kit: Kit): Group {
@@ -274,10 +274,10 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(0.9, 0.9, 0.1), kit.window, -S * 1.4, S * 1.7, S * 1.82);
       add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
       add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
-      const plumbob = new Group();
-      plumbob.name = "plumbob";
-      plumbob.position.y = S * 7;
-      plumbob.add(
+      const marker = new Group();
+      marker.name = "marker";
+      marker.position.y = S * 7;
+      marker.add(
         add(new ConeGeometry(S * 0.9, S * 1.6, 4), kit.gem, 0, S * 0.8),
         add(
           new ConeGeometry(S * 0.9, S * 1.6, 4).rotateX(Math.PI),
@@ -286,7 +286,7 @@ function building(icon: LandmarkIcon, kit: Kit): Group {
           -S * 0.8
         )
       );
-      group.add(plumbob);
+      group.add(marker);
       break;
     }
     case "keep":
@@ -381,11 +381,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.012;
   scene.add(sun);
-  const moon = new DirectionalLight(token(stage, "--moon"), 0);
+  const moon = new DirectionalLight(token(stage, "--light-night"), 0);
   moon.position.set(...sunDirection(50 * DEGREE, 30 * DEGREE));
   scene.add(moon);
   // The "2004" egg's low, warm sun behind the island: no shadows, just the glint on the water and a rim on the hills.
-  const sunColour = token(stage, "--tropic-sun");
+  const sunColour = token(stage, "--light-day");
   const backlight = new DirectionalLight(sunColour, 2.4);
   backlight.visible = false;
   backlight.position.set(BACKLIGHT[0] * 3, BACKLIGHT[1] * 3, BACKLIGHT[2] * 3);
@@ -403,7 +403,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     track(new BoxGeometry(2.08, 0.04, 2 * ISLAND_DEPTH + 0.08)),
     track(
       new MeshStandardMaterial({
-        color: token(stage, "--tropic-deep"),
+        color: token(stage, "--shore-deep"),
         roughness: 0.9,
       })
     )
@@ -413,9 +413,9 @@ export function raiseIsland(stage: HTMLElement): () => void {
   model.add(board);
 
   const water = buildWater({
-    shallow: token(stage, "--tropic-shallow"),
-    deep: token(stage, "--tropic-deep"),
-    surf: token(stage, "--tropic-surf"),
+    shallow: token(stage, "--shore-shallow"),
+    deep: token(stage, "--shore-deep"),
+    surf: token(stage, "--shore-foam"),
     sun: sunColour,
   });
   track(water.swell);
@@ -431,7 +431,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const layer = new Group();
     const material = track(
       new MeshStandardMaterial({
-        color: token(stage, TROPIC_LAYERS[index] ?? "--land-1"),
+        color: token(stage, TERRAIN_LAYERS[index] ?? "--land-1"),
         roughness: 0.95,
         flatShading: true,
       })
@@ -492,10 +492,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
     window: panes,
     band: matte("--model-band"),
     lamp,
-    wood: matte("--tropic-trunk", 0.9),
+    wood: matte("--tree-trunk", 0.9),
     pin: matte("--pin", 0.6, false),
-    gem: matte("--plumbob", 0.4, false),
-    leaf: matte("--tropic-grass"),
+    gem: matte("--marker", 0.4, false),
+    leaf: matte("--terrain-2"),
   };
   /** Where each model's base sits, and the top of each landmark, where its label's stalk ends. */
   const anchors = new Map<string, Vector3>();
@@ -542,24 +542,24 @@ export function raiseIsland(stage: HTMLElement): () => void {
     LANDMARKS.filter((landmark) => ids.includes(landmark.id)).map(
       (landmark): Point => [landmark.x, landmark.y]
     );
-  const trunk = matte("--tropic-trunk", 0.9);
-  const spots = palmSpots(near("harbour", "greenhouse"), PALMS);
-  const grove = track(buildPalms(spots, trunk, matte("--tropic-canopy", 0.8)));
+  const trunk = matte("--tree-trunk", 0.9);
+  const spots = treeSpots(near("harbour", "greenhouse"), TREES);
+  const grove = track(buildTrees(spots, trunk, matte("--terrain-4", 0.8)));
   spots.forEach((spot, index) => {
-    const palm = grove.palms[index];
-    if (palm) plant(`palm-${index}`, palm, spot);
+    const tree = grove.trees[index];
+    if (tree) plant(`tree-${index}`, tree, spot);
   });
-  const bloomSpots = palmSpots(
+  const accentSpots = treeSpots(
     near("camp", "library", "greenhouse"),
-    JACARANDAS,
-    { heights: BLOOM_HEIGHTS, avoid: spots }
+    ACCENT_TREES,
+    { heights: ACCENT_TREE_HEIGHTS, avoid: spots }
   );
-  const blooms = track(
-    buildJacarandas(bloomSpots, trunk, matte("--bloom", 0.8))
+  const accents = track(
+    buildAccentTrees(accentSpots, trunk, matte("--accent-tint", 0.8))
   );
-  bloomSpots.forEach((spot, index) => {
-    const tree = blooms.trees[index];
-    if (tree) plant(`bloom-${index}`, tree, spot);
+  accentSpots.forEach((spot, index) => {
+    const tree = accents.trees[index];
+    if (tree) plant(`accent-tree-${index}`, tree, spot);
   });
 
   const sail = track(
@@ -585,8 +585,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
   beacon.position.y = S * 9;
   buildings.get("harbour")?.add(beacon);
   const white = new Color(0xffffff);
-  const dawn = token(stage, "--dawn");
-  const moonlight = token(stage, "--moon");
+  const dawn = token(stage, "--light-horizon");
+  const moonlight = token(stage, "--light-night");
   /** The light the island had before it followed the clock, kept for the "2004" look. */
   const STUDIO = {
     elevation: 53 * DEGREE,
@@ -617,7 +617,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     beacon.intensity = 0.05 * night;
   }
 
-  const lens = buildFlare(sunColour, token(stage, "--tropic-shallow"));
+  const lens = buildFlare(sunColour, token(stage, "--shore-shallow"));
   const flare = lens.flare;
   flare.visible = false;
   scene.add(flare);
@@ -665,7 +665,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const plates = labels.map((li) => li.querySelector<HTMLElement>(".plate"));
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
-  const plumbob = buildings.get("house")?.getObjectByName("plumbob");
+  const marker = buildings.get("house")?.getObjectByName("marker");
 
   let width = stage.clientWidth;
   let height = stage.clientHeight;
@@ -736,7 +736,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       const anchor = anchors.get(id) as Vector3;
       house.position.y = anchor.y * eased - SINK;
     }
-    if (plumbob && !reduceMotion) plumbob.rotation.y = now * 0.0012;
+    if (marker && !reduceMotion) marker.rotation.y = now * 0.0012;
     if (!reduceMotion)
       sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
     if (!reduceMotion) water.lap((now - started) / 1000);

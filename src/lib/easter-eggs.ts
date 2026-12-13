@@ -68,8 +68,8 @@ export function isTypingTarget(
   );
 }
 
-/** Jacaranda blooms in Pretoria through October and November. */
-export function isJacarandaSeason(date: Date): boolean {
+/** Petals fall in Pretoria through October and November. */
+export function isPetalSeason(date: Date): boolean {
   return [9, 10].includes(date.getMonth());
 }
 

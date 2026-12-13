@@ -6,7 +6,7 @@ import {
   countUp,
   formatSimoleons,
   incrementSessionCount,
-  isJacarandaSeason,
+  isPetalSeason,
   isTypingTarget,
   KONAMI,
   PETAL_PASS_SECONDS,
@@ -136,15 +136,15 @@ describe("isTypingTarget", () => {
   });
 });
 
-describe("isJacarandaSeason", () => {
+describe("isPetalSeason", () => {
   it("is true in October and November", () => {
-    expect(isJacarandaSeason(new Date(2026, 9, 1))).toBe(true);
-    expect(isJacarandaSeason(new Date(2026, 10, 30))).toBe(true);
+    expect(isPetalSeason(new Date(2026, 9, 1))).toBe(true);
+    expect(isPetalSeason(new Date(2026, 10, 30))).toBe(true);
   });
 
   it("is false in the other months", () => {
-    expect(isJacarandaSeason(new Date(2026, 8, 30))).toBe(false);
-    expect(isJacarandaSeason(new Date(2026, 11, 1))).toBe(false);
+    expect(isPetalSeason(new Date(2026, 8, 30))).toBe(false);
+    expect(isPetalSeason(new Date(2026, 11, 1))).toBe(false);
   });
 });
 

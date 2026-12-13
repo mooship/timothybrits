@@ -1,7 +1,7 @@
 import {
   advanceSequence,
   CHEATS,
-  isJacarandaSeason,
+  isPetalSeason,
   isTypingTarget,
   KONAMI,
   PETAL_PASS_SECONDS,
@@ -114,7 +114,7 @@ function firstThisSession(key: string): boolean {
 }
 
 // One short fall of petals per session, gone within PETAL_PASS_SECONDS.
-if (isJacarandaSeason(new Date()) && !still && firstThisSession(PETALS_KEY)) {
+if (isPetalSeason(new Date()) && !still && firstThisSession(PETALS_KEY)) {
   const layer = document.createElement("div");
   layer.className = "petals no-print";
   layer.setAttribute("aria-hidden", "true");
