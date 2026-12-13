@@ -12,7 +12,7 @@ export interface Body {
   readonly velocity: Vec3;
 }
 
-export interface Options {
+interface Options {
   /** Simulation time of one step, which a close pass splits into substeps. */
   readonly dt: number;
   /** Gravitational softening length, so a close pass can't fling a sun to infinity in one step. */

@@ -3,7 +3,7 @@ True when the browser knows WebGL 2 at all, which is enough to offer a 3D
 button. Whether it can really draw is only asked when the button is pressed,
 so an ordinary visit never opens a graphics context.
 */
-export function webglListed(): boolean {
+function webglListed(): boolean {
   return "WebGL2RenderingContext" in window;
 }
 
@@ -18,7 +18,7 @@ function webglWorks(): boolean {
   }
 }
 
-export interface WebglToggle {
+interface WebglToggle {
   button: HTMLButtonElement;
   /** The button's words while nothing is drawn, while loading, and while drawing. */
   idle: string;

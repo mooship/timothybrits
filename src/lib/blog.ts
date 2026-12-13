@@ -43,12 +43,12 @@ export function getUnfeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
   return posts.filter((post) => !post.data.featured);
 }
 
-export interface AdjacentPost {
+interface AdjacentPost {
   slug: string;
   title: string;
 }
 
-export interface AdjacentPosts {
+interface AdjacentPosts {
   prev: AdjacentPost | undefined;
   next: AdjacentPost | undefined;
 }

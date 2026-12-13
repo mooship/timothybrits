@@ -4,7 +4,7 @@ page (`Tatreez.astro`) and its share image (`og/[slug].png.ts`). Satori cannot
 import an `.astro` file, so both read these values. The star is two nested
 eight-pointed outlines, like contour rings, with a small cross at the centre.
 */
-export interface Stitch {
+interface Stitch {
   /** Grid column, with 0 at the centre. */
   readonly x: number;
   /** Grid row, with 0 at the centre. */

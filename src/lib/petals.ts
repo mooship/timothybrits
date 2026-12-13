@@ -3,7 +3,7 @@ export function isPetalSeason(date: Date): boolean {
   return [9, 10].includes(date.getMonth());
 }
 
-export interface Petal {
+interface Petal {
   /** Horizontal start, in vw. */
   left: number;
   /** Sideways drift over the fall, in vw. */

@@ -9,7 +9,7 @@ export function getTagSlug(tag: string): string {
     .replaceAll(/^-+|-+$/g, "");
 }
 
-export interface TagSummary {
+interface TagSummary {
   tag: string;
   slug: string;
   count: number;

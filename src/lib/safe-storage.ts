@@ -1,5 +1,5 @@
 /** The part of `Storage` that `safeStorage` needs. */
-export interface StorageLike {
+interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
 }

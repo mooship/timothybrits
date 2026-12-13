@@ -16,7 +16,7 @@ export function soundState(on: boolean): "on" | "off" {
   return on ? "on" : "off";
 }
 
-export interface Note {
+interface Note {
   /** Seconds after the sound starts. */
   at: number;
   /** Seconds the note lasts. */
