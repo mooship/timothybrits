@@ -10,11 +10,14 @@ import {
 import { rise } from "../lib/layers";
 import type { Props } from "./island-props";
 
-/** A raised plate's stalk in pixels, shorter on a phone, and the space kept between plates and inside the canvas's edges. */
+/** A raised plate's stalk in pixels, shorter on a phone, and the space kept between plates. */
 const STALK = 12;
 const PHONE_STALK = 8;
 const PHONE_WIDTH = 480;
-const LABEL_GAP = 4;
+const LABEL_GAP = 8;
+/** Plates keep this far from the canvas's edge, more on a phone where a plate against the edge reads as cut off. */
+const EDGE_MARGIN = 6;
+const PHONE_EDGE_MARGIN = 10;
 
 /** The labels over the raised island, each on a stalk over its landmark. */
 export interface Labels {
@@ -111,7 +114,11 @@ export function bindLabels(
         })),
         stalk,
         LABEL_GAP,
-        { width, height, margin: LABEL_GAP }
+        {
+          width,
+          height,
+          margin: width < PHONE_WIDTH ? PHONE_EDGE_MARGIN : EDGE_MARGIN,
+        }
       );
       labels.forEach((li, index) => {
         const at = screen[index];

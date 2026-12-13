@@ -50,8 +50,8 @@ const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
 const GLINT_INSET = 0.02;
 /** Where the boat sits when motion is reduced: off the front of the island, in view. */
 const BOAT_REST = 0.3;
-/** With only the boat moving, frames come this far apart: it moves less than a pixel between them. */
-const DRIFT_MS = 100;
+/** With only the boat, sea and scenery moving, frames come this far apart (20 a second): smooth enough for the sails, smoke and balloon. */
+const DRIFT_MS = 50;
 /** The boat's shadow is drawn again once the boat has moved this far (island units), about three texels of the shadow map. */
 const SHADOW_STEP = 0.004;
 /** The marker's shadow is drawn again each time it has turned this far (radians). */
@@ -362,7 +362,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       (swimming && !reduceMotion)
     )
       wake();
-    // Otherwise only the boat and the sea's lap move, a pixel or so a second, so a few frames a second are plenty.
+    // Otherwise only the boat, the sea's lap and the scenery drift, so a few frames a second are plenty.
     else if (!reduceMotion && drift === 0)
       drift = window.setTimeout(() => {
         drift = 0;
