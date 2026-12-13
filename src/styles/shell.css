@@ -155,6 +155,7 @@ main:focus {
 .sound-toggle {
   display: inline-flex;
   align-items: center;
+  gap: 0.5ch;
   min-height: var(--target);
   padding: 0;
   border: 0;
