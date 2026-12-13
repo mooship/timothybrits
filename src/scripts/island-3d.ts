@@ -704,8 +704,6 @@ export function raiseIsland(stage: HTMLElement): () => void {
   );
   hollow.crater.position.x = SUMMIT[0];
   hollow.crater.position.z = SUMMIT[1];
-  buildings.set("crater", hollow.crater);
-  anchors.set("crater", new Vector3(SUMMIT[0], top * LAYER, SUMMIT[1]));
   model.add(hollow.crater);
   const rock = track(
     buildFlows(
@@ -721,6 +719,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       LAYER
     )
   );
+  rock.streaks.position.y = LAYER + 0.002;
   model.add(rock.streaks);
   const cottageSpots = level(
     scatterSpots(landmarkPoints(GROWS_NEAR.cottages), COTTAGES * 4, {
@@ -995,7 +994,10 @@ export function raiseIsland(stage: HTMLElement): () => void {
     layers.forEach((layer, index) => {
       layer.position.y = index * LAYER * eased;
     });
+    // A layer's top face stands one layer above the layer's own height, which rises with `eased`.
     rock.streaks.scale.y = Math.max(eased, 1e-3);
+    hollow.crater.position.y = (top - 1) * LAYER * eased + LAYER;
+    hollow.bowl.scale.y = Math.max(eased, 1e-3);
     for (const [id, house] of buildings) {
       const anchor = anchors.get(id) as Vector3;
       house.position.y = anchor.y * eased - SINK;

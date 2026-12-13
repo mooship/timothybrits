@@ -203,7 +203,9 @@ How far from the summit the top terrace begins inside the crater: the ground
 under this radius is the bowl's floor and walls, and above it is the rim. The
 ring's average is used, so noise does not move it.
 */
+let lip: number | undefined;
 export function craterLip(): number {
+  if (lip !== undefined) return lip;
   const top = LEVELS.at(-1) as number;
   const around = (reach: number) => {
     let total = 0;
@@ -223,5 +225,6 @@ export function craterLip(): number {
     if (around(middle) < top) inner = middle;
     else outer = middle;
   }
+  lip = outer;
   return outer;
 }

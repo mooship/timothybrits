@@ -286,13 +286,14 @@ export function buildPatches(
 /**
 The crater: a pale lip laid on the top terrace round the hole, a pale wall
 sloping in from it, and a dark floor sunk `drop` below. The group stands on the
-top terrace at the summit.
+top terrace at the summit; `bowl` is the wall and floor, which sink and rise
+with the layers.
 */
 export function buildCrater(
   rim: Material,
   floor: Material,
   { lip, drop }: { lip: number; drop: number }
-): { crater: Group; dispose(): void } {
+): { crater: Group; bowl: Group; dispose(): void } {
   const inset = 0.022;
   const rimGeometry = new RingGeometry(lip - 0.004, lip + 0.024, 40)
     .rotateX(-Math.PI / 2)
@@ -309,17 +310,20 @@ export function buildCrater(
     .rotateX(-Math.PI / 2)
     .translate(0, 0.002 - drop, 0);
   const crater = new Group();
-  for (const [geometry, material] of [
-    [rimGeometry, rim],
-    [wallGeometry, rim],
-    [floorGeometry, floor],
+  const bowl = new Group();
+  crater.add(bowl);
+  for (const [geometry, material, parent] of [
+    [rimGeometry, rim, crater],
+    [wallGeometry, rim, bowl],
+    [floorGeometry, floor, bowl],
   ] as const) {
     const mesh = new Mesh(geometry, material);
     mesh.receiveShadow = true;
-    crater.add(mesh);
+    parent.add(mesh);
   }
   return {
     crater,
+    bowl,
     dispose() {
       rimGeometry.dispose();
       wallGeometry.dispose();
@@ -332,14 +336,15 @@ export function buildCrater(
 Streaks of dark rock laid over the terraces down one flank. Each is a ribbon
 that follows the stepped ground: flat on every tread, and up a short wall
 where it crosses a terrace edge, which is found exactly so no dark stray hangs
-over the drop. `layer` is one terrace's thickness.
+over the drop. `layer` is one terrace's thickness. Heights are measured from
+the top of the lowest terrace, so the group stands one `layer` up and its
+vertical scale follows the rise of the layers.
 */
 export function buildFlows(
   flows: readonly Flow[],
   surface: Material,
   layer: number
 ): { streaks: Group; dispose(): void } {
-  const lift = 0.002;
   const stepAt = ([x, z]: Point) => terraceAt(heightAt(x, z));
   const geometries: BufferGeometry[] = [];
   const streaks = new Group();
@@ -366,7 +371,7 @@ export function buildFlows(
       [lb, rb]: [Point, Point],
       step: number
     ) => {
-      const y = step * layer + lift;
+      const y = (step - 1) * layer;
       quad(
         [la[0], y, la[1]],
         [ra[0], y, ra[1]],
@@ -409,10 +414,10 @@ export function buildFlows(
       const [top, bottom] = [Math.max(from, to), Math.min(from, to)];
       const [l, r] = edge;
       quad(
-        [l[0], top * layer + lift, l[1]],
-        [r[0], top * layer + lift, r[1]],
-        [r[0], bottom * layer + lift, r[1]],
-        [l[0], bottom * layer + lift, l[1]]
+        [l[0], (top - 1) * layer, l[1]],
+        [r[0], (top - 1) * layer, r[1]],
+        [r[0], (bottom - 1) * layer, r[1]],
+        [l[0], (bottom - 1) * layer, l[1]]
       );
     }
     const geometry = new BufferGeometry();
