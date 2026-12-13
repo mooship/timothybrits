@@ -2,7 +2,8 @@
 import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 import PageHead from "../components/PageHead.astro";
-import { formatMonthYear, SITE_TITLE } from "../lib/blog";
+import { SITE_TITLE } from "../lib/site";
+import { formatMonthYear } from "../lib/dates";
 import {
   Content as NowContent,
   frontmatter as nowFrontmatter,

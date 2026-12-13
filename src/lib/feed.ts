@@ -1,4 +1,5 @@
-import { getBlogPosts, getPostUrl, renderMarkdownToHtml } from "./blog";
+import { getBlogPosts, getPostUrl } from "./blog";
+import { renderMarkdownToHtml } from "./markdown";
 
 /**
 A post normalized for feed output, shared across the RSS, Atom, and JSON Feed endpoints.

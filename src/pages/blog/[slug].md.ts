@@ -1,6 +1,7 @@
 import type { APIContext } from "astro";
-import { getBlogPosts, getPostSlug, getSiteUrl } from "../../lib/blog";
+import { getBlogPosts, getPostSlug } from "../../lib/blog";
 import { postToMarkdown } from "../../lib/llm";
+import { getSiteUrl } from "../../lib/site";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();

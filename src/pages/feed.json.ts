@@ -1,11 +1,11 @@
 import type { APIContext } from "astro";
+import { getFeedItems } from "../lib/feed";
 import {
   BLOG_DESCRIPTION,
   getSiteUrl,
   SITE_AUTHOR,
   SITE_TITLE,
-} from "../lib/blog";
-import { getFeedItems } from "../lib/feed";
+} from "../lib/site";
 
 /**
 Serves the `/feed.json` feed (JSON Feed 1.1), built from the same items as the RSS and Atom feeds.

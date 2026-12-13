@@ -3,13 +3,8 @@ import BackLink from "../../components/BackLink.astro";
 import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
-import {
-  BLOG_DESCRIPTION,
-  getBlogPosts,
-  getFeaturedPosts,
-  getUnfeaturedPosts,
-  SITE_TITLE,
-} from "../../lib/blog";
+import { BLOG_DESCRIPTION, SITE_TITLE } from "../../lib/site";
+import { getBlogPosts, getFeaturedPosts, getUnfeaturedPosts } from "../../lib/blog";
 
 const posts = await getBlogPosts();
 const featured = getFeaturedPosts(posts);

@@ -3,15 +3,11 @@ import { render } from "astro:content";
 import TagList from "../../components/TagList.astro";
 import BackLink from "../../components/BackLink.astro";
 import Layout from "../../layouts/Layout.astro";
-import {
-  computeReadingTime,
-  formatDate,
-  getAdjacentPosts,
-  getBlogPosts,
-  getPostSlug,
-  getTocHeadings,
-  SITE_TITLE,
-} from "../../lib/blog";
+import { SITE_TITLE } from "../../lib/site";
+import { formatDate } from "../../lib/dates";
+import { computeReadingTime } from "../../lib/markdown";
+import { getTocHeadings } from "../../lib/toc";
+import { getAdjacentPosts, getBlogPosts, getPostSlug } from "../../lib/blog";
 
 export async function getStaticPaths() {
   const posts = await getBlogPosts();
