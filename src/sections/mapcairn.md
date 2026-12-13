@@ -35,7 +35,7 @@ I also wanted to learn GIS properly, and building a toolkit forces that: to offe
 
 Most of the design follows from one choice: a layer is a definition written as data. One object says where the data comes from, how to colour it and what to say in its key and its card. The SDK draws it, builds the key, and checks it. To add a source of data, you write an object and no map code.
 
-The checking is where most of the care went. The validator is written by hand, so the core package has no dependencies. It rejects a URL that is not https, a template variable with nothing to fill it, and a style where colour is the only thing telling two categories apart. That last rule turns an accessibility guideline into a check the validator enforces.
+The checking is where most of the care went. The validator is written by hand, so the core package has no dependencies. It rejects a URL that is not https, a template variable with nothing to fill it, and a style where colour is the only thing telling two categories apart. That last rule turns an accessibility guideline into something the validator can fail.
 
 A list of definitions is treated as untrusted. One bad definition costs one layer, not the whole list: it is left out with the reasons, and when two share an id the first valid one wins. This matters because a host can load layers at runtime, and a typo in a config should not blank the map.
 
