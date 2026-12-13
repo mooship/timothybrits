@@ -425,7 +425,7 @@ export interface Scenery {
 const PROP_SCALE = 1.5;
 
 /** How high the balloon and the birds float above the model's floor. */
-const BALLOON_HEIGHT = 0.5;
+const BALLOON_HEIGHT = 0.38;
 const BIRD_HEIGHT = 0.42;
 
 /**

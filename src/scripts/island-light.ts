@@ -94,7 +94,7 @@ export function buildLighting(
       moon.intensity = 0.9 * night;
       sky.color.copy(skyDay).lerp(moonlight, night);
       sky.intensity = 0.45 + 0.65 * day.strength;
-      ambient.intensity = 0.2 + 0.15 * day.strength;
+      ambient.intensity = 0.26 + 0.2 * day.strength;
       lit.lamp.emissiveIntensity = 0.15 + 1.6 * night;
       lit.panes.emissiveIntensity = 0.7 * night;
       beacon.intensity = 0.05 * night;

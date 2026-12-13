@@ -90,7 +90,10 @@ describe("finding a place", () => {
   it("gives nothing when a kind has no room, and carries on with the rest", () => {
     expect(levelSpot(["harbour"], [5, 6], 0.03, [])).toBeUndefined();
     expect(jettySite([], [])).toBeUndefined();
-    expect(jettySite(["camp"], [])).toBeUndefined();
+    const everywhere: [number, number][] = [];
+    for (let x = -1; x <= 1; x += 0.05)
+      for (let y = -0.7; y <= 0.7; y += 0.05) everywhere.push([x, y]);
+    expect(jettySite(["harbour", "house"], everywhere)).toBeUndefined();
     const flag = { x: 0, y: 0, heading: 0 };
     expect(
       planScenery([

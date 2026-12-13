@@ -69,7 +69,7 @@ const MOUND = {
   x: 0.04,
   y: -0.06,
   radii: [0.8, 0.68],
-  height: 0.68,
+  height: 0.7,
   skirt: { height: 0.16, spread: 1.3 },
 } as const;
 
@@ -91,7 +91,7 @@ function moundHeight(x: number, y: number): number {
     (x - MOUND.x) / MOUND.radii[0],
     (y - MOUND.y) / MOUND.radii[1]
   );
-  const crown = MOUND.height * (1 - clamp01(reach) ** 2) ** 2;
+  const crown = MOUND.height * (1 - clamp01(reach) ** 2) ** 2.4;
   const skirt =
     MOUND.skirt.height * smooth(1 - clamp01(reach / MOUND.skirt.spread));
   return crown + skirt;
