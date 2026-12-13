@@ -1,3 +1,3 @@
-import { revealEmailLinks } from "../lib/email";
+import { revealEmailLinks } from "./email-links";
 
 revealEmailLinks(document);
