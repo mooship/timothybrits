@@ -1233,19 +1233,15 @@ test.describe("agent-readable copies", () => {
 test.describe("accessibility scans", () => {
   for (const colorScheme of ["light", "dark"] as const) {
     for (const width of [320, 1280]) {
-      test(`axe finds nothing in ${colorScheme} at ${width}px`, async ({
-        browser,
-      }) => {
-        const context = await browser.newContext({
-          colorScheme,
-          viewport: { width, height: 900 },
-        });
-        const page = await context.newPage();
+      test.describe(`${colorScheme} at ${width}px`, () => {
+        test.use({ colorScheme, viewport: { width, height: 900 } });
+
         for (const path of PAGES) {
-          await page.goto(path);
-          expect(await scan(page), path).toEqual([]);
+          test(`axe finds nothing on ${path}`, async ({ page }) => {
+            await page.goto(path);
+            expect(await scan(page), path).toEqual([]);
+          });
         }
-        await context.close();
       });
     }
   }
