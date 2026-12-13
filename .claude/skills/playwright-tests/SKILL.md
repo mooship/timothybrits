@@ -18,7 +18,7 @@ This skill is the repository layer on top of the procedure that Playwright ships
 
 These hold at every stage and override the Playwright procedure.
 
-- Plans go in `specs/<feature>.plan.md` (create the folder when there is a first plan). Tests go in `e2e/`; there is no seed file, so start a new spec from `import { expect, test } from "@playwright/test"` and a `page.goto("/")` and, to explore, run a short existing test under the debugger. Navigation, layout, scheme and axe regressions belong in `e2e/site.spec.ts`: extend it instead of duplicating a regression in a new file.
+- Plans go in `specs/<feature>.plan.md` (create the folder when there is a first plan). Tests go in `e2e/`; start a new spec from `import { expect, test } from "@playwright/test"` and a `page.goto("/")` and, to explore, run a short existing test under the debugger. Navigation, layout, scheme and axe regressions belong in `e2e/site.spec.ts`: extend it instead of duplicating a regression in a new file.
 - Import `test` and `expect` from `@playwright/test`, and `AxeBuilder` from `@axe-core/playwright` for accessibility scans (WCAG A and AA tags through 2.2, light and dark through the colour scheme setting, 320px and 1280px widths).
 - Locators: role and accessible name first, then test ids. Read the copy from `src/sections`, `src/content` and the components rather than guessing it. The site is English only; the themes are the two system colour schemes, so cover both when colour or contrast is involved.
 - Do not sleep. Wait on a locator or an `expect` assertion. Pages are static documents, so `page.goto` is enough before asserting.
