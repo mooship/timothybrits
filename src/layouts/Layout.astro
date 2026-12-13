@@ -148,8 +148,14 @@ const jsonLd = {
       from markdown and Astro components, with a few easter eggs.
       https://github.com/mooship/timothybrits
     -->
-    <Font cssVariable="--font-serif" preload={[{ weight: 400, style: "normal" }]} />
-    <Font cssVariable="--font-mono" />
+    <Font
+      cssVariable="--font-serif"
+      preload={[
+        { weight: 400, style: "normal" },
+        { weight: 500, style: "normal" },
+      ]}
+    />
+    <Font cssVariable="--font-mono" preload={[{ weight: 400, style: "normal" }]} />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
