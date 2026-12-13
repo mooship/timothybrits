@@ -21,7 +21,7 @@ Each role has a day and a night value in `tokens.css`; use the role, never a val
 - Structure: `--rule` for the heavy rules, `--hairline` for dividers between rows.
 - Accent: `--link`, `--signal` and `--pin` carry links, buttons, the focus ring and map pins; `--on-signal` is text on a `--signal` fill. `--accent-tint` and `--contour` are decoration only and never carry text.
 - Code: `--code-bg` and `--code-ink` stay one light surface in both schemes.
-- The flat island map: `--sea`, `--sea-line`, `--land-1` to `--land-9`, `--contour-ink`, with `--star-core` and `--star-rim` for the suns on the shelf and `--marker` for the house marker. Labels sit on paper plates, so no tint carries text.
+- The flat island map: `--sea`, `--sea-line`, `--land-1` to `--land-11`, `--contour-ink`, with `--star-core` and `--star-rim` for the suns on the shelf and `--marker` for the house marker. Labels sit on paper plates, so no tint carries text.
 - The raised island: `--shore-*` (water from shallows to deep), `--terrain-*` (ground from coast to summit), `--tree-*` and `--tuft-*`, `--model-*` (walls, washes, roof, stone, glass, lamp) and the light tokens. No text sits on these.
 - The star map egg: the `--star-sky`, `--star-line`, `--star-label` and `--star-planet*` tokens, a night sky in both schemes.
 

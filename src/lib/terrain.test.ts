@@ -122,7 +122,8 @@ describe("the terraces", () => {
     const gaps = LEVELS.slice(1).map((level, i) => level - LEVELS[i]);
     gaps.forEach((gap, i) => {
       expect(gap).toBeGreaterThan(0);
-      if (i > 0) expect(gap).toBeLessThanOrEqual(gaps[i - 1] as number);
+      if (i > 0)
+        expect(gap).toBeLessThanOrEqual((gaps[i - 1] as number) + 1e-9);
     });
     expect(gaps.at(-1)).toBeLessThan(gaps[0] as number);
   });

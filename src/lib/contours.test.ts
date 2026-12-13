@@ -125,7 +125,7 @@ describe("nestRings", () => {
   });
 
   it("finds the crater as a hole in the upper terraces and in no other", () => {
-    for (const [index, level] of LEVELS.entries()) {
+    for (const level of LEVELS) {
       const shapes = nestRings(traceContours(level, 90));
       const holes = shapes.flatMap(({ holes: inner }) => inner);
       const pits = holes.filter((ring) =>
@@ -134,7 +134,6 @@ describe("nestRings", () => {
       expect(pits.length > 0, `level ${level}`).toBe(
         heightAt(...SUMMIT) < level
       );
-      expect(index).toBeGreaterThanOrEqual(0);
     }
   });
 });

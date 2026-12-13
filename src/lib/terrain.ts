@@ -35,7 +35,7 @@ shrink on the cone's upper slope, so its steps are thin there and the
 silhouette reads as one smooth rise instead of a few tall tiers.
 */
 export const LEVELS = [
-  0, 0.12, 0.24, 0.36, 0.45, 0.54, 0.63, 0.71, 0.78,
+  0, 0.12, 0.24, 0.36, 0.44, 0.51, 0.57, 0.63, 0.68, 0.73, 0.77,
 ] as const;
 
 /** How thick the top terrace is: it ends this far above its level, below the rim. */

@@ -46,7 +46,7 @@ import {
   type LandmarkId,
   landmarkPoints,
 } from "../lib/landmarks";
-import { bowlAt, layerBase, layerThickness, rise } from "../lib/layers";
+import { bowlAt, layerBase, layerThickness, rise, topAt } from "../lib/layers";
 import {
   FIELD_HEIGHTS,
   GROWS_NEAR,
@@ -106,6 +106,8 @@ const TERRAIN_LAYERS = [
   "--terrain-6",
   "--terrain-7",
   "--terrain-8",
+  "--terrain-9",
+  "--terrain-10",
 ] as const satisfies OnePerLevel<typeof LEVELS>;
 
 const RAISE_MS = 1100;
@@ -451,7 +453,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const camera = new PerspectiveCamera(30, 1, 0.4, 12);
   camera.position.set(...CAMERA_START);
 
-  const sky = new HemisphereLight(0xffffff, token(stage, "--land-9"), 1.1);
+  const sky = new HemisphereLight(0xffffff, token(stage, "--land-11"), 1.1);
   scene.add(sky);
   const ambient = new AmbientLight(0xffffff, 0.35);
   scene.add(ambient);
@@ -692,9 +694,8 @@ export function raiseIsland(stage: HTMLElement): () => void {
     const field = fields.patches[index];
     if (field) plant(`field-${index}`, field, spot);
   });
-  const top = LEVELS.length;
   const floorTerrace = terraceAt(heightAt(...SUMMIT));
-  const bowlDepth = rise(top) - rise(floorTerrace);
+  const bowlDepth = rise(LEVELS.length) - rise(floorTerrace);
   const hollow = track(
     buildCrater(
       track(
@@ -880,7 +881,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
       projected
         .set(
           SUMMIT[0] + (lipRadius + 0.02) * Math.cos(angle),
-          rise(LEVELS.length) * eased,
+          topAt(LEVELS.length, eased),
           SUMMIT[1] + (lipRadius + 0.02) * Math.sin(angle)
         )
         .project(camera);
@@ -1004,7 +1005,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     layers.forEach((layer, index) => {
       layer.position.y = layerBase(index) * eased;
     });
-    // A layer's top face stands one layer above the layer's own height, which rises with `eased`.
+    // The streaks scale from the top of the lowest terrace, so on the thinner upper terraces they float a little above their tread until the rise ends.
     rock.streaks.scale.y = Math.max(eased, 1e-3);
     // The floor rides the top of its own terrace and the lip the top of the highest one.
     const { floorTop, lipRise } = bowlAt(floorTerrace, eased);

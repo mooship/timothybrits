@@ -51,13 +51,14 @@ describe("the model's layers", () => {
     }
   });
 
-  it("keep the dark rock streaks within one layer's thickness of the terraces they lie on during the rise", () => {
-    const slack = layerThickness(0);
+  it("keep the dark rock streaks within the gap between the thickest and thinnest layer of the terraces they lie on during the rise", () => {
+    const thicknesses = LEVELS.map((_, index) => layerThickness(index));
+    const slack = Math.max(...thicknesses) - Math.min(...thicknesses);
     for (const eased of STEPS) {
       for (let count = 1; count <= LEVELS.length; count++) {
         const streak = (rise(count) - rise(1)) * eased + rise(1);
         expect(Math.abs(streak - topAt(count, eased))).toBeLessThanOrEqual(
-          slack
+          slack + 1e-9
         );
       }
     }

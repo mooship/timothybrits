@@ -6,7 +6,7 @@ This is where the model's heights come from, so the layers, the crater and the
 things standing on them agree at every moment of the rise.
 */
 
-/** Island units of model height for each unit of terrain height. */
+/** Island units of model height for each unit of terrain height: a 0.12 step of terrain is 0.07 of model, as it was when every layer was one thickness. */
 export const RISE = 0.07 / 0.12;
 
 /** The model's height at the top of terrace `count`, where 1 is the coast's and 0 the sea. */
