@@ -142,22 +142,22 @@
     --creature-spout: #bcd6dc;
     --terrain-1: #b8b088;
     --terrain-2: #86a665;
-    --terrain-3: #639f5b;
-    --terrain-4: #58965a;
-    --terrain-5: #4f8d53;
-    --terrain-6: #47854f;
-    --terrain-7: #407d4c;
-    --terrain-8: #3c7d4d;
-    --terrain-9: #4a9060;
+    --terrain-3: #5a9656;
+    --terrain-4: #55945a;
+    --terrain-5: #509259;
+    --terrain-6: #4d935e;
+    --terrain-7: #4c9a66;
+    --terrain-8: #4fa26d;
+    --terrain-9: #64b883;
     --terrain-pan: #c4bd94;
     --terrain-field: #6e9448;
     --tree-trunk: #7a5b3c;
-    --tree-leaf: #3b8d55;
+    --tree-leaf: #368850;
     --tuft-leaf: #4f9d5a;
     --tree-frond: #4aa062;
     --tuft-bloom-1: #b85574;
     --tuft-bloom-2: #c9a63a;
-    --light-day: #b8c6f5;
+    --light-day: #c6d2fa;
     --light-sky: #9fb0e8;
     --model-wall: #e8e4d8;
     --model-wash-1: #d9bb74;
@@ -169,6 +169,6 @@
     --model-band: #c04a38;
     --model-lamp: #ffd27a;
     --light-horizon: #e8975c;
-    --light-night: #7f91c4;
+    --light-night: #9aaee6;
   }
 }

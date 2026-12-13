@@ -992,32 +992,41 @@ test.describe("the island", () => {
     ).toBeFocused(RENDER);
   });
 
-  test("raised, the labels stand clear of one another and stay links", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    await requireWebgl(page);
-    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
-    const stage = page.locator("[data-island-stage]");
-    await expect(stage).toHaveAttribute("data-raised", RENDER);
-    const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
-    expect(boxes).toHaveLength(LANDMARKS.length);
-    for (let a = 0; a < boxes.length; a++) {
-      for (let b = a + 1; b < boxes.length; b++) {
-        const one = boxes[a] as (typeof boxes)[number];
-        const two = boxes[b] as (typeof boxes)[number];
-        const apart =
-          one.right <= two.left ||
-          two.right <= one.left ||
-          one.bottom <= two.top ||
-          two.bottom <= one.top;
-        expect(apart, `plates ${a} and ${b} overlap`).toBe(true);
+  for (const width of [1440, 1280, 820, 390]) {
+    test(`raised at ${width}px, the labels keep a visible gap and stay links`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/");
+      await requireWebgl(page);
+      await page
+        .getByRole("button", { name: "Raise the island" })
+        .click(RENDER);
+      const stage = page.locator("[data-island-stage]");
+      await expect(stage).toHaveAttribute("data-raised", RENDER);
+      const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
+      expect(boxes).toHaveLength(LANDMARKS.length);
+      const GAP = 6;
+      for (let a = 0; a < boxes.length; a++) {
+        for (let b = a + 1; b < boxes.length; b++) {
+          const one = boxes[a] as (typeof boxes)[number];
+          const two = boxes[b] as (typeof boxes)[number];
+          const apart =
+            one.right + GAP <= two.left ||
+            two.right + GAP <= one.left ||
+            one.bottom + GAP <= two.top ||
+            two.bottom + GAP <= one.top;
+          expect(apart, `plates ${a} and ${b} are closer than ${GAP}px`).toBe(
+            true
+          );
+        }
       }
-    }
-    await expect(stage.getByRole("link", { name: /Star Wars/ })).toBeVisible();
-  });
+      await expect(
+        stage.getByRole("link", { name: /Star Wars/ })
+      ).toBeVisible();
+    });
+  }
 
   for (const width of [320, 390, 430]) {
     test(`raised at ${width}px, every label stays inside the canvas`, async ({
