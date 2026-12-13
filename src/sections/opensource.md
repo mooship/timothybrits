@@ -2,7 +2,7 @@
   <li class="app-card">
     <h3>MapCairn</h3>
     <p class="project-desc">
-      A map interface for MapLibre GL JS: search, measuring, drawing and layers in one <code>&lt;mapcairn-map&gt;</code> tag that works with any framework. No accounts or tracking.
+      A map interface for MapLibre GL JS: search, measuring, drawing and layers in one <code>&lt;mapcairn-map&gt;</code> tag that works with any framework.
     </p>
     <p class="app-actions">
       <a class="app-button" href="https://mapcairn.org">Open MapCairn</a>
