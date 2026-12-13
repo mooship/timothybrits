@@ -916,7 +916,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     if (loud && !reduceMotion) water.swell.offset.set(now * 2e-5, now * 1.3e-5);
     let swimming = false;
     if (plan) {
-      const seconds = (now - swimStart) / 1000;
+      const seconds = (performance.now() - swimStart) / 1000;
       swimming = seconds < (reduceMotion ? STILL_SECONDS : SURFACING.seconds);
       if (swimming)
         swimmer.pose(reduceMotion ? stillPose(plan) : whalePose(plan, seconds));
