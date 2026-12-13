@@ -275,7 +275,7 @@ export function buildPatches(
   return { patches, dispose: () => geometry.dispose() };
 }
 
-/** The hollow at the top of the cone: a low rim of rock round a dark floor. */
+/** The hollow at the top of the cone: a low rim of rock with a dark floor set on it. */
 export function buildCrater(
   rim: Material,
   floor: Material
