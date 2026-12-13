@@ -3,7 +3,7 @@ I'm a full-stack developer in Pretoria, and I work remotely. By day I build GIS 
 ## Open source
 
 - [MapCairn](/projects/mapcairn) is an open-source map interface for MapLibre GL JS: search, measuring, drawing, a layers panel and keyboard support in one `<mapcairn-map>` tag that works with any framework.
-- [geolint](/projects/geolint) is a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation passes. Apache-2.0, on npm.
+- [geolint](/projects/geolint) is a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation lets through. Apache-2.0, on npm.
 
 I'm looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
 
