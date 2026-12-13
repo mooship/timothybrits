@@ -788,6 +788,7 @@ test.describe("the island", () => {
     await expect(
       page.getByRole("list", { name: "Places on the map" })
     ).toBeHidden();
+    await page.getByText("Browse as a list").click();
     await expect(
       page
         .getByRole("list", { name: "Every place, with what is there" })

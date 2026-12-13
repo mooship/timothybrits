@@ -18,9 +18,9 @@ map and the list under it work without scripts. With scripts, a button raises
 the island in 3D.
 
 The list is folded into a "Browse as a list" disclosure, a native
-<details>, so it works by keyboard, screen reader and without scripts. The
-plates link every place without scripts too, so the list can start closed;
-under 310px, where the plates are hidden, src/scripts/island.ts opens it.
+<details>, so it works by keyboard, screen reader and without scripts. It
+starts closed at every width, even under 310px where the plates are hidden,
+because opening it with a script would push the rest of the page down.
 
 The plates and the list both link every place. The plates are the map's own
 labels, so a keyboard user can tour the map in its drawn order and a sighted
