@@ -65,7 +65,7 @@ e2e/                Playwright seed, site checks and axe scans
 
 The look is in [DESIGN.md](DESIGN.md), and `.claude/skills/restyle/SKILL.md` lists the steps to change it. Colours and spacing are custom properties in `src/styles/tokens.css`, in a day set and a night set that switches on `prefers-color-scheme`. Element rules live in `base.css` and `typography.css`; the header, footer, buttons and cards are in `shell.css`. The shell is `src/layouts/Layout.astro`.
 
-Type is Newsreader for reading and headings and JetBrains Mono for coordinates, labels and code, served from the `@fontsource/newsreader` and `@fontsource/jetbrains-mono` packages through Astro's font API (`fontProviders.local()`), which injects the declarations at build time without the network. Print is always black on white.
+The typefaces (named in DESIGN.md) are served from `@fontsource` packages through Astro's font API (`fontProviders.local()`), which injects the declarations at build time without the network. Print is always black on white.
 
 ### Accessibility
 
@@ -79,7 +79,7 @@ Every page is a plain document: real headings, lists and links, a skip link, a 3
 - Vitest with happy-dom
 - A Lefthook pre-commit hook that formats and lints staged files (`pnpm install` sets it up); unit tests run separately and in CI
 - `@astrojs/sitemap` and `astro-pagefind` for the sitemap and search
-- Share images drawn with `satori` and `sharp` in the site's own Newsreader
+- Share images drawn with `satori` and `sharp` in the site's own typeface
 - RSS, Atom and JSON feeds
 - Cloudflare Workers through `@astrojs/cloudflare`. `public/_headers` sets a strict CSP and cache rules for that host, so any new external script, font, image or API call needs an entry there too.
 
