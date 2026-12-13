@@ -1,9 +1,15 @@
 import type { Point } from "./geometry";
-import { HALF_STEP, heightAt, ISLAND_DEPTH, LEVELS } from "./terrain";
+import {
+  HALF_STEP,
+  heightAt,
+  ISLAND_DEPTH,
+  ISLAND_WIDTH,
+  LEVELS,
+} from "./terrain";
 
 /** Pixels per island unit in the map's viewBox. */
 export const MAP_SCALE = 400;
-export const MAP_WIDTH = 2 * MAP_SCALE;
+export const MAP_WIDTH = ISLAND_WIDTH * MAP_SCALE;
 export const MAP_HEIGHT = 2 * ISLAND_DEPTH * MAP_SCALE;
 
 /** Thin contours between the filled bands. */
@@ -11,7 +17,7 @@ export const MINOR_LEVELS = LEVELS.slice(1).map((level) => level - HALF_STEP);
 
 /** Island units to map pixels. */
 export function toMap([x, y]: Point): Point {
-  return [(x + 1) * MAP_SCALE, (y + ISLAND_DEPTH) * MAP_SCALE];
+  return [(x + ISLAND_WIDTH / 2) * MAP_SCALE, (y + ISLAND_DEPTH) * MAP_SCALE];
 }
 
 /**
@@ -41,8 +47,8 @@ height field drops below sea level at the edges.
 */
 export function traceContours(level: number, columns = 80): Point[][] {
   const rows = Math.round(columns * ISLAND_DEPTH);
-  const step = 2 / columns;
-  const x = (i: number) => -1 + i * step;
+  const step = ISLAND_WIDTH / columns;
+  const x = (i: number) => -ISLAND_WIDTH / 2 + i * step;
   const y = (j: number) => -ISLAND_DEPTH + j * step;
   const values: number[][] = [];
   for (let j = 0; j <= rows; j++) {

@@ -30,7 +30,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "../lib/coast";
 import type { Point } from "../lib/geometry";
 import type { Pose } from "../lib/surfacing";
-import { ISLAND_DEPTH } from "../lib/terrain";
+import { BOARD } from "../lib/terrain";
 
 function canvas(size: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const element = document.createElement("canvas");
@@ -143,8 +143,7 @@ export function buildWater(colours: WaterColours): {
   lap(seconds: number): void;
   glint(on: boolean): void;
 } {
-  const width = 2.08;
-  const depth = 2 * ISLAND_DEPTH + 0.08;
+  const { width, depth } = BOARD;
   const geometry = new PlaneGeometry(width, depth).rotateX(-Math.PI / 2);
   const shore = seaShore(width, depth);
   const swell = swellNormals();

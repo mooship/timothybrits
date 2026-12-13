@@ -56,9 +56,10 @@ import {
   whalePose,
 } from "../lib/surfacing";
 import {
+  BOARD,
   heightAt,
-  ISLAND_DEPTH,
   LEVELS,
+  onBoard,
   SUMMIT,
   terraceAt,
 } from "../lib/terrain";
@@ -101,6 +102,8 @@ const AUTO_ROTATE_MS = 15000;
 const CAMERA_START: Vec3 = [0.2, 1.55, 2.05];
 /** The low sun sits where, from the starting view, it glints off the open water at the back left. */
 const BACKLIGHT = sunFor(CAMERA_START, [-0.5, -0.35]);
+/** The lens flare stays this far inside the board's edge. */
+const GLINT_INSET = 0.02;
 const TREES = 5;
 const TUFTS = 16;
 const PANS = 3;
@@ -463,7 +466,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   };
 
   const board = new Mesh(
-    track(new BoxGeometry(2.08, 0.04, 2 * ISLAND_DEPTH + 0.08)),
+    track(new BoxGeometry(BOARD.width, 0.04, BOARD.depth)),
     track(
       new MeshStandardMaterial({
         color: token(stage, "--shore-deep"),
@@ -946,8 +949,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     flare.visible =
       loud &&
       glint !== null &&
-      Math.abs(glint[0]) < 1.02 &&
-      Math.abs(glint[1]) < ISLAND_DEPTH + 0.02 &&
+      onBoard(glint, GLINT_INSET) &&
       heightAt(glint[0], glint[1]) < -0.02;
     if (glint) flare.position.set(glint[0], 0.005, glint[1]);
     if (composer) composer.render();

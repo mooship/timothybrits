@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LAP, SHORE_BANDS, SHORE_REACH, shoreDistances } from "./coast";
-import { heightAt } from "./terrain";
+import { BOARD, heightAt } from "./terrain";
 
 describe("shoreDistances", () => {
-  const width = 2.08;
-  const depth = 1.48;
+  const { width, depth } = BOARD;
   const columns = 640;
   const rows = 456;
   const distances = shoreDistances(columns, rows, width, depth);

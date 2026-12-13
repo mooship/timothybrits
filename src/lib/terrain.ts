@@ -12,6 +12,22 @@ import type { Point } from "./geometry";
 import { LANDMARKS } from "./landmarks";
 
 export const ISLAND_DEPTH = 0.7;
+export const ISLAND_WIDTH = 2;
+
+/** The sea the island sits in, a little larger than the island on every side. */
+const BOARD_MARGIN = 0.04;
+export const BOARD = {
+  width: ISLAND_WIDTH + 2 * BOARD_MARGIN,
+  depth: 2 * ISLAND_DEPTH + 2 * BOARD_MARGIN,
+} as const;
+
+/** Whether a point on the sea's plane lies on the board, at least `inset` inside its edge. */
+export function onBoard([x, z]: Point, inset = 0): boolean {
+  return (
+    Math.abs(x) < BOARD.width / 2 - inset &&
+    Math.abs(z) < BOARD.depth / 2 - inset
+  );
+}
 
 /** Contour levels, from the coastline up. Each one is a filled band. */
 export const LEVELS = [0, 0.12, 0.24, 0.36, 0.48, 0.6, 0.72] as const;
@@ -95,7 +111,10 @@ function rawHeight(x: number, y: number): number {
   }
   h += (valueNoise(x * 5 + 10, y * 5 + 10) - 0.5) * 2 * ROUGHNESS;
   h += (valueNoise(x * 13 + 3, y * 13 + 7) - 0.5) * ROUGHNESS;
-  const edge = Math.max(Math.abs(x), Math.abs(y) / ISLAND_DEPTH);
+  const edge = Math.max(
+    Math.abs(x) / (ISLAND_WIDTH / 2),
+    Math.abs(y) / ISLAND_DEPTH
+  );
   if (edge > 0.9) h -= (edge - 0.9) * 4;
   return h;
 }

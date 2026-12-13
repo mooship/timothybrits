@@ -1,6 +1,6 @@
 import type { Point } from "./geometry";
 import { LANDMARKS } from "./landmarks";
-import { heightAt } from "./terrain";
+import { heightAt, ISLAND_DEPTH, ISLAND_WIDTH } from "./terrain";
 
 /** Trees grow from just above the waterline to the lower slopes. */
 export const TREE_HEIGHTS = [0.03, 0.2] as const;
@@ -40,8 +40,8 @@ export function scatterSpots(
   const reach = (x: number, y: number) =>
     Math.min(...near.map(([nx, ny]) => Math.hypot(x - nx, y - ny)));
   const candidates: { spot: Point; distance: number }[] = [];
-  for (let x = -1; x <= 1; x += STEP) {
-    for (let y = -0.7; y <= 0.7; y += STEP) {
+  for (let x = -ISLAND_WIDTH / 2; x <= ISLAND_WIDTH / 2; x += STEP) {
+    for (let y = -ISLAND_DEPTH; y <= ISLAND_DEPTH; y += STEP) {
       const distance = reach(x, y);
       if (distance > TREE_REACH) continue;
       const height = heightAt(x, y);

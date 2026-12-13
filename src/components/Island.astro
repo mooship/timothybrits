@@ -37,6 +37,13 @@ const coast = bands[0]?.d ?? "";
 const upper = bands.slice(1).map(({ d }, index) => ({ d, id: `island-band-${index + 2}` }));
 
 const COLUMNS = "ABCDEFGH";
+const ROWS = 6;
+// The grid's cells. A row is drawn to one decimal, as the page always has.
+const CELL = [
+  MAP_WIDTH / COLUMNS.length,
+  Math.round((MAP_HEIGHT / ROWS) * 10) / 10,
+] as const;
+const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
 const places = LANDMARKS.map((landmark) => {
   const [mx, my] = toMap([landmark.x, landmark.y]);
   return {
@@ -73,11 +80,11 @@ const places = LANDMARKS.map((landmark) => {
         </defs>
         <rect class="sea" width={MAP_WIDTH} height={MAP_HEIGHT} />
         <g class="graticule">
-          {[1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <path d={`M${i * 100} 0V${MAP_HEIGHT}`} />
+          {count(COLUMNS.length - 1).map((i) => (
+            <path d={`M${i * CELL[0]} 0V${MAP_HEIGHT}`} />
           ))}
-          {[1, 2, 3, 4, 5].map((i) => (
-            <path d={`M0 ${i * 93.3}H${MAP_WIDTH}`} />
+          {count(ROWS - 1).map((i) => (
+            <path d={`M0 ${i * CELL[1]}H${MAP_WIDTH}`} />
           ))}
         </g>
         {depths.map(({ d }) => (
@@ -126,10 +133,10 @@ const places = LANDMARKS.map((landmark) => {
 
         <g class="grid-labels">
           {[...COLUMNS].map((letter, i) => (
-            <text x={i * 100 + 50} y="16">{letter}</text>
+            <text x={i * CELL[0] + CELL[0] / 2} y="16">{letter}</text>
           ))}
-          {[1, 2, 3, 4, 5, 6].map((n, i) => (
-            <text x="12" y={i * 93.3 + 50}>{n}</text>
+          {count(ROWS).map((n, i) => (
+            <text x="12" y={i * CELL[1] + 50}>{n}</text>
           ))}
         </g>
 
