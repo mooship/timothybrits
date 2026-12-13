@@ -16,7 +16,9 @@ I think about Liu Cixin's Three-Body trilogy every day. I'm partway through the 
 
 Beside it on the shelf sits *The Expanse*. It looks like a future that could be ours, for better or worse. I like the idea of a unified Earth, and humanity spread across the whole solar system is a future I'd happily sign up for. It has some properly strong women too, in the lead and right through the supporting cast.
 
-Then there's *Altered Carbon*, where a mind can be stored and moved into a new body.
+Then there's *Altered Carbon*, in the books and the show. Your mind is kept on a small device called a stack, and if your body dies the stack can be put into a new one. They call the bodies sleeves.
+
+It makes me think about what being alive or dead means when death isn't always the end. In that world only losing the stack is final, and they call that Real Death. It also makes me ask what makes you you. If you wake up in a new sleeve with a different face and a different build, are you still the same person? I think I'd feel like me, but I'm not sure that settles it.
 
 <div class="three-body no-print" data-three-body>
 <figure>
