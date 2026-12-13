@@ -1,6 +1,6 @@
 # Timothy Brits
 
-My personal site and blog, laid out like a survey sheet and called Datum, after the fixed reference point every measurement on a map is taken from. Warm paper by day, a deep ink chart by night (it follows your system setting), one jacaranda-violet accent, an island map of the site with an optional 3D view, numbered sheets and coordinates in the margin. It reads fine with no JavaScript at all. It's built with Astro, TypeScript 7 and plain CSS, with tags, full-text search, three feeds and generated share images.
+My personal site and blog, with an island map of the site and an optional 3D view, in a light and a dark scheme that follow your system setting. The look is described in [DESIGN.md](DESIGN.md). It reads fine with no JavaScript at all. It's built with Astro, TypeScript 7 and plain CSS, with tags, full-text search, three feeds and generated share images.
 
 ## Running it
 
@@ -63,7 +63,7 @@ e2e/                Playwright seed, site checks and axe scans
 
 ### Styles
 
-Colours and spacing are custom properties in `src/styles/tokens.css`, in a day set and a night set that switches on `prefers-color-scheme`. Element rules live in `base.css` and `typography.css`; the header, footer, buttons and cards are in `shell.css`. The shell is `src/layouts/Layout.astro`.
+The look is in [DESIGN.md](DESIGN.md), and `.claude/skills/restyle/SKILL.md` lists the steps to change it. Colours and spacing are custom properties in `src/styles/tokens.css`, in a day set and a night set that switches on `prefers-color-scheme`. Element rules live in `base.css` and `typography.css`; the header, footer, buttons and cards are in `shell.css`. The shell is `src/layouts/Layout.astro`.
 
 Type is Newsreader for reading and headings and JetBrains Mono for coordinates, labels and code, served from the `@fontsource/newsreader` and `@fontsource/jetbrains-mono` packages through Astro's font API (`fontProviders.local()`), which injects the declarations at build time without the network. Print is always black on white.
 
