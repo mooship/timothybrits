@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   accelerations,
+  adaptiveStep,
   advance,
   type Body,
   centreOfMass,
@@ -8,7 +9,9 @@ import {
   energy,
   escaped,
   recentre,
+  type State,
   seededRandom,
+  start,
   startingBodies,
   step,
   trace,
@@ -94,10 +97,35 @@ describe("accelerations", () => {
   });
 });
 
+/** Runs `count` of the given steps from a start and returns the bodies. */
+const run = (
+  bodies: readonly Body[],
+  count: number,
+  dt: number,
+  softening: number,
+  advanceBy: (state: State, dt: number, softening: number) => State = step
+) => {
+  let state = start(bodies, softening);
+  for (let i = 0; i < count; i++) state = advanceBy(state, dt, softening);
+  return state.bodies;
+};
+
+const relativeDrift = (bodies: readonly Body[], first: number) =>
+  Math.abs((energy(bodies, DEFAULTS.softening) - first) / first);
+
+describe("start", () => {
+  it("holds the bodies with the pull on each", () => {
+    const state = start(FIGURE_EIGHT, 0.05);
+    expect(state.bodies).toBe(FIGURE_EIGHT);
+    expect(state.pull).toEqual(accelerations(FIGURE_EIGHT, 0.05));
+  });
+});
+
 describe("step", () => {
   it("moves a lone body in a straight line", () => {
-    const [body] = step(
+    const [body] = run(
       [{ mass: 1, position: [1, 2, 3], velocity: [0.5, -1, 2] }],
+      1,
       0.1,
       0
     );
@@ -107,18 +135,26 @@ describe("step", () => {
     expect(body?.velocity).toEqual([0.5, -1, 2]);
   });
 
-  it("leaves the bodies it was given untouched", () => {
-    const before = JSON.stringify(FIGURE_EIGHT);
-    step(FIGURE_EIGHT, 0.01, 0);
-    expect(JSON.stringify(FIGURE_EIGHT)).toBe(before);
+  it("leaves the state it was given untouched", () => {
+    const state = start(FIGURE_EIGHT, 0);
+    const before = JSON.stringify(state);
+    step(state, 0.01, 0);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it("carries the new pull, so the next step need not work it out again", () => {
+    const next = step(start(FIGURE_EIGHT, 0.05), 0.01, 0.05);
+    expect(next.pull).toEqual(accelerations(next.bodies, 0.05));
   });
 
   it("brings the figure eight back to where it started after one period", () => {
     const dt = 0.001;
-    let bodies: readonly Body[] = FIGURE_EIGHT;
-    for (let i = 0; i < Math.round(FIGURE_EIGHT_PERIOD / dt); i++) {
-      bodies = step(bodies, dt, 0);
-    }
+    const bodies = run(
+      FIGURE_EIGHT,
+      Math.round(FIGURE_EIGHT_PERIOD / dt),
+      dt,
+      0
+    );
     bodies.forEach((body, index) => {
       expect(
         distance(body.position, at(FIGURE_EIGHT, index).position)
@@ -127,15 +163,69 @@ describe("step", () => {
   });
 
   it("holds the energy steady, as a symplectic integrator should", () => {
-    const start = energy(FIGURE_EIGHT, DEFAULTS.softening);
-    let bodies: readonly Body[] = FIGURE_EIGHT;
-    for (let i = 0; i < 3000; i++) {
-      bodies = step(bodies, DEFAULTS.dt, DEFAULTS.softening);
-    }
-    const drift = Math.abs(
-      (energy(bodies, DEFAULTS.softening) - start) / start
+    const first = energy(FIGURE_EIGHT, DEFAULTS.softening);
+    const bodies = run(FIGURE_EIGHT, 12_000, DEFAULTS.dt, DEFAULTS.softening);
+    expect(relativeDrift(bodies, first)).toBeLessThan(1e-4);
+  });
+
+  it("conserves momentum and angular momentum", () => {
+    const bodies = run(
+      startingBodies(seededRandom(4)),
+      5000,
+      DEFAULTS.dt,
+      DEFAULTS.softening
     );
-    expect(drift).toBeLessThan(1e-4);
+    const first = startingBodies(seededRandom(4));
+    const momentum = (set: readonly Body[]) =>
+      set.reduce(
+        (sum, body) => [
+          sum[0] + body.mass * body.velocity[0],
+          sum[1] + body.mass * body.velocity[1],
+          sum[2] + body.mass * body.velocity[2],
+        ],
+        [0, 0, 0]
+      );
+    const spin = (set: readonly Body[]) =>
+      set.reduce(
+        (sum, { mass, position: p, velocity: v }) => [
+          sum[0] + mass * (p[1] * v[2] - p[2] * v[1]),
+          sum[1] + mass * (p[2] * v[0] - p[0] * v[2]),
+          sum[2] + mass * (p[0] * v[1] - p[1] * v[0]),
+        ],
+        [0, 0, 0]
+      );
+    for (const axis of [0, 1, 2] as const) {
+      expect(momentum(bodies)[axis]).toBeCloseTo(0, 10);
+      expect(spin(bodies)[axis]).toBeCloseTo(spin(first)[axis] ?? 0, 10);
+    }
+  });
+});
+
+describe("adaptiveStep", () => {
+  const pair = (gap: number): Body[] => [
+    { mass: 1, position: [0, 0, 0], velocity: [0, 0, 0] },
+    { mass: 1, position: [gap, 0, 0], velocity: [0, 0, 0] },
+  ];
+
+  it("takes one plain step while the suns are far apart", () => {
+    const far = pair(2);
+    expect(adaptiveStep(start(far, 0.05), 0.0005, 0.05)).toEqual(
+      step(start(far, 0.05), 0.0005, 0.05)
+    );
+  });
+
+  it("splits the step in equal parts when a pair is close", () => {
+    const close = pair(0);
+    expect(adaptiveStep(start(close, 0.05), 0.0005, 0.05).bodies).toEqual(
+      run(close, 4, 0.0005 / 4, 0.05)
+    );
+  });
+
+  it("stops splitting at a limit, so a very close pass stays cheap", () => {
+    const touching = pair(0);
+    expect(adaptiveStep(start(touching, 0.001), 0.0005, 0.001).bodies).toEqual(
+      run(touching, 64, 0.0005 / 64, 0.001)
+    );
   });
 });
 
@@ -260,12 +350,27 @@ describe("advance", () => {
   it("takes the given number of steps", () => {
     const random = seededRandom(5);
     const result = advance(FIGURE_EIGHT, 4, DEFAULTS, random);
-    let expected: readonly Body[] = FIGURE_EIGHT;
-    for (let i = 0; i < 4; i++) {
-      expected = step(expected, DEFAULTS.dt, DEFAULTS.softening);
-    }
+    const expected = run(
+      FIGURE_EIGHT,
+      4,
+      DEFAULTS.dt,
+      DEFAULTS.softening,
+      adaptiveStep
+    );
     expect(result.reset).toBe(false);
     expect(result.bodies).toEqual(expected);
+  });
+
+  it("keeps the energy within 0.3% over 10 time units from a start that drifted 19% with a fixed step of 0.002", () => {
+    const bodies = startingBodies(seededRandom(32));
+    const first = energy(bodies, DEFAULTS.softening);
+    let state = start(bodies, DEFAULTS.softening);
+    let worst = 0;
+    for (let i = 0; i < 10 / DEFAULTS.dt; i++) {
+      state = adaptiveStep(state, DEFAULTS.dt, DEFAULTS.softening);
+      worst = Math.max(worst, relativeDrift(state.bodies, first));
+    }
+    expect(worst).toBeLessThan(0.003);
   });
 
   it("starts again with new suns when one is flung too far to watch", () => {

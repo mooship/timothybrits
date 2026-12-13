@@ -13,7 +13,7 @@ export interface Body {
 }
 
 export interface Options {
-  /** Time step of one integration step. */
+  /** Simulation time of one step, which a close pass splits into substeps. */
   readonly dt: number;
   /** Gravitational softening length, so a close pass can't fling a sun to infinity in one step. */
   readonly softening: number;
@@ -21,7 +21,7 @@ export interface Options {
   readonly limit: number;
 }
 
-export const DEFAULTS: Options = { dt: 0.002, softening: 0.05, limit: 4 };
+export const DEFAULTS: Options = { dt: 0.0005, softening: 0.05, limit: 4 };
 
 const add = (a: Vec3, b: Vec3, scale = 1): Vec3 => [
   a[0] + b[0] * scale,
@@ -59,26 +59,85 @@ export function accelerations(
   return result;
 }
 
+/** The bodies with the pull on each, so a step never works the pull out twice. */
+export interface State {
+  readonly bodies: readonly Body[];
+  readonly pull: readonly Vec3[];
+}
+
+export function start(bodies: readonly Body[], softening: number): State {
+  return { bodies, pull: accelerations(bodies, softening) };
+}
+
 /**
 One velocity Verlet step: half a kick, a drift, then the other half kick with
 the new pull. It is symplectic, so the energy wobbles but does not drift away
-the way it does with a plain Euler step.
+the way it does with a plain Euler step. The new pull ends the step and starts
+the next one, so each step works it out once.
 */
-export function step(
-  bodies: readonly Body[],
-  dt: number,
-  softening: number
-): Body[] {
-  const before = accelerations(bodies, softening);
-  const drifted = bodies.map((body, i) => {
-    const half = add(body.velocity, before[i] as Vec3, dt / 2);
+export function step(state: State, dt: number, softening: number): State {
+  const drifted = state.bodies.map((body, i) => {
+    const half = add(body.velocity, state.pull[i] as Vec3, dt / 2);
     return { ...body, velocity: half, position: add(body.position, half, dt) };
   });
-  const after = accelerations(drifted, softening);
-  return drifted.map((body, i) => ({
-    ...body,
-    velocity: add(body.velocity, after[i] as Vec3, dt / 2),
-  }));
+  const pull = accelerations(drifted, softening);
+  return {
+    pull,
+    bodies: drifted.map((body, i) => ({
+      ...body,
+      velocity: add(body.velocity, pull[i] as Vec3, dt / 2),
+    })),
+  };
+}
+
+/** The most substeps one step is split into, which bounds the cost of a close pass. */
+const MAX_SUBSTEPS = 64;
+/** Each substep covers at most this fraction of the quickest pair's fall time. */
+const FRACTION = 0.02;
+
+/**
+The shortest time in which a pair could fall together, the softened distance
+cubed over the pair's mass, square rooted. A fixed step has to be short enough
+for the closest pass of the run; this lets it follow the pass instead.
+*/
+function fallTime(bodies: readonly Body[], softening: number): number {
+  let shortest = Number.POSITIVE_INFINITY;
+  bodies.forEach((a, i) => {
+    for (let j = i + 1; j < bodies.length; j++) {
+      const b = bodies[j] as Body;
+      const d2 =
+        (b.position[0] - a.position[0]) ** 2 +
+        (b.position[1] - a.position[1]) ** 2 +
+        (b.position[2] - a.position[2]) ** 2 +
+        softening * softening;
+      shortest = Math.min(shortest, (d2 * Math.sqrt(d2)) / (a.mass + b.mass));
+    }
+  });
+  return Math.sqrt(shortest);
+}
+
+/**
+One `dt` of simulation time, split into 1, 2, 4 ... equal velocity Verlet
+substeps by how close the quickest pair is when it starts. The substeps always
+add up to `dt`, so playback keeps its speed whatever the suns do. A full
+time-transformed leapfrog would also stay symplectic through the change of
+step, but needs an extra clock and a second kick to remain reversible. Here
+each substep is plain Verlet and the step size changes only between whole
+steps, which keeps the energy error small in practice for far less code.
+*/
+export function adaptiveStep(
+  state: State,
+  dt: number,
+  softening: number
+): State {
+  const wanted = dt / (FRACTION * fallTime(state.bodies, softening));
+  let count = 1;
+  while (count < wanted && count < MAX_SUBSTEPS) count *= 2;
+  let current = state;
+  for (let i = 0; i < count; i++) {
+    current = step(current, dt / count, softening);
+  }
+  return current;
 }
 
 const kinetic = (bodies: readonly Body[]) =>
@@ -184,7 +243,7 @@ export function startingBodies(random: () => number): Body[] {
 }
 
 /**
-Takes `steps` steps. When a sun has been flung too far to watch, it starts
+Takes `steps` steps of `options.dt` each. When a sun has been flung too far to watch, it starts
 again from new suns drawn with `random` and says so, so the drawing can clear
 its trails.
 */
@@ -194,14 +253,14 @@ export function advance(
   options: Options,
   random: () => number
 ): { bodies: readonly Body[]; reset: boolean } {
-  let current = bodies;
+  let current = start(bodies, options.softening);
   for (let i = 0; i < steps; i++) {
-    current = step(current, options.dt, options.softening);
-    if (escaped(current, options.limit)) {
+    current = adaptiveStep(current, options.dt, options.softening);
+    if (escaped(current.bodies, options.limit)) {
       return { bodies: startingBodies(random), reset: true };
     }
   }
-  return { bodies: current, reset: false };
+  return { bodies: current.bodies, reset: false };
 }
 
 /** Every position of every body over `steps` steps, the start included, stopping early if one escapes. */
@@ -211,11 +270,11 @@ export function trace(
   options: Options
 ): Vec3[][] {
   const paths = bodies.map((body) => [body.position]);
-  let current = bodies;
+  let current = start(bodies, options.softening);
   for (let i = 0; i < steps; i++) {
-    current = step(current, options.dt, options.softening);
-    if (escaped(current, options.limit)) break;
-    current.forEach((body, index) => {
+    current = adaptiveStep(current, options.dt, options.softening);
+    if (escaped(current.bodies, options.limit)) break;
+    current.bodies.forEach((body, index) => {
       (paths[index] as Vec3[]).push(body.position);
     });
   }
