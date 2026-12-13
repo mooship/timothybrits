@@ -114,8 +114,9 @@ describe("openWater", () => {
     }
   });
 
+  // The search grid starts at the front line itself, so a spot may sit exactly on it.
   it("keeps to the front of the island, where the first view looks", () => {
-    for (const [, z] of spots) expect(z).toBeGreaterThan(-0.2);
+    for (const [, z] of spots) expect(z).toBeGreaterThanOrEqual(-0.2);
   });
 
   it("is built once", () => {

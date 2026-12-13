@@ -2,7 +2,7 @@
 /* Contrast is asserted, not documented here: src/lib/contrast.test.ts holds the text, link, button and focus-ring ratios on both surfaces, and src/lib/code-theme.test.ts holds the syntax colours, which sit on one light surface (--code-bg) in both schemes. A colour change that breaks either fails a test. */
 /* The island map: sea, seven land tints from the coast to the summit, brown contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
-/* The raised 3D island is a lit model: --shore-* run from the shallows to the deep water, --terrain-1 to --terrain-6 from the coast to the summit, --terrain-pan is the pale flat of the coast, --terrain-field the small fields and --terrain-hollow the floor of the crater, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-leaf and --tuft-leaf colour the sparse trees and scrub, and the small models are whitewash (--model-wall) and three pastel washes, terracotta, dark stone and glass. Its light follows the sun over Pretoria: --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
+/* The raised 3D island is a lit model: --shore-* run from the shallows to the deep water, --terrain-1 to --terrain-6 from the coast to the summit, --terrain-pan is the pale flat of the coast, --terrain-field the small fields and --terrain-hollow the floor of the crater, --terrain-rim the pale lip round it, --terrain-flow the dark streaks of rock down one flank, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-leaf and --tuft-leaf colour the sparse trees and scrub, and the small models are whitewash (--model-wall) and three pastel washes, terracotta, dark stone and glass. Its light follows the sun over Pretoria: --light-horizon warms sunrise and sunset, --light-night lights the night and --model-lamp is the lit lighthouse, campfire and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -45,11 +45,13 @@
   --terrain-2: #d3a965;
   --terrain-3: #b98342;
   --terrain-4: #8e5a3b;
-  --terrain-5: #725c4c;
-  --terrain-6: #54443b;
+  --terrain-5: #7a6454;
+  --terrain-6: #5f4e44;
   --terrain-pan: #bcd8d6;
   --terrain-field: #b3924f;
   --terrain-hollow: #1f1b1a;
+  --terrain-rim: #cdb994;
+  --terrain-flow: #66503f;
   --tree-trunk: #6f5236;
   --tree-leaf: #6f7440;
   --tuft-leaf: #96914f;
@@ -139,6 +141,8 @@
     --terrain-pan: #4f7478;
     --terrain-field: #6f5a32;
     --terrain-hollow: #141212;
+    --terrain-rim: #8d7e68;
+    --terrain-flow: #3a2d26;
     --tree-trunk: #54402c;
     --tree-leaf: #475030;
     --tuft-leaf: #66683c;
