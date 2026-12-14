@@ -591,9 +591,22 @@ const places = LANDMARKS.map((landmark) => {
   (data-behind) keeps its full contrast and shows it with a dashed stalk and a
   hollow dot instead.
   */
+  @property --stalk {
+    syntax: "<length>";
+    inherits: true;
+    initial-value: 12px;
+  }
+
   .island-stage[data-raised] .island-labels li {
     --stalk: 12px;
     --shift: 0px;
+    transition: --stalk 0.25s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .island-stage[data-raised] .island-labels li {
+      transition: none;
+    }
   }
 
   .island-stage[data-raised] .island-labels li::before,

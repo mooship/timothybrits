@@ -139,14 +139,25 @@ function windmill(kit: Kit, track: Track): { mill: Group; sails: Group } {
     track
   );
   const arms: Part[] = [];
+  /** A spot given in the sails' own frame, turned about the hub by `turn`. `put` turns a part about its own centre, so each part has to be moved round the hub to match. */
+  const about = (x: number, y: number, z: number, turn: number) =>
+    [
+      x * Math.cos(turn) - y * Math.sin(turn),
+      x * Math.sin(turn) + y * Math.cos(turn),
+      z,
+    ] as const;
   for (let i = 0; i < 4; i++) {
     const turn = (i * Math.PI) / 2;
     arms.push([
-      put(box(0.0012, 0.04, 0.0012), [0, 0.02, 0], [0, 0, turn]),
+      put(box(0.0012, 0.04, 0.0012), about(0, 0.02, 0, turn), [0, 0, turn]),
       kit.wood,
     ]);
     arms.push([
-      put(box(0.008, 0.026, 0.0006), [0.0046, 0.025, 0.0006], [0, 0, turn]),
+      put(box(0.008, 0.026, 0.0006), about(0.0046, 0.025, 0.0006, turn), [
+        0,
+        0,
+        turn,
+      ]),
       kit.wall,
     ]);
   }

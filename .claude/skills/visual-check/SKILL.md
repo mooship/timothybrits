@@ -34,7 +34,7 @@ Save every image under `.tmp-visual/` (ignored by git), named for size, scheme, 
 pnpm exec playwright screenshot --viewport-size=390,844 --color-scheme=dark --wait-for-timeout=2000 "http://127.0.0.1:5190/" .tmp-visual/phone-dark-home.png
 ```
 
-If a state needs clicks or key presses, use a short script in `.tmp-visual/` and run it with `node .tmp-visual/shot.mjs` (import `chromium` from `playwright`; set the viewport and `colorScheme` on the context). Read each image; do not assume it is right because it was produced.
+If a state needs clicks or key presses, use a short script in `.tmp-visual/` and run it with `node .tmp-visual/shot.mjs` (import `chromium` from `@playwright/test`, the only Playwright package installed; set the viewport and `colorScheme` on the context). To see the raised island, launch with `args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]` so headless Chromium has WebGL, click `[data-island-raise]` and wait about eight seconds before taking `[data-island-stage]`; take a second shot a few seconds later to see whether the labels moved. Read each image; do not assume it is right because it was produced.
 
 ## 3. Judge and fix
 
