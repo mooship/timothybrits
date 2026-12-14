@@ -1,5 +1,6 @@
 import { safeStorage } from "../lib/safe-storage";
 import {
+  type Note,
   noteGain,
   SOUND_KEY,
   type SoundName,
@@ -36,10 +37,19 @@ Plays one of the egg sounds, only when the visitor has turned sound on. Call it
 only from something the visitor did, never on page load.
 */
 export function play(name: SoundName): void {
+  playNotes(TONES[name]);
+}
+
+/**
+Plays notes, only when the visitor has turned sound on. Builds nothing, not
+even an audio context, when sound is off. Call it only from something the
+visitor did.
+*/
+export function playNotes(notes: readonly Note[]): void {
   const context = audioContext();
   if (!context) return;
   const start = context.currentTime + 0.01;
-  for (const note of TONES[name]) {
+  for (const note of notes) {
     const osc = context.createOscillator();
     const gain = context.createGain();
     const from = start + note.at;

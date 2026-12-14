@@ -16,7 +16,7 @@ export function soundState(on: boolean): "on" | "off" {
   return on ? "on" : "off";
 }
 
-interface Note {
+export interface Note {
   /** Seconds after the sound starts. */
   at: number;
   /** Seconds the note lasts. */
@@ -24,6 +24,8 @@ interface Note {
   /** Pitch in Hz. */
   frequency: number;
   wave: "sine" | "triangle" | "square";
+  /** Multiplies the peak volume. One when left out. */
+  level?: number;
 }
 
 export type SoundName = "coin" | "toggle";
@@ -39,5 +41,28 @@ export const TONES: Readonly<Record<SoundName, readonly Note[]>> = {
 
 /** Peak volume for a note: quiet, and quieter still for a buzzy square wave. */
 export function noteGain(note: Note): number {
-  return note.wave === "square" ? 0.025 : 0.06;
+  return (note.wave === "square" ? 0.025 : 0.06) * (note.level ?? 1);
+}
+
+/** D major pentatonic over two octaves (D4 to A5), so every label is one instrument. */
+export const LABEL_SCALE: readonly number[] = [
+  293.66, 329.63, 369.99, 440, 493.88, 587.33, 659.25, 739.99, 880,
+];
+
+/** A soft sine pluck for the label at this position, with a quiet octave partial for warmth. */
+export function labelNotes(index: number): readonly Note[] {
+  const size = LABEL_SCALE.length;
+  const frequency = LABEL_SCALE[
+    ((Math.floor(index) % size) + size) % size
+  ] as number;
+  return [
+    { at: 0, length: 0.28, frequency, wave: "sine", level: 0.45 },
+    {
+      at: 0,
+      length: 0.25,
+      frequency: frequency * 2,
+      wave: "sine",
+      level: 0.12,
+    },
+  ];
 }

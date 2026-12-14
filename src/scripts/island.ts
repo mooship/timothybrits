@@ -1,8 +1,16 @@
-import { audioContext } from "./sound";
+import { labelNotes } from "../lib/sound";
+import { audioContext, playNotes } from "./sound";
 import { bindWebglToggle } from "./webgl";
 
 const island = document.querySelector<HTMLElement>("[data-island]");
 if (island) {
+  /* One listener for every plate. It plays inside the click, so the browser counts it as a gesture, and never stops the link. */
+  island.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest(".island-labels a");
+    const item = link?.closest("li");
+    if (!item?.parentElement) return;
+    playNotes(labelNotes([...item.parentElement.children].indexOf(item)));
+  });
   const button = island.querySelector<HTMLButtonElement>("[data-island-raise]");
   const stage = island.querySelector<HTMLElement>("[data-island-stage]");
   const heading = island.querySelector<HTMLElement>("#h-island");
