@@ -43,7 +43,12 @@ function pinkNoise(context: AudioContext): AudioBuffer {
 
 export function createIslandSound(): IslandSound {
   let bus:
-    | { context: AudioContext; out: GainNode; noise: AudioBuffer }
+    | {
+        context: AudioContext;
+        out: GainNode;
+        noise: AudioBuffer;
+        tear(): void;
+      }
     | undefined;
   let sea: { gain: GainNode; stop(): void } | undefined;
   let wanted = false;
@@ -55,7 +60,6 @@ export function createIslandSound(): IslandSound {
     if (!context || gone) return undefined;
     if (bus?.context === context) return bus;
     const out = context.createGain();
-    out.connect(context.destination);
     const send = context.createGain();
     send.gain.value = 0.5;
     const echo = context.createDelay(1);
@@ -67,8 +71,16 @@ export function createIslandSound(): IslandSound {
     tone.frequency.value = 2200;
     send.connect(echo).connect(tone).connect(feedback).connect(echo);
     tone.connect(context.destination);
-    bus = { context, out, noise: pinkNoise(context) };
-    bus.out.connect(send);
+    bus = {
+      context,
+      out,
+      noise: pinkNoise(context),
+      tear() {
+        for (const part of [out, send, tone, feedback]) part.disconnect();
+      },
+    };
+    out.connect(send);
+    out.connect(context.destination);
     return bus;
   }
 
@@ -173,6 +185,15 @@ export function createIslandSound(): IslandSound {
 
   /** Starts or stops the sea to match what is wanted and whether sound is on. */
   function settle(): void {
+    if (gone) return;
+    /* Notes and the call are scheduled ahead, so turning sound off silences the shared output at once, not when they finish. */
+    if (bus) {
+      bus.out.gain.setTargetAtTime(
+        audioContext() ? 1 : 0,
+        bus.context.currentTime,
+        0.04
+      );
+    }
     if (wanted && !gone && audioContext()) startSea();
     else stopSea();
   }
@@ -251,6 +272,8 @@ export function createIslandSound(): IslandSound {
       gone = true;
       document.removeEventListener(SOUND_CHANGE, settle);
       stopSea();
+      /* Long enough for the falling notes and the echo's tail to die away. */
+      window.setTimeout(() => bus?.tear(), 5000);
     },
   };
 }

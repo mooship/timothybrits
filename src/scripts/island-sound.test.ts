@@ -15,8 +15,10 @@ function node(log: string[], name = "node"): unknown {
     apply: () => node(log, name),
     get(_target, key: string) {
       if (key in kept) return kept[key];
-      if (key === "start" || key === "stop")
+      if (key === "start" || key === "stop" || key === "disconnect")
         return () => log.push(`${name}.${key}`);
+      if (key === "setTargetAtTime")
+        return (level: number) => log.push(`target:${level}`);
       kept[key] = node(log, key);
       return kept[key];
     },
@@ -80,6 +82,30 @@ describe("the island's sound", () => {
     localStorage.setItem(SOUND_KEY, "on");
     document.dispatchEvent(new CustomEvent(SOUND_CHANGE));
     expect(log.length).toBeGreaterThan(stopped);
+  });
+
+  it("silences notes already scheduled when sound is turned off, and restores them when it is turned on", () => {
+    localStorage.setItem(SOUND_KEY, "on");
+    const sound = createIslandSound();
+    sound.raised();
+    localStorage.setItem(SOUND_KEY, "off");
+    document.dispatchEvent(new CustomEvent(SOUND_CHANGE));
+    expect(log).toContain("target:0");
+    localStorage.setItem(SOUND_KEY, "on");
+    document.dispatchEvent(new CustomEvent(SOUND_CHANGE));
+    expect(log.at(-1)).not.toBe("target:0");
+    expect(log).toContain("target:1");
+  });
+
+  it("takes its echo down a few seconds after the island is flattened", () => {
+    localStorage.setItem(SOUND_KEY, "on");
+    const sound = createIslandSound();
+    sound.raised();
+    sound.dispose();
+    const before = log.filter((entry) => entry.endsWith(".disconnect")).length;
+    vi.advanceTimersByTime(6000);
+    const after = log.filter((entry) => entry.endsWith(".disconnect")).length;
+    expect(after - before).toBeGreaterThanOrEqual(4);
   });
 
   it("calls and blows a spout for the animal, and settles when flattened", () => {

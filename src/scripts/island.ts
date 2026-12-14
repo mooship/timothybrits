@@ -1,3 +1,4 @@
+import { audioContext } from "./sound";
 import { bindWebglToggle } from "./webgl";
 
 const island = document.querySelector<HTMLElement>("[data-island]");
@@ -12,6 +13,8 @@ if (island) {
       starting: "Raising…",
       running: "Flatten it",
       async start() {
+        /* Made inside the press, while the browser still counts it as one: Safari will not start audio from the code that runs after the imports. */
+        audioContext();
         const { raiseIsland } = await import("./island-3d");
         return raiseIsland(stage);
       },

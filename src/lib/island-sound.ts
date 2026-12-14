@@ -36,7 +36,7 @@ export const SETTLE: readonly Chime[] = [
   { at: 0.22, length: 1.8, frequency: 293.66, attack: 0.04, peak: 0.035 },
 ];
 
-/** Each bell also rings its octave, softer, which is what makes it read as a bell and not a beep. */
+/** Each bell also rings its octave, softer, which is what makes it read as a bell. */
 export const BELL_PARTIALS = [
   [1, 1],
   [2, 0.2],

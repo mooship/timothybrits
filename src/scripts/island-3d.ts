@@ -256,12 +256,14 @@ export function raiseIsland(stage: HTMLElement): () => void {
   let surfaced = false;
   let sound: IslandSound | undefined;
   /** Loaded on its own, so a page that never raises the island never downloads it. */
-  void import("./island-sound").then(({ createIslandSound }) => {
-    if (gone) return;
-    sound = createIslandSound();
-    sound.raised();
-    hear();
-  });
+  void import("./island-sound")
+    .then(({ createIslandSound }) => {
+      if (gone) return;
+      sound = createIslandSound();
+      sound.raised();
+      hear();
+    })
+    .catch(() => undefined);
   /** The sea is only heard while the model is on screen in a visible tab. */
   function hear(): void {
     sound?.audible(!gone && onScreen && document.visibilityState === "visible");
