@@ -7,9 +7,11 @@ import {
   building,
   cottage,
   DOME_NAME,
+  FLAME_NAME,
   FOOTPRINT,
   KEEP_FLAG_NAME,
   type Kit,
+  TONGUE_NAME,
 } from "./island-kit";
 
 const material = () => new MeshStandardMaterial();
@@ -109,6 +111,22 @@ describe("animateBuilding", () => {
     expect(dome?.rotation.y).toBeGreaterThan(0);
     expect(observatory.rotation.y).toBe(0);
     dome?.traverse((part) => expect(part.castShadow).toBe(false));
+  });
+
+  it("flickers the campfire's flame on its base, with no shadow, and the tongue out of step", () => {
+    const camp = building("camp", kit);
+    const flame = camp.getObjectByName(FLAME_NAME);
+    const tongue = camp.getObjectByName(TONGUE_NAME);
+    expect(flame?.position.y).toBe(0);
+    animateBuilding(camp, 0);
+    const first = flame?.scale.y;
+    animateBuilding(camp, 0.7);
+    expect(flame?.scale.y).not.toBe(first);
+    expect(flame?.scale.y).toBeGreaterThan(0.8);
+    expect(tongue?.scale.y).not.toBe(flame?.scale.y);
+    animateBuilding(camp, 0);
+    expect(flame?.scale.y).toBe(first);
+    flame?.traverse((part) => expect(part.castShadow).toBe(false));
   });
 
   it("holds the dome at the start's angle at the reduced-motion time", () => {
