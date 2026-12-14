@@ -27,6 +27,8 @@ export interface Lighting {
   backlight: DirectionalLight;
   /** The lighthouse's glow: add it to the lighthouse model. */
   beacon: PointLight;
+  /** How dark it is now, 0 by day to 1 in full dark, as of the last `update`. */
+  night: number;
   /** Sets every light for the time now, or for the studio light while `studio` is true. */
   update(studio: boolean): void;
 }
@@ -82,9 +84,11 @@ export function buildLighting(
   return {
     backlight,
     beacon,
+    night: 0,
     update(studio) {
       const day = studio ? STUDIO : daylight(new Date());
       const night = 1 - day.strength;
+      this.night = night;
       sun.visible = day.strength > 0;
       sun.intensity = 2.2 * day.strength;
       sun.color.copy(noon).lerp(dawn, day.warmth * 0.85);
