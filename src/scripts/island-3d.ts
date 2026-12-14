@@ -32,6 +32,7 @@ import { bindLabels } from "./island-labels";
 import { buildLighting } from "./island-light";
 import { placeProps } from "./island-props";
 import { buildRelief } from "./island-relief";
+import type { IslandSound } from "./island-sound";
 import {
   buildBoat,
   buildCreature,
@@ -253,7 +254,20 @@ export function raiseIsland(stage: HTMLElement): () => void {
   let plan: Surfacing | undefined;
   let swimStart = 0;
   let surfaced = false;
+  let sound: IslandSound | undefined;
+  /** Loaded on its own, so a page that never raises the island never downloads it. */
+  void import("./island-sound").then(({ createIslandSound }) => {
+    if (gone) return;
+    sound = createIslandSound();
+    sound.raised();
+    hear();
+  });
+  /** The sea is only heard while the model is on screen in a visible tab. */
+  function hear(): void {
+    sound?.audible(!gone && onScreen && document.visibilityState === "visible");
+  }
   function watching(): void {
+    hear();
     clearTimeout(whaleTimer);
     const now = performance.now();
     const waiting =
@@ -273,6 +287,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     plan = planSurfacing(random);
     swimStart = performance.now();
     surfaced = true;
+    if (!reduceMotion) sound?.whale();
     wait = countdown(nextGap(random) * 1000);
     if (reduceMotion)
       stillTimer = window.setTimeout(wake, STILL_SECONDS * 1000);
@@ -408,6 +423,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
 
   return () => {
     gone = true;
+    sound?.dispose();
     stage.removeEventListener("island-2004", toggleEra);
     void era?.then((built) => built?.dispose());
     flare.dispose();

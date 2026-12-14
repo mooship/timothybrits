@@ -78,7 +78,7 @@ const PITCH = 0.8;
 const NOSE = 0.072;
 const BACK = 0.019;
 /** The spout is blown between these fractions of a surfacing, as the back breaks the surface. */
-const SPOUT = [0.28, 0.48] as const;
+export const SPOUT = [0.28, 0.48] as const;
 
 let spots: Point[] | undefined;
 
