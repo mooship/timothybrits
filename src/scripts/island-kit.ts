@@ -177,13 +177,14 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
         dome.add(part);
         return part;
       };
+      /* The bare hemisphere is symmetric about the axis it turns on, so its shadow never changes and it keeps it; the scope and slit do not. */
       onDome(
         new SphereGeometry(S * 2.6, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
         kit.stone,
         0,
         S * 2.6,
         0
-      );
+      ).castShadow = true;
       onDome(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1).rotation.x =
         0.7;
       add(box(1.1, 1.8, 0.15), kit.wood, 0, S * 0.9, S * 2.7);
