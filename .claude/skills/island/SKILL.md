@@ -17,6 +17,7 @@ description: "Work on the home page island and its raised 3D model: the modules,
 - Typing "2004" restyles the island as a game from that year, with shimmering water, a lens flare and bloom. The bloom code loads only then, and the shimmer is off under reduced motion.
 - The star map egg takes its planets from the landmarks, so a new landmark appears there too.
 - A large animal surfaces in the deep open water (`src/lib/surfacing.ts`): first 20 to 60 seconds after the raise, then minutes apart, with the wait running only while the model is on screen in a visible tab. It is decorative, adds to the frames that draw at full rate for its few seconds, and shows one still shape under reduced motion.
+- The island's sound (`island-sound.ts`, score in `src/lib/island-sound.ts`) is synthesised, quiet and silent unless the visitor turned sound on: a chime on the raise, a faint sea only while the model is on screen in a visible tab, a call and spout with the animal (not under reduced motion). It must start only from a visitor's press and stop when sound is turned off or the island is flattened.
 
 ## Checking a change
 

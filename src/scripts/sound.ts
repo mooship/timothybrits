@@ -16,14 +16,28 @@ function stored(): string | null {
   return storage.get(SOUND_KEY);
 }
 
+/** Fired on the document when the sound button is pressed, so anything that is playing can stop or start. */
+export const SOUND_CHANGE = "soundchange";
+
+/**
+The shared audio context, or nothing when the visitor has not turned sound on
+or the browser has none. Ask for it only from something the visitor did.
+*/
+export function audioContext(): AudioContext | undefined {
+  if (!soundOn(stored()) || typeof AudioContext === "undefined")
+    return undefined;
+  context ??= new AudioContext();
+  if (context.state === "suspended") void context.resume();
+  return context;
+}
+
 /**
 Plays one of the egg sounds, only when the visitor has turned sound on. Call it
 only from something the visitor did, never on page load.
 */
 export function play(name: SoundName): void {
-  if (!soundOn(stored()) || typeof AudioContext === "undefined") return;
-  context ??= new AudioContext();
-  if (context.state === "suspended") void context.resume();
+  const context = audioContext();
+  if (!context) return;
   const start = context.currentTime + 0.01;
   for (const note of TONES[name]) {
     const osc = context.createOscillator();
@@ -55,6 +69,7 @@ export function initSoundToggle(): void {
   button.addEventListener("click", () => {
     storage.set(SOUND_KEY, toggleSound(stored()));
     show();
+    document.dispatchEvent(new CustomEvent(SOUND_CHANGE));
     play("toggle");
   });
 }
