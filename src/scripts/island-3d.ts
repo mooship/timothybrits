@@ -12,6 +12,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { BEACON_REST, beaconAngle } from "../lib/beacon";
 import type { Vec3 } from "../lib/geometry";
 import { BOAT_ROUTE, boatAt } from "../lib/island-life";
 import { glintPoint, sunFor } from "../lib/sun";
@@ -26,6 +27,7 @@ import {
   whalePose,
 } from "../lib/surfacing";
 import { BOARD, heightAt, onBoard } from "../lib/terrain";
+import { buildBeacon } from "./island-beacon";
 import { type Composer, loadBloom } from "./island-era";
 import { buildMaterials, MARKER_NAME, S } from "./island-kit";
 import { bindLabels } from "./island-labels";
@@ -173,8 +175,11 @@ export function raiseIsland(stage: HTMLElement): () => void {
   );
   lighting.beacon.position.y = S * 9;
   props.stand("harbour")?.add(lighting.beacon);
+  const beam = buildBeacon(lampColour, track);
+  props.stand("harbour")?.add(beam.group);
   function light(): void {
     lighting.update(loud);
+    beam.shine(lighting.night);
     shadowStale = true;
   }
 
@@ -322,6 +327,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
     relief.rise(eased);
     props.settle(eased);
     props.animate(reduceMotion ? STILL_TIME : (now - started) / 1000, eased);
+    beam.aim(reduceMotion ? BEACON_REST : beaconAngle((now - started) / 1000));
     if (marker && !reduceMotion) marker.rotation.y = now * 0.0012;
     if (!reduceMotion)
       sailTo(BOAT_REST + (now - started) / 1000 / BOAT_ROUTE.lapSeconds);
