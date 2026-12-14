@@ -2,7 +2,7 @@
 
 ## Project skills and agents
 
-The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`, `delete-first`, `triage-dependency-pr`, `restyle`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. The current look is in `DESIGN.md`: read it before you change how anything looks, and load `restyle` for a change of look. The agents `fresh-eyes-reviewer` (wraps `fresh-eyes-review`), `ui-verifier` (wraps `visual-check` and signs off visible changes), `lean-reviewer` (wraps `delete-first`) and `security-reviewer` in `.claude/agents/` run `sonnet`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
+The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`, `delete-first`, `triage-dependency-pr`, `restyle`, `island`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. The current look is in `DESIGN.md`: read it before you change how anything looks, and load `restyle` for a change of look. The agents `fresh-eyes-reviewer` (wraps `fresh-eyes-review`), `ui-verifier` (wraps `visual-check` and signs off visible changes), `lean-reviewer` (wraps `delete-first`) and `security-reviewer` in `.claude/agents/` run `sonnet`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 ## Models
 
