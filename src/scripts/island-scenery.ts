@@ -8,6 +8,7 @@ import {
   IcosahedronGeometry,
   type Material,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
   Shape,
@@ -16,6 +17,7 @@ import {
   Vector2,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { EMBERS, emberAt } from "../lib/campfire";
 import { flagLayers } from "../lib/flag";
 import { JETTY_LENGTH, type SceneryKind } from "../lib/scenery";
 import type { Kit } from "./island-kit";
@@ -369,11 +371,15 @@ function bird(kit: Kit, track: Track): Group {
   );
 }
 
-/** Soft smoke from a fire: three puffs that rise, grow and fade in turn. */
+/** Soft smoke from a fire: three puffs that rise, grow and fade in turn, and a few tiny embers that rise a short way and go out. */
 function smoke(
   kit: Kit,
   track: Track
-): { smoke: Group; puffs: { mesh: Mesh; material: MeshStandardMaterial }[] } {
+): {
+  smoke: Group;
+  puffs: { mesh: Mesh; material: MeshStandardMaterial }[];
+  embers: { mesh: Mesh; material: MeshBasicMaterial }[];
+} {
   const geometry = track(new IcosahedronGeometry(0.0055, 0));
   const group = new Group();
   const puffs = [0, 1, 2].map(() => {
@@ -390,7 +396,21 @@ function smoke(
     group.add(mesh);
     return { mesh, material };
   });
-  return { smoke: group, puffs };
+  const sparkGeometry = track(new IcosahedronGeometry(0.0016, 0));
+  const embers = Array.from({ length: EMBERS }, () => {
+    const material = track(
+      new MeshBasicMaterial({
+        color: (kit.lamp as MeshStandardMaterial).color,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+      })
+    );
+    const mesh = new Mesh(sparkGeometry, material);
+    group.add(mesh);
+    return { mesh, material };
+  });
+  return { smoke: group, puffs, embers };
 }
 
 /** A low post-and-rail fence round a rectangle `width` by `depth`, one mesh. */
@@ -531,6 +551,15 @@ export function buildScenery(kit: Kit, track: Track, drop: number): Scenery {
         );
         mesh.scale.setScalar(0.5 + turn * 1.3);
         material.opacity = 0.5 * (1 - turn) * Math.min(1, turn * 6);
+      });
+      fire.embers.forEach(({ mesh, material }, i) => {
+        const ember = emberAt(seconds, i);
+        mesh.position.set(
+          ember.drift * 0.004 * ember.rise,
+          -0.004 + ember.rise * 0.03,
+          Math.cos(i * 2.4) * 0.002
+        );
+        material.opacity = ember.opacity;
       });
       const drift = seconds / 190;
       basket.position.set(

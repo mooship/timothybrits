@@ -11,6 +11,7 @@ import {
   SphereGeometry,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { flicker } from "../lib/campfire";
 import type { FlagRole } from "../lib/flag";
 import type { LandmarkIcon } from "../lib/landmarks";
 import { domeAngle } from "../lib/observatory";
@@ -22,6 +23,9 @@ export const MARKER_NAME = "marker";
 /** What the keep's flag cloth and the observatory's dome are called in their models, so the loop can find and move them. */
 export const KEEP_FLAG_NAME = "keep-flag";
 export const DOME_NAME = "observatory-dome";
+/** The campfire's flame, a group standing on the fire's base, and its smaller second tongue. */
+export const FLAME_NAME = "campfire-flame";
+export const TONGUE_NAME = "campfire-tongue";
 
 /** The materials the landmark models are made of, one per token. */
 export interface Kit {
@@ -199,13 +203,21 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       );
       add(post(0.18, 6, 5), kit.wood, S * 2.6, S * 3);
       add(box(1.8, 1.1, 0.12), kit.pin, S * 3.5, S * 5.4);
-      add(
-        new ConeGeometry(S * 0.55, S * 0.9, 6),
-        kit.lamp,
-        S * 1.4,
-        S * 0.45,
-        S * 2.2
-      );
+      {
+        const flame = new Group();
+        flame.name = FLAME_NAME;
+        flame.position.set(S * 1.4, 0, S * 2.2);
+        const main = add(new ConeGeometry(S * 0.55, S * 0.9, 6), kit.lamp);
+        const tongue = add(new ConeGeometry(S * 0.32, S * 0.7, 6), kit.lamp);
+        tongue.name = TONGUE_NAME;
+        main.position.set(0, S * 0.45, 0);
+        tongue.position.set(S * 0.22, S * 0.35, S * 0.1);
+        for (const part of [main, tongue]) {
+          part.castShadow = false;
+          flame.add(part);
+        }
+        group.add(flame);
+      }
       for (const turn of [0.4, -0.5]) {
         add(post(0.22, 2, 6), kit.wood, S * 1.4, S * 0.2, S * 2.2).rotation.set(
           Math.PI / 2,
@@ -343,12 +355,27 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
   return group;
 }
 
-/** What stirs in a model: the keep's flag ruffles and the observatory's dome now and then turns. Call with a fixed time to leave both still. */
+/** What stirs in a model: the keep's flag ruffles, the observatory's dome now and then turns and the campfire's flame flickers. Call with a fixed time to leave both still. */
 export function animateBuilding(model: Group, seconds: number): void {
   const flag = model.getObjectByName(KEEP_FLAG_NAME);
   if (flag) flag.rotation.y = Math.sin(seconds * 1.3 + 1.9) * 0.28;
   const dome = model.getObjectByName(DOME_NAME);
   if (dome) dome.rotation.y = domeAngle(seconds);
+  const flame = model.getObjectByName(FLAME_NAME);
+  if (flame) {
+    const lick = flicker(seconds);
+    flame.scale.set(2 - lick, lick, 2 - lick);
+    flame.rotation.set(
+      Math.sin(seconds * 3.1 + 0.6) * 0.07,
+      0,
+      Math.sin(seconds * 4.3) * 0.07
+    );
+  }
+  const tongue = model.getObjectByName(TONGUE_NAME);
+  if (tongue) {
+    const lick = flicker(seconds, 1.7);
+    tongue.scale.set(2 - lick, lick, 2 - lick);
+  }
 }
 
 const COTTAGE_WALL = new BoxGeometry(S * 2.8, S * 2.1, S * 2.4).translate(
