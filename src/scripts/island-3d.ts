@@ -5,7 +5,7 @@ import {
   LineLoop,
   Mesh,
   MeshStandardMaterial,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -86,7 +86,7 @@ export function raiseIsland(stage: HTMLElement): () => void {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
   // The shadow map is drawn again only when a caster has moved: the rise, the boat, the marker, the light.
   renderer.shadowMap.autoUpdate = false;
   let shadowStale = true;
