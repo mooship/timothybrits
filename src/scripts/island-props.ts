@@ -19,7 +19,15 @@ import {
   TUFT_HEIGHTS,
 } from "../lib/scatter";
 import { sceneryPlan, sceneryPoints } from "../lib/scenery";
-import { building, cottage, FOOTPRINT, type Kit, S, SINK } from "./island-kit";
+import {
+  animateBuilding,
+  building,
+  cottage,
+  FOOTPRINT,
+  type Kit,
+  S,
+  SINK,
+} from "./island-kit";
 import { buildFence, buildScenery } from "./island-scenery";
 import {
   buildBlooms,
@@ -52,7 +60,7 @@ export interface Props {
   stand(id: LandmarkId): Object3D | undefined;
   /** Moves every prop to where it stands once the island has risen by `eased` (0 to 1). */
   settle(eased: number): void;
-  /** Moves what moves (the mill's sails, the flag, the smoke, the balloon and the birds) to `seconds` into the show. */
+  /** Moves what moves (the mill's sails, the flags, the observatory's dome, the smoke, the balloon and the birds) to `seconds` into the show. */
   animate(seconds: number, eased: number): void;
 }
 
@@ -68,6 +76,7 @@ export function placeProps(
   const anchors = new Map<string, Vector3>();
   const tops = new Map<string, Vector3>();
   const buildings = new Map<string, Object3D>();
+  const houses: Group[] = [];
   const size = new Box3();
   for (const landmark of LANDMARKS) {
     const { low, high } = footprint(landmark.x, landmark.y, FOOTPRINT);
@@ -90,6 +99,7 @@ export function placeProps(
     size.setFromObject(house);
     house.position.set(landmark.x, base - SINK, landmark.y);
     buildings.set(landmark.id, house);
+    houses.push(house);
     model.add(house);
     anchors.set(landmark.id, new Vector3(landmark.x, base, landmark.y));
     tops.set(
@@ -222,7 +232,7 @@ export function placeProps(
   ] as Material[];
   cottageSpots.forEach((spot, index) => {
     const wash = washes[index % washes.length] as Material;
-    plant(`cottage-${index}`, cottage(wash, kit.roof, index), spot);
+    plant(`cottage-${index}`, cottage(wash, kit, index), spot);
   });
 
   return {
@@ -235,6 +245,9 @@ export function placeProps(
         house.position.y = anchor.y * eased - SINK;
       }
     },
-    animate: scenery.animate,
+    animate(seconds, eased) {
+      scenery.animate(seconds, eased);
+      for (const house of houses) animateBuilding(house, seconds);
+    },
   };
 }
