@@ -10,9 +10,13 @@ import {
   Mesh,
   MeshStandardMaterial,
   PlaneGeometry,
+  Shape,
+  ShapeGeometry,
   SphereGeometry,
+  Vector2,
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { flagLayers } from "../lib/flag";
 import { JETTY_LENGTH, type SceneryKind } from "../lib/scenery";
 import type { Kit } from "./island-kit";
 import type { Track } from "./three-helpers";
@@ -265,7 +269,30 @@ function netFrame(kit: Kit, net: Material, track: Track): Group {
   return compose(parts, track);
 }
 
-/** A pole on a small cairn, with a pennant that `pennant` lets the loop ruffle. */
+/** The flag of South Africa as thin layers, on both faces so it reads from either side, `height` tall with its hoist at the origin. */
+function banner(kit: Kit, height: number): Part[] {
+  const parts: Part[] = [];
+  const step = height * 0.012;
+  flagLayers().forEach(({ role, polygons }, layer) => {
+    for (const polygon of polygons) {
+      const [first, ...rest] = polygon;
+      if (!first) continue;
+      const shape = new Shape(
+        [first, ...rest].map(([x, y]) => new Vector2(x, y))
+      );
+      for (const side of [1, -1]) {
+        const face = new ShapeGeometry(shape).scale(height, height, 1);
+        parts.push([
+          face.translate(0, 0, side * step * (layer + 1)),
+          kit.banner[role],
+        ]);
+      }
+    }
+  });
+  return parts;
+}
+
+/** A pole on a small cairn, with a South African flag that `pennant` lets the loop ruffle. */
 function summitFlag(kit: Kit, track: Track): { flag: Group; pennant: Group } {
   const flag = compose(
     [
@@ -276,11 +303,8 @@ function summitFlag(kit: Kit, track: Track): { flag: Group; pennant: Group } {
     ],
     track
   );
-  const pennant = compose(
-    [[put(box(0.022, 0.011, 0.0006), [0.011, 0, 0]), kit.pin]],
-    track,
-    { shadows: false }
-  );
+  const height = 0.014;
+  const pennant = compose(banner(kit, height), track, { shadows: false });
   pennant.position.set(0, 0.049, 0);
   flag.add(pennant);
   return { flag, pennant };

@@ -3,12 +3,14 @@ import {
   type BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
+  DoubleSide,
   Group,
   type Material,
   Mesh,
   MeshStandardMaterial,
   SphereGeometry,
 } from "three";
+import type { FlagRole } from "../lib/flag";
 import type { LandmarkIcon } from "../lib/landmarks";
 import { cssColour, type Track } from "./three-helpers";
 
@@ -30,6 +32,8 @@ export interface Kit {
   pin: Material;
   gem: Material;
   leaf: Material;
+  /** The cloth of the summit flag, painted on both faces, one material for each part of the pattern. */
+  banner: Record<FlagRole, Material>;
 }
 
 /** Half the width of the widest model, in island units: the ground under this circle sets where it stands. */
@@ -317,6 +321,14 @@ export function buildMaterials(stage: Element, track: Track) {
         flatShading,
       })
     );
+  const cloth = (name: string) =>
+    track(
+      new MeshStandardMaterial({
+        color: cssColour(stage, name),
+        roughness: 0.9,
+        side: DoubleSide,
+      })
+    );
   const lampColour = cssColour(stage, "--model-lamp");
   const glow = (name: string) =>
     track(
@@ -353,6 +365,14 @@ export function buildMaterials(stage: Element, track: Track) {
     pin: matte("--pin", 0.6, false),
     gem: matte("--marker", 0.4, false),
     leaf: matte("--tuft-leaf"),
+    banner: {
+      top: cloth("--banner-top"),
+      bottom: cloth("--banner-bottom"),
+      fringe: cloth("--banner-fringe"),
+      band: cloth("--banner-band"),
+      edge: cloth("--banner-edge"),
+      hoist: cloth("--banner-hoist"),
+    },
   };
   return { matte, kit, lamp, panes, lampColour };
 }
