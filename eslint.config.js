@@ -34,6 +34,8 @@ export default [
           available: "newly",
           allowProperties: ["accent-color", "text-wrap", "user-select"],
           allowSelectors: ["selection"],
+          // Cross-document view transitions; browsers without them navigate as usual.
+          allowAtRules: ["view-transition"],
         },
       ],
       "css/font-family-fallbacks": "off",

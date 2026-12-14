@@ -531,6 +531,30 @@ test.describe("schemes", () => {
     await context.close();
   });
 
+  test("view transitions keep the chrome still and stop under reduced motion", async ({
+    browser,
+  }) => {
+    const names = async (reducedMotion: "reduce" | "no-preference") => {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      await page.goto("/");
+      const result = await page.evaluate(() =>
+        [".site-header", ".site-footer"].map(
+          (selector) =>
+            getComputedStyle(document.querySelector(selector) as Element)
+              .viewTransitionName
+        )
+      );
+      await context.close();
+      return result;
+    };
+    expect(await names("no-preference")).toEqual([
+      "site-header",
+      "site-footer",
+    ]);
+    expect(await names("reduce")).toEqual(["none", "none"]);
+  });
+
   test("reduced motion collapses every animation", async ({ browser }) => {
     const animated = () => {
       const found: { name: string; duration: string; count: string }[] = [];
