@@ -110,7 +110,11 @@ describe("animateBuilding", () => {
     expect(dome?.rotation.y).toBe(domeAngle(33));
     expect(dome?.rotation.y).toBeGreaterThan(0);
     expect(observatory.rotation.y).toBe(0);
-    dome?.traverse((part) => expect(part.castShadow).toBe(false));
+    /* Only the bare hemisphere, which looks the same at every angle, keeps its shadow. */
+    dome?.traverse((part) => {
+      const round = (part as Mesh).geometry?.type === "SphereGeometry";
+      expect(part.castShadow, part.type).toBe(round);
+    });
   });
 
   it("flickers the campfire's flame on its base, with no shadow, and the tongue out of step", () => {

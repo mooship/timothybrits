@@ -45,4 +45,8 @@ describe("domeAngle", () => {
     expect(Math.cos(domeAngle(DOME_PERIOD * 2))).toBeCloseTo(1, 10);
     expect(Math.sin(domeAngle(DOME_PERIOD * 2))).toBeCloseTo(0, 10);
   });
+
+  it("stands where it began at the moment motion-reduced visitors see (two cycles in)", () => {
+    expect(domeAngle(120) % (2 * Math.PI)).toBeCloseTo(0);
+  });
 });

@@ -59,7 +59,7 @@ const DRIFT_MS = 50;
 const SHADOW_STEP = 0.004;
 /** The marker's shadow is drawn again each time it has turned this far (radians). */
 const SHADOW_TURN = 0.3;
-/** With motion reduced, the scenery stands still at this moment of its show: the sails, smoke and balloon wherever they are then. */
+/** With motion reduced, the scenery stands still at this moment of its show: the sails, flags, flame, smoke, embers, balloon and dome wherever they are then. Keep it a multiple of two observatory cycles (src/lib/observatory.ts) so the dome stands where it began. */
 const STILL_TIME = 120;
 /** With motion reduced, the creature shows one still shape for this long. */
 const STILL_SECONDS = 6;
