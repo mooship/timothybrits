@@ -27,7 +27,7 @@ Each role has a day and a night value in `tokens.css`; use the role, never a val
 
 ## Rules and spacing
 
-Rules are the structure: a 1.5px ink rule under the header, hairlines between rows, a double rule above the footer. Corners are nearly square (`--radius`). Space runs on a 4px unit (`--s1` to `--s16`). Reading text keeps to `--measure` and the page to `--content-width`. Controls are at least `--target` tall. There are no shadows, gradients or blur in the chrome, and the chrome moves only in short transitions.
+Rules are the structure: a 1.5px ink rule under the header, hairlines between rows, a double rule above the footer. Corners are nearly square (`--radius`). Space runs on a 4px unit (`--s1` to `--s16`). Reading text keeps to `--measure` and the page to `--content-width`. Controls are at least `--target` tall. There are no shadows, gradients or blur in the chrome, and the chrome moves only in short transitions. Page changes crossfade in under 200ms as a view transition while the header and footer stay still, and not at all under reduced motion.
 
 ## The island
 
