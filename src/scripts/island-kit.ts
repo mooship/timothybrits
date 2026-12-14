@@ -10,12 +10,18 @@ import {
   MeshStandardMaterial,
   SphereGeometry,
 } from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import type { FlagRole } from "../lib/flag";
 import type { LandmarkIcon } from "../lib/landmarks";
+import { domeAngle } from "../lib/observatory";
 import { cssColour, type Track } from "./three-helpers";
 
 /** What the house's spinning marker is called in the scene, so the loop can find it again. */
 export const MARKER_NAME = "marker";
+
+/** What the keep's flag cloth and the observatory's dome are called in their models, so the loop can find and move them. */
+export const KEEP_FLAG_NAME = "keep-flag";
+export const DOME_NAME = "observatory-dome";
 
 /** The materials the landmark models are made of, one per token. */
 export interface Kit {
@@ -110,6 +116,9 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       add(gable(7.2, 1.6, 4.8), kit.roof, 0, S * 4.5, S * 0.1);
       add(box(1, 1.2, 0.1), kit.window, -S * 1.8, S * 2, S * 1.52);
       add(box(1, 1.2, 0.1), kit.window, S * 1.8, S * 2, S * 1.52);
+      for (const side of [-1, 1]) {
+        add(box(0.1, 1.2, 1), kit.window, side * S * 3.32, S * 2, -S * 0.3);
+      }
       add(box(3.4, 0.35, 1.2), kit.stone, 0, S * 0.1, S * 3.1);
       add(post(0.12, 2.4, 5), kit.wood, 0, S * 6.2, 0);
       add(box(1.2, 0.8, 0.08), kit.band, S * 0.65, S * 7, 0);
@@ -120,6 +129,7 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(1, 3.4, 1), kit.stone, S * 2, S * 3.9, -S * 1);
       add(box(2, 2.2, 0.15), kit.wood, -S * 1, S * 1.1, S * 2.02);
       add(box(1.2, 1, 0.1), kit.window, S * 1.7, S * 1.8, S * 2.02);
+      add(box(0.1, 1, 1.2), kit.window, -S * 3.02, S * 1.8);
       // A waterwheel turning against the side wall: a rim, four spokes and a small trough.
       add(
         new CylinderGeometry(S * 1.15, S * 1.15, S * 0.5, 12).rotateZ(
@@ -136,16 +146,44 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       break;
     case "observatory": {
       add(post(2.7, 2.6, 18), kit.wall, 0, S * 1.3);
-      add(
+      // Two panes on the wall's flat facets, either side of the door.
+      for (const turn of [-1, 1]) {
+        const angle = (turn * (Math.PI * 5)) / 18;
+        add(
+          box(0.8, 0.9, 0.1),
+          kit.window,
+          Math.sin(angle) * S * 2.69,
+          S * 1.5,
+          Math.cos(angle) * S * 2.69
+        ).rotation.y = angle;
+      }
+      // The dome, with its telescope and slit, is its own group on the wall's axis, and turns now and then.
+      const dome = new Group();
+      dome.name = DOME_NAME;
+      group.add(dome);
+      const onDome = (
+        geometry: BufferGeometry,
+        material: Material,
+        x: number,
+        y: number,
+        z: number
+      ) => {
+        const part = add(geometry, material, x, y, z);
+        part.castShadow = false;
+        dome.add(part);
+        return part;
+      };
+      onDome(
         new SphereGeometry(S * 2.6, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2),
         kit.stone,
         0,
-        S * 2.6
+        S * 2.6,
+        0
       );
-      const scope = add(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1);
-      scope.rotation.x = 0.7;
+      onDome(post(0.42, 3.6, 10), kit.pin, 0, S * 4.4, S * 1.1).rotation.x =
+        0.7;
       add(box(1.1, 1.8, 0.15), kit.wood, 0, S * 0.9, S * 2.7);
-      add(box(0.5, 2.7, 0.2), kit.pin, 0, S * 4.2, S * 2.3).rotation.x = 0.7;
+      onDome(box(0.5, 2.7, 0.2), kit.pin, 0, S * 4.2, S * 2.3).rotation.x = 0.7;
       for (const x of [-2, -1, 0, 1, 2]) {
         add(post(0.08, 0.9, 4), kit.stone, S * x, S * 0.45, S * 3.3);
       }
@@ -191,6 +229,10 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       add(box(0.9, 1.8, 0.12), kit.wood, 0, S * 0.9, S * 1.82);
       add(box(0.9, 0.9, 0.1), kit.window, -S * 1.4, S * 1.7, S * 1.82);
       add(box(0.9, 0.9, 0.1), kit.window, S * 1.4, S * 1.7, S * 1.82);
+      add(box(1.4, 0.2, 0.5), kit.stone, 0, S * 0.1, S * 2.05);
+      for (const side of [-1, 1]) {
+        add(box(0.1, 0.9, 0.9), kit.window, side * S * 2.22, S * 1.7, S * 0.3);
+      }
       add(box(0.7, 2, 0.7), kit.stone, S * 1.3, S * 4.4, -S * 0.8);
       const marker = new Group();
       marker.name = MARKER_NAME;
@@ -207,7 +249,7 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
       group.add(marker);
       break;
     }
-    case "keep":
+    case "keep": {
       add(box(4, 6, 4), kit.stone, 0, S * 3);
       for (const [x, z] of [
         [-1, -1],
@@ -218,10 +260,26 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
         add(box(1.1, 1.2, 1.1), kit.stone, x * S * 1.45, S * 6.6, z * S * 1.45);
       }
       add(box(0.9, 1.6, 0.12), kit.wood, 0, S * 0.8, S * 2.02);
+      add(box(1.5, 0.2, 0.5), kit.stone, 0, S * 0.1, S * 2.25);
+      add(box(0.6, 1, 0.1), kit.window, 0, S * 3.9, S * 2.02);
+      add(box(0.1, 1, 0.6), kit.window, S * 2.02, S * 3.4);
+      add(box(0.1, 1, 0.6), kit.window, -S * 2.02, S * 3.4);
       add(post(0.14, 3.4, 5), kit.wood, 0, S * 7.7);
-      add(box(2.4, 1.3, 0.1), kit.pin, S * 1.2, S * 8.6);
-      add(box(0.9, 0.5, 0.1), kit.lamp, S * 0.6, S * 8.6, S * 0.02);
+      // The cloth hangs from the pole on its own pivot, so the loop can ruffle it like the summit flag.
+      const cloth = new Group();
+      cloth.name = KEEP_FLAG_NAME;
+      cloth.position.y = S * 8.6;
+      group.add(cloth);
+      for (const [geometry, material, x, z] of [
+        [box(2.4, 1.3, 0.1), kit.pin, 1.2, 0],
+        [box(0.9, 0.5, 0.1), kit.lamp, 0.6, 0.02],
+      ] as const) {
+        const part = add(geometry, material, S * x, 0, S * z);
+        part.castShadow = false;
+        cloth.add(part);
+      }
       break;
+    }
     case "greenhouse":
       add(
         new CylinderGeometry(
@@ -285,6 +343,14 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
   return group;
 }
 
+/** What stirs in a model: the keep's flag ruffles and the observatory's dome now and then turns. Call with a fixed time to leave both still. */
+export function animateBuilding(model: Group, seconds: number): void {
+  const flag = model.getObjectByName(KEEP_FLAG_NAME);
+  if (flag) flag.rotation.y = Math.sin(seconds * 1.3 + 1.9) * 0.28;
+  const dome = model.getObjectByName(DOME_NAME);
+  if (dome) dome.rotation.y = domeAngle(seconds);
+}
+
 const COTTAGE_WALL = new BoxGeometry(S * 2.8, S * 2.1, S * 2.4).translate(
   0,
   S * 1.05,
@@ -295,15 +361,39 @@ const COTTAGE_ROOF = new ConeGeometry(S * 1.9, S * 0.8, 4, 1)
   .scale(1, 1, 0.86)
   .translate(0, S * 2.5, 0);
 
-/** A small house in a wash, under a tiled hip roof, turned to face a different way each time. */
-export function cottage(wash: Material, roof: Material, index: number): Group {
+/** The door and the sills of a cottage, in one geometry, and its panes in another, shared by every cottage. */
+const COTTAGE_DOOR = mergeGeometries([
+  new BoxGeometry(S * 0.55, S * 1.05, S * 0.1).translate(
+    -S * 0.6,
+    S * 0.525,
+    S * 1.2
+  ),
+  new BoxGeometry(S * 0.75, S * 0.08, S * 0.2).translate(
+    S * 0.65,
+    S * 0.96,
+    S * 1.2
+  ),
+]);
+const COTTAGE_PANES = mergeGeometries([
+  new BoxGeometry(S * 0.55, S * 0.5, S * 0.1).translate(
+    S * 0.65,
+    S * 1.25,
+    S * 1.2
+  ),
+  new BoxGeometry(S * 0.1, S * 0.5, S * 0.55).translate(S * 1.4, S * 1.25, 0),
+]);
+
+/** A small house in a wash, under a tiled hip roof, with a door, a sill and two panes, turned to face a different way each time. */
+export function cottage(wash: Material, kit: Kit, index: number): Group {
   const group = new Group();
   for (const [geometry, material] of [
     [COTTAGE_WALL, wash],
-    [COTTAGE_ROOF, roof],
+    [COTTAGE_ROOF, kit.roof],
+    [COTTAGE_DOOR, kit.wood],
+    [COTTAGE_PANES, kit.window],
   ] as const) {
     const mesh = new Mesh(geometry, material);
-    mesh.castShadow = true;
+    mesh.castShadow = material === wash || material === kit.roof;
     mesh.receiveShadow = true;
     group.add(mesh);
   }
