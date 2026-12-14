@@ -298,14 +298,14 @@ function summitFlag(kit: Kit, track: Track): { flag: Group; pennant: Group } {
     [
       [put(box(0.014, 0.004, 0.011), [0, 0.002, 0]), kit.stone],
       [put(box(0.009, 0.0035, 0.008), [0, 0.0058, 0], [0, 0.5, 0]), kit.stone],
-      [put(post(0.0007, 0.054), [0, 0.03, 0]), kit.wood],
-      [put(new IcosahedronGeometry(0.0016, 0), [0, 0.0575, 0]), kit.lamp],
+      [put(post(0.0007, 0.06), [0, 0.033, 0]), kit.wood],
+      [put(new IcosahedronGeometry(0.0016, 0), [0, 0.0635, 0]), kit.lamp],
     ],
     track
   );
-  const height = 0.014;
+  const height = 0.019;
   const pennant = compose(banner(kit, height), track, { shadows: false });
-  pennant.position.set(0, 0.049, 0);
+  pennant.position.set(0, 0.0535, 0);
   flag.add(pennant);
   return { flag, pennant };
 }
@@ -482,7 +482,7 @@ export function buildScenery(kit: Kit, track: Track, drop: number): Scenery {
     { kind: "terrace-hut", object: hut(kit, track), radius: 0.018 },
     { kind: "washing-line", object: washingLine(kit, track), radius: 0.018 },
     { kind: "net-frame", object: netFrame(kit, net, track), radius: 0.014 },
-    { kind: "summit-flag", object: flagged.flag, radius: 0.008 },
+    { kind: "summit-flag", object: flagged.flag, radius: 0.014 },
   ];
 
   const aloft = new Group();
