@@ -727,6 +727,91 @@ test.describe("easter eggs", () => {
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
   });
 
+  test("a label click plays a soft note from the scale, only with sound on", async ({
+    page,
+  }) => {
+    const spy = () => {
+      const w = window as unknown as {
+        __made: number;
+        __freqs: number[];
+        AudioContext: typeof AudioContext;
+      };
+      w.__made = 0;
+      w.__freqs = [];
+      const Real = w.AudioContext;
+      w.AudioContext = class extends Real {
+        constructor() {
+          super();
+          w.__made++;
+          const make = this.createOscillator.bind(this);
+          this.createOscillator = () => {
+            const osc = make();
+            w.__freqs.push(-1);
+            const at = w.__freqs.length - 1;
+            let value = 0;
+            Object.defineProperty(osc.frequency, "value", {
+              get: () => value,
+              set: (v: number) => {
+                value = v;
+                w.__freqs[at] = v;
+              },
+            });
+            return osc;
+          };
+        }
+      };
+    };
+    const probe = () =>
+      page.evaluate(() => {
+        const w = window as unknown as { __made: number; __freqs: number[] };
+        return { made: w.__made, freqs: w.__freqs };
+      });
+    const pressFirstLabel = async () => {
+      await page.goto("/");
+      await page.locator("[data-sound]").waitFor();
+      await page.evaluate(() =>
+        document.addEventListener("click", (e) => e.preventDefault())
+      );
+      await page.locator(".island-labels li:first-child a").click();
+    };
+
+    await page.addInitScript(() => localStorage.setItem("sound", "on"));
+    await page.addInitScript(spy);
+    await pressFirstLabel();
+    const on = await probe();
+    expect(on.made).toBe(1);
+    expect(on.freqs).toHaveLength(2);
+    expect(on.freqs[0]).toBeCloseTo(293.66);
+    expect(on.freqs[1]).toBeCloseTo(587.32);
+  });
+
+  test("a label click makes no sound and no audio context when sound is off", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __made: number };
+      w.__made = 0;
+      const Real = window.AudioContext;
+      window.AudioContext = class extends Real {
+        constructor() {
+          super();
+          w.__made++;
+        }
+      };
+    });
+    await page.goto("/");
+    await page.locator("[data-sound]").waitFor();
+    await page.evaluate(() =>
+      document.addEventListener("click", (e) => e.preventDefault())
+    );
+    await page.locator(".island-labels li:first-child a").click();
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __made: number }).__made
+      )
+    ).toBe(0);
+  });
+
   test("the observatory loads its three suns on a press and removes them on the next", async ({
     page,
   }) => {
