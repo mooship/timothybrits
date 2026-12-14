@@ -1,6 +1,7 @@
 import { type PerspectiveCamera, Vector3 } from "three";
 import type { Vec3 } from "../lib/geometry";
 import {
+  type LabelPlacement,
   type LabelView,
   occluded,
   placeLabels,
@@ -68,6 +69,7 @@ export function bindLabels(
   let sizes = plates.map(() => ({ width: 0, height: 0 }));
   const shaped = new Map<HTMLElement, string>();
   let previous: LabelView | undefined;
+  let lastPlaces: LabelPlacement[] = [];
 
   return {
     measure() {
@@ -76,6 +78,7 @@ export function bindLabels(
         height: plate?.offsetHeight ?? 0,
       }));
       previous = undefined;
+      lastPlaces = [];
     },
     place({ eased, target, width, height }) {
       const eye = camera.position;
@@ -118,8 +121,10 @@ export function bindLabels(
           width,
           height,
           margin: width < PHONE_WIDTH ? PHONE_EDGE_MARGIN : EDGE_MARGIN,
-        }
+        },
+        lastPlaces
       );
+      lastPlaces = places;
       labels.forEach((li, index) => {
         const at = screen[index];
         const place = places[index];

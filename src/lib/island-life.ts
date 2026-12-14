@@ -142,12 +142,17 @@ less than `gap` and every one stays inside the frame. The label lowest on the
 screen, nearest the eye, is placed first; the ones behind rise above it, or
 hang below their landmark where rising would leave the frame. In a frame too
 crowded for that, a label keeps to the frame and may cover another.
+
+Given the placements from the last view, a label keeps its side and its lift
+for as long as they still fit, so plates stay put as the island turns instead
+of hopping each time two of them cross.
 */
 export function placeLabels(
   labels: readonly ScreenLabel[],
   stalk: number,
   gap: number,
-  frame: LabelFrame
+  frame: LabelFrame,
+  previous: readonly LabelPlacement[] = []
 ): LabelPlacement[] {
   const { width, height, margin } = frame;
   const places = labels.map(() => ({ lift: 0, shift: 0, below: false }));
@@ -173,6 +178,30 @@ export function placeLabels(
           box.top < top + label.height + gap
       );
     const highest = label.y - stalk - label.height;
+    const kept = previous[index];
+    if (kept) {
+      const keptTop = kept.below
+        ? label.y + stalk + kept.lift
+        : highest - kept.lift;
+      if (
+        keptTop >= margin &&
+        keptTop + label.height <= height - margin &&
+        !clash(keptTop)
+      ) {
+        places[index] = {
+          lift: kept.lift,
+          shift: left - natural,
+          below: kept.below,
+        };
+        placed.push({
+          left,
+          right,
+          top: keptTop,
+          bottom: keptTop + label.height,
+        });
+        continue;
+      }
+    }
     let top = highest;
     for (let box = clash(top); box; box = clash(top))
       top = box.top - gap - label.height;

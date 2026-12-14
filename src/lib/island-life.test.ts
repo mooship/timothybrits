@@ -184,6 +184,47 @@ describe("placeLabels", () => {
     expect(places[0]).toEqual({ lift: 14, shift: 0, below: false });
   });
 
+  it("keeps a lifted label lifted while it still fits, so plates do not hop", () => {
+    const apart = [
+      { x: 100, y: 90, width: 80, height: 20 },
+      { x: 260, y: 100, width: 80, height: 20 },
+    ];
+    const lifted = [
+      { lift: 14, shift: 0, below: false },
+      { lift: 0, shift: 0, below: false },
+    ];
+    expect(placeLabels(apart, 0, 4, roomy)[0]?.lift).toBe(0);
+    expect(placeLabels(apart, 0, 4, roomy, lifted)).toEqual(lifted);
+  });
+
+  it("keeps a label below its landmark while that still fits", () => {
+    const label = [{ x: 100, y: 200, width: 60, height: 20 }];
+    expect(
+      placeLabels(label, 12, 4, roomy, [{ lift: 0, shift: 0, below: true }])
+    ).toEqual([{ lift: 0, shift: 0, below: true }]);
+  });
+
+  it("gives up a kept place that would clash or leave the frame", () => {
+    const labels = [
+      { x: 100, y: 100, width: 80, height: 20 },
+      { x: 110, y: 120, width: 80, height: 20 },
+    ];
+    const [first, second] = placeLabels(labels, 0, 4, roomy, [
+      { lift: 0, shift: 0, below: false },
+      { lift: 0, shift: 0, below: false },
+    ]);
+    expect(second).toEqual({ lift: 0, shift: 0, below: false });
+    expect(first?.lift).toBeGreaterThan(0);
+    const [off] = placeLabels(
+      [{ x: 100, y: 30, width: 60, height: 20 }],
+      0,
+      4,
+      roomy,
+      [{ lift: 40, shift: 0, below: false }]
+    );
+    expect(off?.lift).toBe(0);
+  });
+
   it("stacks three in a row without any of them touching", () => {
     const labels = [0, 1, 2].map((i) => ({
       x: 200 + i * 5,

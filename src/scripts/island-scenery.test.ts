@@ -43,6 +43,19 @@ describe("the scenery", () => {
     }
   });
 
+  it("turns the windmill's sails about their hub, so a quarter turn looks the same", () => {
+    const mill = scenery.stands.find(({ kind }) => kind === "windmill")
+      ?.object as Group;
+    scenery.animate(0, 1);
+    mill.updateMatrixWorld(true);
+    const start = new Box3().setFromObject(mill);
+    scenery.animate(Math.PI / 2 / 0.45, 1);
+    mill.updateMatrixWorld(true);
+    const quarter = new Box3().setFromObject(mill);
+    expect(quarter.min.distanceTo(start.min)).toBeLessThan(1e-6);
+    expect(quarter.max.distanceTo(start.max)).toBeLessThan(1e-6);
+  });
+
   it("keeps everything that moves out of the shadow map", () => {
     const moving = new Group();
     moving.add(scenery.aloft, scenery.smoke);
