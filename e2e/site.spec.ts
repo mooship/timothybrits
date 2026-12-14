@@ -384,8 +384,8 @@ test.describe("layout", () => {
     const bar = page.locator("#reading-progress");
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await expect
-      .poll(() => bar.evaluate((el) => (el as HTMLElement).style.transform))
-      .toMatch(/scaleX\(1\)/);
+      .poll(() => bar.evaluate((el) => getComputedStyle(el).transform))
+      .toBe("matrix(1, 0, 0, 1, 0, 0)");
   });
 });
 
