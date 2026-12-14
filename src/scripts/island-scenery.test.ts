@@ -18,6 +18,14 @@ const kit: Kit = {
   pin: material(),
   gem: material(),
   leaf: material(),
+  banner: {
+    top: material(),
+    bottom: material(),
+    fringe: material(),
+    band: material(),
+    edge: material(),
+    hoist: material(),
+  },
 };
 const track = <T extends { dispose(): void }>(thing: T) => thing;
 
