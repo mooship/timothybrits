@@ -4,7 +4,7 @@ Change this file when the design changes, then run the contrast tests (`pnpm tes
 
 ## Name and mood
 
-The design is called Datum: a survey sheet. By day it is warm paper with dark ink. By night it is a deep ink chart. There is one accent, a violet, used sparingly. It looks drawn: rules, labels and coordinates do the work that boxes, shadows and gradients do elsewhere. Both schemes follow the system setting.
+The design is called Datum: a survey sheet. By day it is warm paper with dark ink. By night it is a deep ink chart. There is one accent, jacaranda, used sparingly: a deep blue-violet for links and buttons, and the paler bloom for drawn decoration such as the field book's contour, pictograms and petals. It looks drawn: rules, labels and coordinates do the work that boxes, shadows and gradients do elsewhere. Both schemes follow the system setting.
 
 ## Type
 
@@ -19,7 +19,7 @@ Each role has a day and a night value in `tokens.css`; use the role, never a val
 - Surface: `--paper` is the page, `--paper-deep` a second surface for wells and plates.
 - Text: `--ink` for body and headings, `--ink-soft` for secondary text, `--muted` for metadata only (it meets AA, not AAA).
 - Structure: `--rule` for the heavy rules, `--hairline` for dividers between rows.
-- Accent: `--link`, `--signal` and `--pin` carry links, buttons, the focus ring and map pins; `--on-signal` is text on a `--signal` fill. `--accent-tint` and `--contour` are decoration only and never carry text.
+- Accent: `--link`, `--signal` and `--pin` carry links, buttons, the focus ring and map pins; `--on-signal` is text on a `--signal` fill. `--accent-tint` (the bloom) and `--contour` are decoration only and never carry text.
 - Code: `--code-bg` and `--code-ink` stay one light surface in both schemes.
 - The flat island map: `--sea`, `--sea-line`, `--land-1` to `--land-9`, `--contour-ink`, with `--star-core` and `--star-rim` for the suns on the shelf and `--marker` for the house marker. Labels sit on paper plates, so no tint carries text.
 - The raised island: `--shore-*` (water from shallows to deep), `--terrain-*` (ground from coast to summit), `--tree-*`, `--tuft-*` (scrub and flowers), `--model-*` (walls, washes, roof, stone, glass, lamp) and the light tokens, whose sun and sky colours turn cool in the dark scheme. No text sits on these.
@@ -35,4 +35,4 @@ The home page map is a happy, lush island, drawn as a survey and also raised as 
 
 ## The feel in one paragraph
 
-A quiet, exact sheet that someone drew by hand and labelled carefully: paper and ink, thin rules, small mono coordinates, one violet accent, and an island in the middle that is green, bright and cheerful. New things should look as if they were already on the sheet. Reach for a rule, a label or a coordinate before a box, and for a token before a new colour. Keep it sparse and legible, with the island's light warm and clear and its surfaces matte.
+A quiet, exact sheet that someone drew by hand and labelled carefully: paper and ink, thin rules, small mono coordinates, one jacaranda accent, and an island in the middle that is green, bright and cheerful. New things should look as if they were already on the sheet. Reach for a rule, a label or a coordinate before a box, and for a token before a new colour. Keep it sparse and legible, with the island's light warm and clear and its surfaces matte.

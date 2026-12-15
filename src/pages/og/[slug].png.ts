@@ -24,8 +24,8 @@ const require = createRequire(import.meta.url);
 const PAPER = "#17141f";
 const INK = "#ece8f4";
 const MUTED = "#b3acc4";
-const CONTOUR = "#8e78c4";
-const LILAC = "#cdbcf5";
+const CONTOUR = "#8e80dc";
+const LILAC = "#bdb4f4";
 
 type OgFonts = { regular: Buffer; semibold: Buffer };
 

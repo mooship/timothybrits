@@ -21,6 +21,7 @@ const PAGES = [
   "/now",
   "/shelf",
   "/uses",
+  "/links",
   "/malak",
   "/palestine",
   "/this-page-does-not-exist",
@@ -102,7 +103,7 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link")
-    ).toHaveText(["Work", "Projects", "Writing", "Now"]);
+    ).toHaveText(["Shelf", "Now", "Projects", "Writing"]);
     await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
   });
 
@@ -119,12 +120,14 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(current).toHaveCount(0);
     await page.goto("/shelf");
+    await expect(current).toHaveText("Shelf");
+    await page.goto("/work");
     await expect(current).toHaveCount(0);
     await expect(
       page
         .getByRole("navigation", { name: "More" })
         .locator('[aria-current="page"]')
-    ).toHaveText("Shelf");
+    ).toHaveText("Work");
   });
 
   for (const width of [320, 390]) {
@@ -428,6 +431,25 @@ test.describe("home page", () => {
       expect(response.status(), href as string).toBe(200);
     }
   });
+
+  test("the links page offers an 88x31 button other sites can embed", async ({
+    page,
+  }) => {
+    await page.goto("/links");
+    const button = page.locator("img.site-button");
+    await expect(button).toBeVisible();
+    expect(
+      await button.evaluate((img: HTMLImageElement) => [
+        img.naturalWidth,
+        img.naturalHeight,
+      ])
+    ).toEqual([88, 31]);
+    const response = await page.request.get("/88x31.png");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["cross-origin-resource-policy"]).toBe(
+      "cross-origin"
+    );
+  });
 });
 
 test.describe("tags", () => {
@@ -600,12 +622,12 @@ test.describe("without JavaScript", () => {
   test("the home page still has all of its content", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Hi, I'm Timothy. I build GIS software and open-source mapping tools."
+      "Hi, I'm Timothy. I make maps, play The Sims and tend roses."
     );
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "See MapCairn" })
-    ).toHaveAttribute("href", "/projects/mapcairn");
+      page.getByRole("link", { name: "Browse the shelf" })
+    ).toHaveAttribute("href", "/shelf");
     await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
       "href",
       "/work#contact"
