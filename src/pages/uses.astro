@@ -3,23 +3,18 @@ import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 import PageHead from "../components/PageHead.astro";
 import { SITE_TITLE } from "../lib/site";
-import { Content as ColophonContent } from "../sections/colophon.md";
 import { Content as UsesContent } from "../sections/uses.md";
 ---
 
 <Layout
   title={`Uses · ${SITE_TITLE}`}
-  description="The laptop, editor, terminal and hosting Timothy Brits uses, plus how this site is built, designed and hosted."
+  description="The laptop, editor, terminal, languages and hosting Timothy Brits uses."
   sheet="Uses"
   type="website"
 >
   <div class="page">
     <PageHead title="Uses" />
     <UsesContent />
-    <section id="colophon" aria-labelledby="h-colophon">
-      <h2 id="h-colophon">This site</h2>
-      <ColophonContent />
-    </section>
     <BackLink />
   </div>
 </Layout>

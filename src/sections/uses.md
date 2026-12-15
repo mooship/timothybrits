@@ -27,4 +27,4 @@
 
 ## AI
 
-- [Claude Code](https://claude.ai/code) writes much of the code on this site. It has to write the tests first, and every change passes the full set of checks before it merges.
+- [Claude Code](https://claude.ai/code) writes most of the code on this site. The [colophon](/colophon) says how, and what every change has to pass.

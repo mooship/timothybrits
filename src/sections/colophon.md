@@ -1,4 +1,4 @@
-### Built with
+## Built with
 
 - [Astro](https://astro.build), with static output and no client-side framework.
 - [Newsreader](https://fontsource.org/fonts/newsreader) for reading and headings, [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code, coordinates and metadata.
@@ -7,16 +7,22 @@
 - RSS, Atom and JSON Feed, all rendered from the same post data.
 - Hosted on Cloudflare Workers.
 
-### Design
+## How it's written
+
+Claude, Anthropic's AI model, writes most of the code here. I decide what the site says and how it looks; Claude makes the changes and opens a pull request.
+
+Every pull request has to pass checks covering linting and types, unit tests with full coverage of the site's logic, accessibility tests on every page, a perfect Lighthouse score and a CodeQL security scan. Nothing reaches the main branch any other way, and only I can override a failing check.
+
+## Design
 
 The design is called Datum, after the fixed point every measurement on a map is taken from. Each page is a survey sheet, with the coordinates of Pretoria along the top and ruled lines between sections. You don't need JavaScript to read any page.
 
 The palette is warm paper and ink with one accent, jacaranda violet, after Pretoria in October, and it turns into a deep ink chart in dark mode. The island on the home page is a contour map in SVG, and a 3D island in three.js that loads only when you ask for it. Text passes WCAG AAA contrast in both colour schemes, and nothing moves under a reduced-motion preference.
 
-### Performance and privacy
+## Performance and privacy
 
 No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site. Cloudflare, which hosts the site, keeps request logs that include details such as your IP address and the page you asked for, with the query string removed. The site also stores a few small things in your browser, such as the sound setting, and they never leave it.
 
-### Source
+## Source
 
 The whole site is open source: [github.com/mooship/timothybrits](https://github.com/mooship/timothybrits), MIT licensed. If something looks broken, that repo is where to say so.

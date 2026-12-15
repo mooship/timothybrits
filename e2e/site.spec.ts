@@ -21,6 +21,7 @@ const PAGES = [
   "/now",
   "/shelf",
   "/uses",
+  "/colophon",
   "/links",
   "/malak",
   "/palestine",
