@@ -228,11 +228,9 @@ test.describe("navigation and focus", () => {
   }) => {
     await page.goto("/now");
     const ring = page.getByRole("navigation", { name: "Webring" });
-    await expect(ring.getByRole("link")).toHaveText([
-      "Previous site",
-      "Hotline Webring",
-      "Next site",
-    ]);
+    await expect(
+      ring.getByRole("link", { name: "Hotline Webring" })
+    ).toHaveAttribute("href", "https://hotlinewebring.club/");
     await expect(
       ring.getByRole("link", { name: "Previous site" })
     ).toHaveAttribute(
