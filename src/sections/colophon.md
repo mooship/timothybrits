@@ -11,8 +11,6 @@
 
 Claude, Anthropic's AI model, writes most of the code here. I decide what the site says and how it looks; Claude makes the changes and opens a pull request.
 
-Every pull request has to pass checks covering linting and types, unit tests with full coverage of the site's logic, accessibility tests on every page, a perfect Lighthouse score and a CodeQL security scan. Nothing reaches the main branch any other way, and only I can override a failing check.
-
 ## Design
 
 The design is called Datum, after the fixed point every measurement on a map is taken from. Each page is a survey sheet, with the coordinates of Pretoria along the top and ruled lines between sections. You don't need JavaScript to read any page.
