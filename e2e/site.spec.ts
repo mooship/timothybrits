@@ -446,6 +446,8 @@ test.describe("home page", () => {
         img.naturalHeight,
       ])
     ).toEqual([88, 31]);
+    const shown = await button.boundingBox();
+    expect([shown?.width, shown?.height]).toEqual([176, 62]);
     const response = await page.request.get("/88x31.png");
     expect(response.status()).toBe(200);
     expect(response.headers()["cross-origin-resource-policy"]).toBe(
