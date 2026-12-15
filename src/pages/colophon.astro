@@ -1,0 +1,20 @@
+---
+import BackLink from "../components/BackLink.astro";
+import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
+import { SITE_TITLE } from "../lib/site";
+import { Content as ColophonContent } from "../sections/colophon.md";
+---
+
+<Layout
+  title={`Colophon · ${SITE_TITLE}`}
+  description="How this site is built, written, designed and hosted, and the checks every change passes before it goes live."
+  sheet="Colophon"
+  type="website"
+>
+  <div class="page">
+    <PageHead title="Colophon" />
+    <ColophonContent />
+    <BackLink />
+  </div>
+</Layout>

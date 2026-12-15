@@ -61,7 +61,7 @@ e2e/                Playwright site checks and axe scans
 ## Editing content
 
 1. The home page is `src/pages/index.astro`: a hero (the heading lives in that file, `intro.md` is the line under it), then the field book, the island, Projects (the MapCairn screenshot and `opensource.md`), Writing (the two newest posts) and a row of badges. The footer shows `personal.md`. Malak is `malak.md`, on her own page at `/malak` and linked from the footer only.
-2. `/now`, `/work`, `/uses`, `/malak` and `/palestine` read the markdown file of the same name in `src/sections/`; `/uses` also renders `colophon.md` under "This site", and `/colophon` redirects there. The Work page is a short CV, not a second record of employment details.
+2. `/now`, `/work`, `/uses`, `/colophon`, `/malak` and `/palestine` read the markdown file of the same name in `src/sections/`. The Work page is a short CV, not a second record of employment details.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft`, `featured` and `tags` (an array). `featured: true` puts a post in the Start here list on `/blog`. `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
 4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.
 
