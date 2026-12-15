@@ -49,7 +49,7 @@ src/
   components/       Island, PageHead, PostListItem, TagList, BackLink,
                     Contour, Tatreez
   layouts/          Layout.astro (header, sheet strip, footer, SEO)
-  scripts/          Client scripts, see Architecture in AGENTS.md
+  scripts/          Client scripts, see ARCHITECTURE.md
   lib/              Blog, feed, XML, email, contrast and easter-egg
                     helpers, each with a test file
   styles/           tokens, base, typography, shell, code, print

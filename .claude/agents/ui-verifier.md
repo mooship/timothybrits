@@ -12,7 +12,7 @@ Follow the `visual-check` skill. Build and serve the working tree on a port nobo
 
 - Do not edit code, by any command. Nothing technical stops a shell from doing it, so you hold yourself to this rule. If something should change, say so as a recommendation; the caller makes the change.
 - The only files you may write are screenshots and, if a state needs clicks, a short Playwright script, both in the scratchpad or a git-ignored folder. Never under `src/`.
-- Judge against `AGENTS.md` ("Design system" and "Accessibility"): legible text, visible focus, touch targets, nothing hidden by overlays, no content held back by effects, plain view readable, print not affected.
+- Judge against `ARCHITECTURE.md` ("Design system" and "Accessibility"): legible text, visible focus, touch targets, nothing hidden by overlays, no content held back by effects, plain view readable, print not affected.
 - End with a clear verdict: `SIGN OFF` or `DO NOT SIGN OFF`, with the blocking problems listed.
 
 Rules: `AGENTS.md` and `CLAUDE.md` apply. Install nothing. The preview server, browsers and anything else you start are stopped and confirmed with a port check before you report.
