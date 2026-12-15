@@ -4,6 +4,7 @@ import { FIELD_NOTES } from "../src/lib/field-notes";
 import { KONAMI } from "../src/lib/key-sequence";
 import { LANDMARKS, plateName } from "../src/lib/landmarks";
 import { BELLA_LINE } from "../src/lib/missing-page";
+import { OCCASION_LINES, type Occasion } from "../src/lib/occasions";
 import { petal } from "../src/lib/petals";
 import { requireWebgl } from "./helpers";
 
@@ -751,6 +752,92 @@ test.describe("easter eggs", () => {
     await expect(page.locator(".petals")).toHaveCount(0);
   });
 
+  test("an occasion's preview dresses the island and sets the field note", async ({
+    page,
+  }) => {
+    for (const occasion of Object.keys(OCCASION_LINES) as Occasion[]) {
+      await page.goto(`/?occasion=${occasion}`);
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-occasion",
+        occasion
+      );
+      await expect(page.locator(".field-note-text")).toHaveText(
+        OCCASION_LINES[occasion]
+      );
+      const decoration = page.locator(`.occasion-${occasion}`);
+      if (occasion === "youth-day") {
+        await expect(page.locator(".occasion:visible")).toHaveCount(0);
+      } else {
+        await expect(decoration).toBeVisible();
+        await expect(page.locator(".occasion:visible")).toHaveCount(1);
+      }
+      expect(await scan(page), occasion).toEqual([]);
+    }
+    await page.goto("/?occasion=none");
+    await expect(page.locator("html")).not.toHaveAttribute("data-occasion");
+    await expect(page.locator(".occasion:visible")).toHaveCount(0);
+  });
+
+  test("Christmas starts at midnight in Pretoria, not in UTC", async ({
+    browser,
+  }) => {
+    for (const [iso, expected] of [
+      ["2026-12-23T21:59:00Z", null],
+      ["2026-12-23T22:00:00Z", "christmas"],
+      ["2026-12-26T21:59:00Z", "christmas"],
+      ["2026-12-26T22:00:00Z", null],
+    ] as const) {
+      const context = await browser.newContext({ timezoneId: "UTC" });
+      const page = await context.newPage();
+      await page.clock.setFixedTime(new Date(iso));
+      await page.goto("/");
+      await expect(page.locator("[data-sound]")).toBeVisible();
+      const html = page.locator("html");
+      if (expected) {
+        await expect(html, iso).toHaveAttribute("data-occasion", expected);
+        await expect(page.locator(".occasion-christmas"), iso).toBeVisible();
+      } else {
+        await expect(html, iso).not.toHaveAttribute("data-occasion");
+      }
+      await context.close();
+    }
+  });
+
+  test("occasion decorations move for five seconds at most, and not at all with reduced motion", async ({
+    browser,
+  }) => {
+    const longest = (page: Page) =>
+      page.evaluate(() =>
+        Math.max(
+          0,
+          ...[...document.querySelectorAll(".occasion *")].flatMap((el) =>
+            el.getAnimations().map((animation) => {
+              const timing = animation.effect?.getComputedTiming();
+              return Number(timing?.endTime ?? 0);
+            })
+          )
+        )
+      );
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      const context = await browser.newContext({ reducedMotion });
+      const page = await context.newPage();
+      for (const occasion of Object.keys(OCCASION_LINES)) {
+        await page.goto(`/?occasion=${occasion}`);
+        await expect(page.locator("html")).toHaveAttribute(
+          "data-occasion",
+          occasion
+        );
+        const end = await longest(page);
+        if (reducedMotion === "reduce") {
+          expect(end, occasion).toBe(0);
+        } else {
+          expect(end, occasion).toBeLessThanOrEqual(5000);
+        }
+      }
+      await context.close();
+    }
+  });
+
   test("cheat words add Simoleons to a balance", async ({ page }) => {
     await page.goto("/now");
     await page.keyboard.type("rosebud");
@@ -1243,7 +1330,7 @@ test.describe("field note", () => {
   test("the home page shows one note from the pool, away from the footer", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/?occasion=none");
     const note = page.locator("[data-field-note]");
     await expect(note).toBeVisible();
     expect(FIELD_NOTES).toContain(
@@ -1281,13 +1368,16 @@ test.describe("field note", () => {
     page,
   }) => {
     await fixRandom(page, 0);
-    await page.goto("/");
+    await page.goto("/?occasion=none");
     const first = await page.locator(".field-note-text").textContent();
     await page.goto("/now");
-    await page.goto("/");
+    await page.goto("/?occasion=none");
     const second = await page.locator(".field-note-text").textContent();
     expect(second).not.toBe(first);
   });
+
+  // On an occasion the note is that day's line, so those are measured too.
+  const ALL_NOTES = [...FIELD_NOTES, ...Object.values(OCCASION_LINES)];
 
   for (const width of [320, 340, 360, 390, 768, 1280]) {
     test(`filling it in moves nothing at ${width}px, whichever note it is`, async ({
@@ -1320,8 +1410,8 @@ test.describe("field note", () => {
           text.textContent = note;
           return section.getBoundingClientRect().top + scrollY;
         });
-      }, FIELD_NOTES as string[]);
-      expect(tops).toHaveLength(FIELD_NOTES.length);
+      }, ALL_NOTES);
+      expect(tops).toHaveLength(ALL_NOTES.length);
       for (const t of tops) expect(Math.abs(t - before)).toBeLessThan(0.5);
       await context.close();
     });

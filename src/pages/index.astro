@@ -6,6 +6,7 @@ import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/site";
 import { getBlogPosts } from "../lib/blog";
 import { FIELD_NOTES } from "../lib/field-notes";
+import { OCCASION_LINES } from "../lib/occasions";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 
@@ -44,7 +45,7 @@ const latest = (await getBlogPosts()).slice(0, 2);
         <span class="meta-label">Field note</span>
         <span class="field-note-text"></span>
         <span class="field-note-sizers" aria-hidden="true">
-          {FIELD_NOTES.map((note) => <span>{note}</span>)}
+          {[...FIELD_NOTES, ...Object.values(OCCASION_LINES)].map((note) => <span>{note}</span>)}
         </span>
       </p>
     </aside>

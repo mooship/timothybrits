@@ -140,6 +140,68 @@ const places = LANDMARKS.map((landmark) => {
           ))}
         </g>
 
+        <g class="occasions no-print">
+          <g class="occasion occasion-christmas">
+            <path class="tree-trunk" d="M412 244h8v8h-8Z" />
+            <path class="tree-leaf" d="M416 206l15 20h-7l13 18h-42l13-18h-7Z" />
+            <path class="star" d="M416 199l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6Z" />
+            <circle class="light" cx="410" cy="222" r="2" />
+            <circle class="light" cx="422" cy="221" r="2" />
+            <circle class="light" cx="405" cy="238" r="2" />
+            <circle class="light" cx="416" cy="233" r="2" />
+            <circle class="light" cx="428" cy="239" r="2" />
+          </g>
+          <g class="occasion occasion-birthday">
+            <path class="string" d="M378 206q38 20 76 0" />
+            <path class="flag" d="M386 209.6l5 9 4-7.4Z" />
+            <path class="flag flag-alt" d="M403 214.2l4.5 9.4 5-7.6Z" />
+            <path class="flag" d="M421 215.6l4.5 8.6 5.5-9.6Z" />
+            <path class="flag flag-alt" d="M438 212.4l3.5 9.2 5.5-11.4Z" />
+            <path class="plate-line" d="M396 250h40" />
+            <path class="cake" d="M401 236h30v14h-30Z" />
+            <path class="icing" d="M401 236h30v3.5q-3.75 3-7.5 0t-7.5 0-7.5 0-7.5 0Z" />
+            <path class="candle" d="M414.5 224h3v12h-3Z" />
+            <path class="flame" d="M416 215q3.2 4.4 0 7.6-3.2-3.2 0-7.6Z" />
+          </g>
+          <g class="occasion occasion-freedom-day">
+            <path class="string" d="M378 206q38 20 76 0" />
+            <path class="flag flag-red" d="M384 208.8l4.4 9 4.6-7.2Z" />
+            <path class="flag flag-blue" d="M396 212.6l4.5 9.2 4.7-7.4Z" />
+            <path class="flag flag-green" d="M408 214.6l4.5 9.4 4.9-7.8Z" />
+            <path class="flag flag-gold" d="M421 215.6l4.4 9.2 5-7.8Z" />
+            <path class="flag flag-black" d="M433 213.8l4.2 9.2 5-7.8Z" />
+            <path class="flag flag-white" d="M444 210.2l4 9 4.8-8.6Z" />
+            <g class="burst burst-left" transform="translate(396 238)">
+              <path d="M0-5v-7M3.5-3.5l5-5M5 0h7M3.5 3.5l5 5M0 5v7M-3.5 3.5l-5 5M-5 0h-7M-3.5-3.5l-5-5" />
+            </g>
+            <g class="burst burst-right" transform="translate(438 236)">
+              <path d="M0-5v-7M3.5-3.5l5-5M5 0h7M3.5 3.5l5 5M0 5v7M-3.5 3.5l-5 5M-5 0h-7M-3.5-3.5l-5-5" />
+            </g>
+          </g>
+          <g class="occasion occasion-heritage-day">
+            <path class="smoke" d="M246 122q-4-5 0-10t0-10M256 120q4-5 0-10t0-10" />
+            <path class="fire" d="M241 134q1-8 6-11 0 5 3 7 1-6 6-9 1 7 5 13Z" />
+            <path class="braai-legs" d="M243 142l-4 12M257 142l4 12" />
+            <path class="braai" d="M236 134h28q-2 10-14 10t-14-10Z" />
+            <path class="grid" d="M234 134h32" />
+          </g>
+          <g class="occasion occasion-reconciliation-day">
+            <path class="path" d="M364 256q14-24 50-24M470 250q-14-20-52-18" />
+            <circle class="meeting" cx="416" cy="232" r="3.5" />
+          </g>
+          <g class="occasion occasion-lunar-new-year">
+            <path class="string" d="M376 214q40 32 80 0" />
+            {[[388, 218.1], [404, 221.3], [428, 221.3], [444, 218.1]].map(([x, y]) => (
+              <g class="lantern" transform={`translate(${x} ${y})`}>
+                <path class="hanger" d="M0 0v4" />
+                <path class="lantern-body" d="M0 5c7 0 7 13 0 13s-7-13 0-13Z" />
+                <path class="lantern-cap" d="M-2.5 4h5v2h-5ZM-2.5 17h5v2h-5Z" />
+                <path class="tassel" d="M0 19v5" />
+              </g>
+            ))}
+          </g>
+        </g>
+
         {places.map((place) => (
           <g
             class="landmark"
@@ -786,6 +848,227 @@ const places = LANDMARKS.map((landmark) => {
   @media (forced-colors: active) {
     .plate {
       border-color: CanvasText;
+    }
+  }
+
+  /* An occasion's decoration shows only on its day, or with ?occasion= to preview it. */
+  .occasion {
+    display: none;
+  }
+
+  :global([data-occasion="christmas"]) .occasion-christmas,
+  :global([data-occasion="birthday"]) .occasion-birthday,
+  :global([data-occasion="freedom-day"]) .occasion-freedom-day,
+  :global([data-occasion="heritage-day"]) .occasion-heritage-day,
+  :global([data-occasion="reconciliation-day"]) .occasion-reconciliation-day,
+  :global([data-occasion="lunar-new-year"]) .occasion-lunar-new-year {
+    display: inline;
+  }
+
+  .occasion path,
+  .occasion circle {
+    stroke: var(--ink);
+    stroke-width: 1.1;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    fill: var(--paper);
+  }
+
+  .occasion .string,
+  .occasion .path,
+  .occasion .smoke,
+  .occasion .hanger,
+  .occasion .braai-legs,
+  .occasion .plate-line {
+    fill: none;
+  }
+
+  .occasion .path {
+    stroke-width: 1.6;
+    stroke-dasharray: 4 3;
+  }
+
+  .occasion .meeting,
+  .occasion .flag-alt,
+  .occasion .candle {
+    fill: var(--signal);
+  }
+
+  .occasion .flag,
+  .occasion .icing {
+    fill: var(--accent-tint);
+  }
+
+  .occasion .tree-leaf {
+    fill: var(--tree-leaf);
+  }
+
+  .occasion .tree-trunk,
+  .occasion .braai {
+    fill: var(--tree-trunk);
+  }
+
+  .occasion .star,
+  .occasion .flame,
+  .occasion .fire,
+  .occasion .light:nth-of-type(odd) {
+    fill: var(--model-lamp);
+  }
+
+  .occasion .light {
+    fill: var(--banner-top);
+    stroke-width: 0.6;
+  }
+
+  .occasion .smoke {
+    stroke: var(--ink-soft);
+    stroke-width: 0.9;
+    opacity: 0.6;
+  }
+
+  .occasion .grid {
+    stroke-width: 2;
+  }
+
+  .occasion .flag-red,
+  .occasion .lantern-body {
+    fill: var(--banner-top);
+  }
+
+  .occasion .flag-blue {
+    fill: var(--banner-bottom);
+  }
+
+  .occasion .flag-green {
+    fill: var(--banner-band);
+  }
+
+  .occasion .flag-gold,
+  .occasion .lantern-cap,
+  .occasion .tassel {
+    fill: var(--banner-edge);
+  }
+
+  .occasion .tassel {
+    stroke: var(--banner-edge);
+  }
+
+  .occasion .flag-black {
+    fill: var(--banner-hoist);
+  }
+
+  .occasion .flag-white {
+    fill: var(--banner-fringe);
+  }
+
+  .occasion .burst path {
+    stroke-width: 1.6;
+  }
+
+  .occasion .burst-left path {
+    stroke: var(--banner-top);
+  }
+
+  .occasion .burst-right path {
+    stroke: var(--banner-edge);
+  }
+
+  .occasion .burst,
+  .occasion .lantern,
+  .occasion .light,
+  .occasion .flame,
+  .occasion .smoke {
+    transform-box: fill-box;
+  }
+
+  .occasion .burst,
+  .occasion .flame {
+    transform-origin: center;
+  }
+
+  .occasion .lantern {
+    transform-origin: top;
+  }
+
+  /* Each runs for five seconds at most, then holds still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .occasion .light {
+      animation: occasion-twinkle 1s ease-in-out 5 alternate;
+    }
+
+    .occasion .light:nth-of-type(odd) {
+      animation-delay: 0.5s;
+      animation-iteration-count: 4;
+    }
+
+    .occasion .burst {
+      animation: occasion-burst 1.25s ease-out 4 both;
+    }
+
+    .occasion .burst-right {
+      animation-delay: 0.6s;
+      animation-iteration-count: 3;
+    }
+
+    .occasion .flame {
+      animation: occasion-flicker 0.5s ease-in-out 10 alternate;
+    }
+
+    .occasion .smoke {
+      animation: occasion-smoke 2.5s ease-out 2;
+    }
+
+    .occasion .lantern {
+      animation: occasion-sway 2.5s ease-in-out 2;
+    }
+  }
+
+  @keyframes occasion-twinkle {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.35;
+    }
+  }
+
+  @keyframes occasion-burst {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+    30% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes occasion-flicker {
+    to {
+      transform: scale(0.85, 1.1);
+    }
+  }
+
+  @keyframes occasion-smoke {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 0.6;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes occasion-sway {
+    25% {
+      transform: rotate(-6deg);
+    }
+    75% {
+      transform: rotate(6deg);
     }
   }
 </style>

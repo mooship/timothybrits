@@ -4,6 +4,7 @@ import {
   isTypingTarget,
   KONAMI,
 } from "../lib/key-sequence";
+import { currentOccasion } from "../lib/occasions";
 import { isPetalSeason, PETAL_PASS_SECONDS, petal } from "../lib/petals";
 import { safeStorage } from "../lib/safe-storage";
 import { prefersReducedMotion } from "./motion";
@@ -132,9 +133,13 @@ if (isPetalSeason(new Date()) && !still && firstThisSession(PETALS_KEY)) {
 
 initSoundToggle();
 
+// A holiday or the owner's birthday dresses the island; `?occasion=` previews one.
+const occasion = currentOccasion(new Date(), location.search);
+if (occasion) document.documentElement.dataset.occasion = occasion;
+
 const fieldNote = document.querySelector<HTMLElement>("[data-field-note]");
 if (fieldNote) {
   void import("./field-note").then(({ showFieldNote }) =>
-    showFieldNote(fieldNote)
+    showFieldNote(fieldNote, occasion)
   );
 }
