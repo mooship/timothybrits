@@ -9,17 +9,9 @@
 
 ## How it's written
 
-Claude, Anthropic's AI model, writes most of the code on this site. I decide what the site should say and how it should look, and ask for changes; Claude makes them in [Claude Code](https://claude.ai/code), each on its own branch, and opens a pull request.
+Claude, Anthropic's AI model, writes most of the code here. I decide what the site says and how it looks; Claude makes the changes and opens a pull request.
 
-The repository's rules have Claude write the tests for the site's logic before the code itself, and every pull request has to pass the same checks before it can merge:
-
-- Biome and ESLint for formatting and linting, including a check that new CSS works in every current browser.
-- A full TypeScript type check, templates included.
-- Unit tests, with 100% coverage required on the site's logic, and a test that holds the main colour pairings to WCAG contrast levels in both schemes.
-- Browser tests in Playwright, with axe accessibility scans of every page in both colour schemes at phone and desktop widths.
-- Lighthouse on the home page, the blog and the work page, which have to score 100 for performance, accessibility, best practices and SEO.
-
-CodeQL also scans each pull request for security problems. Only I can override a failing check, nobody can push to the main branch directly, and merging a pull request is what deploys the site.
+Every pull request has to pass checks covering linting and types, unit tests with full coverage of the site's logic, accessibility tests on every page, a perfect Lighthouse score and a CodeQL security scan. Nothing reaches the main branch any other way, and only I can override a failing check.
 
 ## Design
 
