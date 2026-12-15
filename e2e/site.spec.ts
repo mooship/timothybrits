@@ -778,6 +778,59 @@ test.describe("easter eggs", () => {
     await expect(page.locator(".occasion:visible")).toHaveCount(0);
   });
 
+  test("an occasion's drawing stays on the map and clear of its places and labels", async ({
+    page,
+  }) => {
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const occasion of Object.keys(OCCASION_LINES) as Occasion[]) {
+        if (occasion === "youth-day") continue;
+        await page.goto(`/?occasion=${occasion}`);
+        await expect(page.locator(`.occasion-${occasion}`)).toBeVisible();
+        const clashes = await page.evaluate((id) => {
+          for (const animation of document.getAnimations()) animation.finish();
+          const map = document.querySelector(".island-map");
+          if (!map) return ["no map"];
+          const frame = map.getBoundingClientRect();
+          const plates = [...document.querySelectorAll(".island-labels .plate")]
+            .filter((plate) => plate.checkVisibility())
+            .map((plate) => plate.getBoundingClientRect());
+          const marks = [
+            ...document.querySelectorAll(".island-map .landmark"),
+          ].map((mark) => mark.getBoundingClientRect());
+          const found: string[] = [];
+          for (const part of document.querySelectorAll(
+            `.occasion-${id} path, .occasion-${id} circle`
+          )) {
+            const box = part.getBoundingClientRect();
+            if (
+              box.left < frame.left ||
+              box.right > frame.right ||
+              box.top < frame.top ||
+              box.bottom > frame.bottom
+            ) {
+              found.push(`off the map: ${part.getAttribute("class")}`);
+            }
+            for (const other of [...plates, ...marks]) {
+              if (
+                box.left < other.right &&
+                box.right > other.left &&
+                box.top < other.bottom &&
+                box.bottom > other.top
+              ) {
+                found.push(
+                  `on a label or place: ${part.getAttribute("class")}`
+                );
+              }
+            }
+          }
+          return found;
+        }, occasion);
+        expect(clashes, `${occasion} at ${width}px`).toEqual([]);
+      }
+    }
+  });
+
   test("Christmas starts at midnight in Pretoria, not in UTC", async ({
     browser,
   }) => {
