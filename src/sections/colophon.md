@@ -17,7 +17,7 @@ The repository's rules have Claude write the tests for the site's logic before t
 - A full TypeScript type check, templates included.
 - Unit tests, with 100% coverage required on the site's logic, and a test that holds the main colour pairings to WCAG contrast levels in both schemes.
 - Browser tests in Playwright, with axe accessibility scans of every page in both colour schemes at phone and desktop widths.
-- Lighthouse, which has to score 100 for performance, accessibility, best practices and SEO.
+- Lighthouse on the home page, the blog and the work page, which have to score 100 for performance, accessibility, best practices and SEO.
 
 CodeQL and Semgrep also scan each pull request for security problems. Only I can override a failing check, nobody can push to the main branch directly, and merging a pull request is what deploys the site.
 
