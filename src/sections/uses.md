@@ -4,7 +4,7 @@
 
 ## Editor
 
-- [VS Code](https://code.visualstudio.com), mostly for its extensions.
+- [Zed](https://zed.dev), because it's fast and stays out of my way.
 
 ## Terminal
 
@@ -22,8 +22,12 @@
 
 - Cloudflare (Workers, D1, R2) is my default for hosting and storage: deploys are fast and the free tier is generous.
 - PostgreSQL on [Neon](https://neon.tech) when a project needs a relational database.
-- [Tailscale](https://tailscale.com) for reaching my own machines from anywhere.
 - A Google Cloud e2-micro VM runs [Gatus](https://gatus.io) to watch my sites, and it sends push notifications through [ntfy](https://ntfy.sh) when something goes down.
+
+## Network
+
+- [Tailscale](https://tailscale.com) joins up all my devices, and I love it. I can reach the machines at home from anywhere, and some of my own sites and services are only reachable over my tailnet. A machine at home is an exit node, so on a network I don't trust my traffic goes home first. For me a VPN is about security more than privacy.
+- [NextDNS](https://nextdns.io) on every device for DNS that's fast, secure and private. It's easy to set up alongside Tailscale.
 
 ## AI
 

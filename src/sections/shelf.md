@@ -79,4 +79,4 @@ Through high school I also put thousands of hours into *Dota 2*, and even played
 
 <h2 id="gardening">Gardening</h2>
 
-At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. I love bonsai trees too. I don't have one yet, but I'd like one once I've got the hang of roses. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.
+At the moment that means roses, wild iris, a palm, echeverias, aeonium, aloe, a flat-leaf succulent and spekboom. Nearly all of it is thriving, and I'm learning to look after the roses properly. Most of the garden is fairly drought tolerant, which helps with Pretoria's water restrictions, and I'm working on making it more so. I love bonsai trees too. I don't have one yet, but I'd like one once I've got the hang of roses. The potted plants are the exception: they're struggling, and I couldn't tell you what they are, which may be part of the problem.

@@ -16,7 +16,7 @@ The old web was held together by people linking to sites they liked, and I'd lik
 - [Neocities](https://neocities.org/), free hosting for handmade personal sites, in the spirit of GeoCities.
 - [The Geocities Gallery](https://geocities.restorativland.org/), old GeoCities homepages rescued from the archive and sorted by neighbourhood, the way they used to be.
 - [Gossip's Web](https://gossipsweb.net/), a directory of handmade websites, tagged so you can wander.
-- [The 32-Bit Cafe](https://32bit.cafe/), a community of people building their own websites again, for fun and for self-expression.
+- [The 32-Bit Cafe](https://32bit.cafe/), a community of people building their own websites again, for the fun of it.
 - [IndieWeb](https://indieweb.org/), a wiki and a community for people who'd rather own their site and their posts than rent space on a platform.
 - [Marginalia Search](https://marginalia-search.com/), a small, independent search engine that favours personal, non-commercial sites.
 - [Wiby](https://wiby.me/), a search engine for the kind of simple, lightweight pages the web used to be made of.
