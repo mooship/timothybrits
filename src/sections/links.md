@@ -19,6 +19,11 @@ The old web was held together by people linking to sites they liked, and I'd lik
 - [PlantZAfrica](https://plantzafrica.com/), SANBI's guide to South Africa's plants, including the spekboom and aloe in my garden.
 - [Bonsai Empire](https://bonsaiempire.com/basics), for when I finally get my first bonsai.
 
+## Causes I care about
+
+- [Greenpop](https://www.greenpop.org/) plants trees and restores damaged land across Africa, and greens South Africa's cities.
+- The [Centre for Environmental Rights](https://cer.org.za/) is a team of lawyers who take on polluters in court, on behalf of the communities who live next to them.
+
 ## Link to me
 
 If you'd like to link here, this button is free to use. Save it to your own site, or use the code below.
