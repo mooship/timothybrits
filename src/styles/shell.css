@@ -242,7 +242,6 @@ main:focus {
 }
 
 .site-footer .webring-name a {
-  min-height: 0;
   font-family: var(--font-serif);
   font-size: 1.375rem;
   font-style: italic;
