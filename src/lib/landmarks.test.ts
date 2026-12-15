@@ -226,6 +226,7 @@ describe("pageLandmarks", () => {
       "library",
     ]);
     expect(pageLandmarks("/projects/").map((l) => l.id)).toEqual(["workshop"]);
+    expect(pageLandmarks("/links").map((l) => l.id)).toEqual(["signpost"]);
   });
 
   it("finds every landmark on the shelf, ignoring their anchors", () => {

@@ -56,8 +56,8 @@ export const SINK = 0.0006;
 A small coloured model for each landmark, so the place reads at a glance:
 a striped lighthouse, a library with columns, a workshop with a chimney, a
 domed observatory with its telescope out, a tent by a campfire, broken
-columns, a house under the marker, a keep with a flag and a glasshouse with
-its beds. Houses are whitewashed or in a pastel wash, under tiled roofs. The model stands at y = 0 and faces the front of the board (+z).
+columns, a house under the marker, a keep with a flag, a glasshouse with
+its beds and a signpost whose arms point off the island. Houses are whitewashed or in a pastel wash, under tiled roofs. The model stands at y = 0 and faces the front of the board (+z).
 */
 export function building(icon: LandmarkIcon, kit: Kit): Group {
   const group = new Group();
@@ -352,6 +352,35 @@ export function building(icon: LandmarkIcon, kit: Kit): Group {
         add(new SphereGeometry(S * 0.7, 6, 4), kit.leaf, S * x, S * 0.9, 0);
       }
       break;
+    case "signpost": {
+      add(box(1.8, 0.6, 1.8), kit.stone, 0, S * 0.3);
+      add(post(0.28, 7, 6), kit.wood, 0, S * 3.5);
+      add(new ConeGeometry(S * 0.4, S * 0.6, 6), kit.roof, 0, S * 7.3);
+      // Three arms at different headings, each a board with a pointed end.
+      for (const [y, heading, material] of [
+        [6.1, 0.4, kit.washes[0]],
+        [5, 2.6, kit.band],
+        [3.9, -1.2, kit.washes[1]],
+      ] as const) {
+        const arm = new Group();
+        arm.position.y = S * y;
+        arm.rotation.y = heading;
+        for (const geometry of [
+          box(3, 0.75, 0.16).translate(S * 1.7, 0, 0),
+          new CylinderGeometry(S * 0.44, S * 0.44, S * 0.16, 3)
+            .rotateX(Math.PI / 2)
+            .rotateZ(Math.PI / 2)
+            .translate(S * 3.4, 0, 0),
+        ]) {
+          const mesh = new Mesh(geometry, material);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          arm.add(mesh);
+        }
+        group.add(arm);
+      }
+      break;
+    }
   }
   return group;
 }
