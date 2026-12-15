@@ -2,7 +2,22 @@ The old web was held together by people linking to sites they liked, and I'd lik
 
 ## Sites I like
 
-I'm still putting this list together.
+### Maps
+
+- [MapLibre](https://maplibre.org/), the open-source map library that MapCairn is built on.
+- [Protomaps](https://protomaps.com/), which fits a whole map of the world into one file you can host anywhere.
+- [OldMapsOnline](https://www.oldmapsonline.org/), a search engine for old maps. You pick a place and it shows you how it was drawn over the centuries.
+- The [OpenStreetMap contributor hub](https://wiki.openstreetmap.org/wiki/Contribute_map_data), where to start if you'd like to add to the free map of the world.
+
+### The old web
+
+- [The 88x31 GIF Collection](https://cyber.dabamos.de/88x31/), thousands of old website buttons like the one below.
+- [Low-tech Magazine](https://solar.lowtechmagazine.com/about/the-solar-website/), which runs on a solar panel and goes offline when the weather is bad for long enough.
+
+### The garden
+
+- [PlantZAfrica](https://plantzafrica.com/), SANBI's guide to South Africa's plants, including the spekboom and aloe in my garden.
+- [Bonsai Empire](https://bonsaiempire.com/basics), for when I finally get my first bonsai.
 
 ## Link to me
 
