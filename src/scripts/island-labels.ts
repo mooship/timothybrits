@@ -52,7 +52,7 @@ export function bindLabels(
   camera: PerspectiveCamera,
   props: Pick<Props, "anchors" | "tops">
 ): Labels {
-  /** What hides a label is the terrace under the sight line, looked up from a cache because it is asked 160 times for each of nine labels a frame. */
+  /** What hides a label is the terrace under the sight line, looked up from a cache because it is asked 160 times for each label a frame. */
   const terraceNear = terraceLookup();
   const labels = [...stage.querySelectorAll<HTMLElement>(".island-labels li")];
   const original = labels.map((li) => [

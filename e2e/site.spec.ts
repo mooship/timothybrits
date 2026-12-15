@@ -103,7 +103,7 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link")
-    ).toHaveText(["Shelf", "Now", "Projects", "Writing"]);
+    ).toHaveText(["Shelf", "Now", "Projects", "Links"]);
     await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
   });
 
@@ -115,19 +115,21 @@ test.describe("navigation and focus", () => {
     await expect(current).toHaveText("Projects");
     await page.goto("/now");
     await expect(current).toHaveText("Now");
-    await page.goto("/blog/coldest-summer-we-have-left");
-    await expect(current).toHaveText("Writing");
+    await page.goto("/links");
+    await expect(current).toHaveText("Links");
     await page.goto("/");
     await expect(current).toHaveCount(0);
     await page.goto("/shelf");
     await expect(current).toHaveText("Shelf");
+    const more = page
+      .getByRole("navigation", { name: "More" })
+      .locator('[aria-current="page"]');
     await page.goto("/work");
     await expect(current).toHaveCount(0);
-    await expect(
-      page
-        .getByRole("navigation", { name: "More" })
-        .locator('[aria-current="page"]')
-    ).toHaveText("Work");
+    await expect(more).toHaveText("Work");
+    await page.goto("/blog/coldest-summer-we-have-left");
+    await expect(current).toHaveCount(0);
+    await expect(more).toHaveText("Writing");
   });
 
   for (const width of [320, 390]) {

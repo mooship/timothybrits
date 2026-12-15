@@ -9,7 +9,8 @@ export type LandmarkIcon =
   | "ruins"
   | "house"
   | "keep"
-  | "greenhouse";
+  | "greenhouse"
+  | "signpost";
 
 interface LandmarkData {
   id: string;
@@ -58,6 +59,12 @@ export const LANDMARK_ICONS: Readonly<Record<LandmarkIcon, readonly string[]>> =
     house: ["M-9 9V-1H9V9Z", "M-11-1L0-9L11-1", "M-2 9V3H2V9"],
     keep: ["M-7 9V-8H-4V-5H-1V-8H2V-5H5V-8H7V9Z", "M-2 9V3A2 2 0 0 1 2 3V9"],
     greenhouse: ["M-10 9V0A10 8 0 0 1 10 0V9Z", "M-4-6V9M4-6V9M-10 3H10"],
+    signpost: [
+      "M-1 9V-13",
+      "M-9-11H6L9-8L6-5H-9Z",
+      "M8-2H-6L-9 1L-6 4H8Z",
+      "M-5 9H3",
+    ],
   };
 
 type LabelSide = "below" | "above" | "right" | "left";
@@ -173,6 +180,18 @@ const DATA = [
     x: -0.29,
     y: 0.21,
     side: "right",
+  },
+  {
+    id: "signpost",
+    name: "The signpost",
+    label: "Links",
+    blurb: "Sites I like elsewhere, and a button for linking to this one.",
+    short: "Links",
+    href: "/links",
+    icon: "signpost",
+    x: 0.06,
+    y: 0.08,
+    side: "above",
   },
 ] as const satisfies readonly LandmarkData[];
 
