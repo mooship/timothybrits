@@ -90,9 +90,9 @@ const DATA = [
     short: "Writing",
     href: "/blog",
     icon: "library",
-    x: -0.2,
-    y: -0.13,
-    side: "above",
+    x: -0.34,
+    y: -0.27,
+    side: "right",
   },
   {
     id: "workshop",
@@ -189,9 +189,9 @@ const DATA = [
     short: "Links",
     href: "/links",
     icon: "signpost",
-    x: 0.06,
-    y: 0.08,
-    side: "above",
+    x: -0.22,
+    y: -0.1,
+    side: "right",
   },
 ] as const satisfies readonly LandmarkData[];
 
