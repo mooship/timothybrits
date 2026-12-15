@@ -19,7 +19,7 @@ The repository's rules have Claude write the tests for the site's logic before t
 - Browser tests in Playwright, with axe accessibility scans of every page in both colour schemes at phone and desktop widths.
 - Lighthouse on the home page, the blog and the work page, which have to score 100 for performance, accessibility, best practices and SEO.
 
-CodeQL and Semgrep also scan each pull request for security problems. Only I can override a failing check, nobody can push to the main branch directly, and merging a pull request is what deploys the site.
+CodeQL also scans each pull request for security problems. Only I can override a failing check, nobody can push to the main branch directly, and merging a pull request is what deploys the site.
 
 ## Design
 
