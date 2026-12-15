@@ -26,6 +26,10 @@ const MORE_NAV = [
   { name: "Uses", href: "/uses" },
 ];
 
+/** The Hotline Webring's links for this site: the ring adds a site once someone follows one of them. */
+const WEBRING = "https://hotlinewebring.club";
+const WEBRING_SLUG = "timothybrits";
+
 /**
 Props for the site-wide layout: page `<title>`, meta tags, and JSON-LD.
 `image` defaults to the site-wide card at `/og/default.png`, `ogTitle` defaults to `title`
@@ -291,6 +295,14 @@ const jsonLd = {
           </ul>
         </nav>
       </div>
+      <nav aria-label="Webring" class="webring">
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+        <ul role="list">
+          <li><a href={`${WEBRING}/${WEBRING_SLUG}/previous`}>Previous site</a></li>
+          <li><a href={`${WEBRING}/`}>Hotline Webring</a></li>
+          <li><a href={`${WEBRING}/${WEBRING_SLUG}/next`}>Next site</a></li>
+        </ul>
+      </nav>
       <p class="meta-label">{SITE_AUTHOR} · Pretoria</p>
       <p class="visually-hidden" role="status" data-copy-status></p>
     </footer>
