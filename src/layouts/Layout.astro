@@ -11,18 +11,19 @@ import { COORDINATES } from "../lib/contour";
 import { jsonLdScript } from "../lib/json-ld";
 import { Content as PersonalContent } from "../sections/personal.md";
 
-/** The header keeps to what most visitors want, on one line on a phone. */
+/** The header leads with the person, on one line on a phone. */
 const NAV = [
-  { name: "Work", href: "/work" },
+  { name: "Shelf", href: "/shelf" },
+  { name: "Now", href: "/now" },
   { name: "Projects", href: "/projects" },
   { name: "Writing", href: "/blog" },
-  { name: "Now", href: "/now" },
 ];
 
-/** The rest of the site, in the footer. The island links to all of it too. */
+/** The rest of the site, in the footer. The island links to most of it too. */
 const MORE_NAV = [
-  { name: "Shelf", href: "/shelf" },
+  { name: "Work", href: "/work" },
   { name: "Uses", href: "/uses" },
+  { name: "Links", href: "/links" },
 ];
 
 /**

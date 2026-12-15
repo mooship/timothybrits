@@ -48,6 +48,7 @@ export default defineConfig({
         "!/favicon*",
         "!/android-chrome-*",
         "!/apple-touch-icon.png",
+        "!/88x31.png",
         "!/site.webmanifest",
       ],
     },
