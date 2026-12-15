@@ -16,7 +16,7 @@ The old web was held together by people linking to sites they liked, and I'd lik
 
 ### The garden
 
-- [PlantZAfrica](https://plantzafrica.com/), SANBI's guide to South Africa's plants, including the spekboom and aloe in my garden.
+- [PlantZAfrica](https://pza.sanbi.org/), SANBI's guide to South Africa's plants, including the spekboom and aloe in my garden.
 - [Bonsai Empire](https://bonsaiempire.com/basics), for when I finally get my first bonsai.
 
 ## Causes I care about
