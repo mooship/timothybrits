@@ -223,6 +223,28 @@ test.describe("navigation and focus", () => {
     await expect(footer).not.toContainText("©");
   });
 
+  test("the footer links to the next and previous sites in the webring", async ({
+    page,
+  }) => {
+    await page.goto("/now");
+    const ring = page.getByRole("navigation", { name: "Webring" });
+    await expect(ring.getByRole("link")).toHaveText([
+      "Previous site",
+      "Hotline Webring",
+      "Next site",
+    ]);
+    await expect(
+      ring.getByRole("link", { name: "Previous site" })
+    ).toHaveAttribute(
+      "href",
+      "https://hotlinewebring.club/timothybrits/previous"
+    );
+    await expect(ring.getByRole("link", { name: "Next site" })).toHaveAttribute(
+      "href",
+      "https://hotlinewebring.club/timothybrits/next"
+    );
+  });
+
   test("Palestine is linked from the footer, not the island", async ({
     page,
   }) => {
