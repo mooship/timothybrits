@@ -1,0 +1,30 @@
+---
+import BackLink from "../components/BackLink.astro";
+import Layout from "../layouts/Layout.astro";
+import PageHead from "../components/PageHead.astro";
+import { SITE_TITLE } from "../lib/site";
+import { Content as LinksContent } from "../sections/links.md";
+---
+
+<Layout
+  title={`Links · ${SITE_TITLE}`}
+  description="Sites Timothy Brits likes, and an 88x31 button for linking to his."
+  sheet="Links"
+  type="website"
+>
+  <div class="page">
+    <PageHead title="Links" />
+    <LinksContent />
+    <BackLink />
+  </div>
+</Layout>
+
+<script>
+  import "../scripts/copy-code";
+</script>
+
+<style>
+  :global(.site-button) {
+    image-rendering: pixelated;
+  }
+</style>
