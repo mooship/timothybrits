@@ -1,1 +1,1 @@
-I make software for maps: retail analytics by day, and two free mapping tools, MapCairn and geolint, in my spare time. If you work on mapping software, I'd like to <a href="/work#contact" data-email>hear from you</a>.
+By day I build GIS software for retail analytics, and in my spare time two free mapping tools, MapCairn and geolint. The rest goes on old games, science fiction and the garden. If you work on mapping software, I'd like to <a href="/work#contact" data-email>hear from you</a>.
