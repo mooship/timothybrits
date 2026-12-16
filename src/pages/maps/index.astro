@@ -88,7 +88,24 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
     }
   }
 
-  if (frame && status) void goLive(frame, status);
+  /**
+  A background tab pauses MapLibre's drawing, so a page opened in one waits
+  until it is shown before it starts the map and its time limit.
+  */
+  function whenShown(start: () => void) {
+    if (document.visibilityState === "visible") {
+      start();
+      return;
+    }
+    const onShow = () => {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", onShow);
+      start();
+    };
+    document.addEventListener("visibilitychange", onShow);
+  }
+
+  if (frame && status) whenShown(() => void goLive(frame, status));
 </script>
 
 <style>
@@ -130,6 +147,7 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
   }
 
   .map-status {
+    min-height: 1.5em;
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     color: var(--muted);

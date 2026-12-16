@@ -692,7 +692,7 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("img", { name: /recorded jacarandas/ })
     ).toBeVisible();
-    await expect(page.locator(".map-live")).toHaveCount(0);
+    await expect(page.locator("[data-map-status]")).toBeEmpty();
   });
 });
 

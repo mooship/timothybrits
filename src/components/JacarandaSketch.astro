@@ -74,6 +74,14 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
   <path class="sketch-river" d={rivers} />
   <path class="sketch-road" d={roads} />
   <path class="sketch-highway" d={highways} />
+  <g class="sketch-shields" aria-hidden="true">
+    {shields.map(({ name, x, y, width }) => (
+      <g class="sketch-shield">
+        <rect x={x - width / 2} y={y - 13} {width} height="26" rx="4" />
+        <text {x} {y}>{name}</text>
+      </g>
+    ))}
+  </g>
   <defs>
     <path id="jacaranda-records" d={records} />
   </defs>
@@ -82,14 +90,6 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
     <use href="#jacaranda-records" class="sketch-glow-core" />
     <use href="#jacaranda-records" class="sketch-halo" />
     <use href="#jacaranda-records" class="sketch-record" />
-  </g>
-  <g class="sketch-shields" aria-hidden="true">
-    {shields.map(({ name, x, y, width }) => (
-      <g class="sketch-shield">
-        <rect x={x - width / 2} y={y - 13} {width} height="26" rx="4" />
-        <text {x} {y}>{name}</text>
-      </g>
-    ))}
   </g>
   <g class="sketch-labels" aria-hidden="true">
     {labels.map(({ name, x, y }) => <text class:list={{ "sketch-minor": !NAMED_ON_A_PHONE.has(name) }} {x} {y}>{name}</text>)}
