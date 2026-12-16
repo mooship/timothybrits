@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { computeReadingTime, renderMarkdownToHtml } from "./markdown";
+import {
+  computeReadingTime,
+  renderMarkdownToHtml,
+  toPlainText,
+} from "./markdown";
 
 function parseHtml(html: string) {
   return new DOMParser().parseFromString(html, "text/html");
@@ -49,5 +53,25 @@ describe("computeReadingTime", () => {
     const plain = "word ".repeat(40).trim();
     const decorated = "[word](https://example.com) ".repeat(40).trim();
     expect(computeReadingTime(decorated)).toBe(computeReadingTime(plain));
+  });
+});
+
+describe("toPlainText", () => {
+  it("drops formatting and link syntax, keeping the words", () => {
+    expect(toPlainText("I moved to **Zed**, see [Uses](/uses).")).toBe(
+      "I moved to Zed, see Uses."
+    );
+  });
+
+  it("joins paragraphs with a space", () => {
+    expect(toPlainText("One.\n\nTwo.")).toBe("One. Two.");
+  });
+
+  it("curls quotes as the rendered page does", () => {
+    expect(toPlainText('I\'ve said "enough".')).toBe("I’ve said “enough”.");
+  });
+
+  it("returns an empty string for no input", () => {
+    expect(toPlainText()).toBe("");
   });
 });

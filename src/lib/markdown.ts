@@ -22,6 +22,11 @@ const mdProcessor = unified()
   .use(rehypeExternalLinks, EXTERNAL_LINKS_OPTIONS)
   .use(rehypeStringify);
 
+/** Parses Markdown and curls its quotes, without turning it into HTML. */
+const textProcessor = unified()
+  .use(remarkParse)
+  .use(remarkSmartypants, SMARTYPANTS_OPTIONS);
+
 /**
 Renders a post's Markdown body to an HTML string using the shared pipeline.
 */
@@ -37,4 +42,15 @@ as words.
 export function computeReadingTime(body = ""): string {
   const tree = mdProcessor.parse(body);
   return readingTime(mdastToString(tree)).text;
+}
+
+/**
+Reduces Markdown to its words, for excerpts and titles: formatting and link
+syntax go, quotes are curled as on the page, and top-level blocks are joined
+with a space.
+*/
+export function toPlainText(markdown = ""): string {
+  const tree = textProcessor.parse(markdown);
+  textProcessor.runSync(tree);
+  return tree.children.map((block) => mdastToString(block)).join(" ");
 }

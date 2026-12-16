@@ -7,9 +7,15 @@ vi.mock("astro:content", () => ({
   getCollection: mockGetCollection,
 }));
 
+function setupCollections(blog: unknown[], notes: unknown[] = []) {
+  mockGetCollection.mockImplementation(async (collection: string) =>
+    collection === "notes" ? notes : blog
+  );
+}
+
 describe("getFeedItems", () => {
   it("returns feed items with rendered HTML and correct URLs", async () => {
-    mockGetCollection.mockResolvedValue([
+    setupCollections([
       {
         id: "test-post.md",
         data: {
@@ -35,7 +41,7 @@ describe("getFeedItems", () => {
 
   it("uses pubDate as updatedDate when updatedDate is missing", async () => {
     const pubDate = new Date("2024-06-01");
-    mockGetCollection.mockResolvedValue([
+    setupCollections([
       {
         id: "no-update.md",
         data: {
@@ -53,8 +59,44 @@ describe("getFeedItems", () => {
   });
 
   it("returns an empty array when there are no posts", async () => {
-    mockGetCollection.mockResolvedValue([]);
+    setupCollections([]);
     const items = await getFeedItems("https://example.com");
     expect(items).toEqual([]);
+  });
+
+  it("adds notes, sorted with the posts newest first", async () => {
+    setupCollections(
+      [
+        {
+          id: "post.md",
+          data: {
+            title: "A Post",
+            description: "Desc",
+            pubDate: new Date("2026-12-01"),
+            draft: false,
+          },
+          body: "Post body",
+        },
+      ],
+      [
+        {
+          id: "2026-12-15-zed.md",
+          data: { pubDate: new Date("2026-12-15"), draft: false },
+          body: "I've moved to *Zed*. It stays out of the way.",
+        },
+      ]
+    );
+
+    const items = await getFeedItems("https://example.com");
+    expect(items.map((item) => item.url)).toEqual([
+      "https://example.com/notes/2026-12-15-zed",
+      "https://example.com/blog/post",
+    ]);
+    expect(items[0].title).toBe("I’ve moved to Zed");
+    expect(items[0].description).toBe(
+      "I’ve moved to Zed. It stays out of the way."
+    );
+    expect(items[0].html).toContain("<em>Zed</em>");
+    expect(items[0].updatedDate).toEqual(new Date("2026-12-15"));
   });
 });

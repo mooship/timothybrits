@@ -1,5 +1,6 @@
 import type { APIContext } from "astro";
 import { getBlogPosts, getPostUrl } from "../lib/blog";
+import { getNotes, getNoteTitle, getNoteUrl } from "../lib/notes";
 import { BLOG_DESCRIPTION, getSiteUrl, SITE_TITLE } from "../lib/site";
 
 /**
@@ -10,6 +11,7 @@ built from `getBlogPosts()`.
 export async function GET(context: APIContext) {
   const site = getSiteUrl(context.site);
   const posts = await getBlogPosts();
+  const notes = await getNotes();
 
   const lines = [
     `# ${SITE_TITLE}`,
@@ -20,6 +22,7 @@ export async function GET(context: APIContext) {
     "",
     `- [Blog](${site}/blog): ${BLOG_DESCRIPTION}`,
     `- [Tags](${site}/blog/tags): Browse posts by tag.`,
+    `- [Notes](${site}/notes): Short notes, for things too small for a post.`,
     `- [Now](${site}/now): What I'm working on, reading, playing and thinking about.`,
     `- [The shelf](${site}/shelf): The books, shows, games and hobbies I come back to.`,
     `- [Work](${site}/work): Software engineering experience, skills, education and contact details.`,
@@ -39,6 +42,12 @@ export async function GET(context: APIContext) {
     ...posts.map(
       (post) =>
         `- [${post.data.title}](${getPostUrl(site, post.id)}.md): ${post.data.description}`
+    ),
+    "",
+    "## Notes",
+    "",
+    ...notes.map(
+      (note) => `- [${getNoteTitle(note)}](${getNoteUrl(site, note.id)}.md)`
     ),
     "",
   ];

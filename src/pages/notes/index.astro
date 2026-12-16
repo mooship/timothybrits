@@ -1,0 +1,94 @@
+---
+import { render } from "astro:content";
+import BackLink from "../../components/BackLink.astro";
+import Layout from "../../layouts/Layout.astro";
+import PageHead from "../../components/PageHead.astro";
+import { formatDate } from "../../lib/dates";
+import { getPostSlug } from "../../lib/blog";
+import { getNotes } from "../../lib/notes";
+import { SITE_TITLE } from "../../lib/site";
+
+const notes = await Promise.all(
+  (await getNotes()).map(async (note) => ({
+    note,
+    slug: getPostSlug(note.id),
+    Content: (await render(note)).Content,
+  }))
+);
+---
+
+<Layout
+  title={`Notes · ${SITE_TITLE}`}
+  description="Short notes from Timothy Brits, for things too small for a post: what he's changed, noticed or picked up lately."
+  sheet="Notes"
+  type="website"
+>
+  <div class="page">
+    <PageHead title="Notes" />
+    <p class="lede">Things too small for a post, newest first.</p>
+    {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+    <ol class="notes" role="list" reversed>
+      {notes.map(({ note, slug, Content }) => (
+        <li class="note">
+          <p class="meta-label">
+            <a href={`/notes/${slug}`}>
+              <time datetime={note.data.pubDate.toISOString()}>
+                {formatDate(note.data.pubDate)}
+              </time>
+            </a>
+          </p>
+          {note.data.title && <h2 class="note-title">{note.data.title}</h2>}
+          <div class="note-body">
+            <Content />
+          </div>
+        </li>
+      ))}
+    </ol>
+    {notes.length === 0 && <p class="empty">No notes yet.</p>}
+    <BackLink />
+  </div>
+</Layout>
+
+<style>
+  .lede {
+    margin: 0 0 var(--s8) 0;
+    color: var(--ink-soft);
+  }
+
+  .notes {
+    margin: 0 0 var(--s12) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .note {
+    padding: var(--s6) 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .note:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .note .meta-label {
+    margin: 0 0 var(--s2) 0;
+  }
+
+  .note .meta-label a {
+    display: inline-block;
+    padding-block: var(--s2);
+  }
+
+  .note-title {
+    margin: 0 0 var(--s2) 0;
+    font-size: 1.5rem;
+  }
+
+  .note-body :global(p) {
+    margin: 0 0 var(--s3) 0;
+  }
+
+  .note-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>
