@@ -73,24 +73,24 @@ describe("labelBeside", () => {
   it("sets a name above, below, left or right of its mark", () => {
     expect(labelBeside(point, "above")).toEqual({
       x: 100,
-      y: 188,
+      y: 184,
       anchor: "middle",
       baseline: "auto",
     });
     expect(labelBeside(point, "below")).toEqual({
       x: 100,
-      y: 212,
+      y: 216,
       anchor: "middle",
       baseline: "hanging",
     });
     expect(labelBeside(point, "left")).toEqual({
-      x: 88,
+      x: 84,
       y: 200,
       anchor: "end",
       baseline: "central",
     });
     expect(labelBeside(point, "right")).toEqual({
-      x: 112,
+      x: 116,
       y: 200,
       anchor: "start",
       baseline: "central",

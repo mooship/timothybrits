@@ -234,11 +234,6 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
     stroke-width: 2;
   }
 
-  .sketch-shield {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
   .sketch-shield rect {
     fill: var(--paper);
     stroke: var(--muted);
@@ -255,7 +250,8 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
   }
 
   /* On a phone the sheet is drawn at about a third of its size, so only the
-  landmarks are named, larger, with their marks and the road numbers. */
+  landmarks are named, larger, and the road numbers, which would sit under the
+  map's title, are left out. */
   @media (width < 560px) {
     .sketch-landmark {
       font-size: 30px;
@@ -265,11 +261,11 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
       stroke-width: 8;
     }
 
-    .sketch-marks circle,
-    .sketch-shield {
-      scale: 2;
+    .sketch-marks circle {
+      scale: 1.5;
     }
 
+    .sketch-shields,
     .sketch-suburb,
     .sketch-river-name,
     .sketch-margin text {

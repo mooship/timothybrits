@@ -140,7 +140,7 @@ export interface LabelSpot {
 }
 
 /** The space between a landmark's mark and its name, in drawing units. */
-const GAP = 12;
+const GAP = 16;
 
 /** Sets a name beside the drawing point `[x, y]`, on the given side. */
 export function labelBeside(

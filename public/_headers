@@ -42,11 +42,15 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
-/tiles/*
+/tiles/pretoria/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
   ! Content-Type
   Content-Type: application/vnd.mapbox-vector-tile
+
+/tiles/elevation/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
 
 /glyphs/*
   ! Cache-Control
