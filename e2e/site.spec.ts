@@ -56,7 +56,7 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link")
-    ).toHaveText(["Notes", "Shelf", "Now", "Projects", "Links"]);
+    ).toHaveText(["Notes", "Shelf", "Now", "Projects", "Maps", "Links"]);
     await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
   });
 
@@ -74,6 +74,8 @@ test.describe("navigation and focus", () => {
     await expect(current).toHaveCount(0);
     await page.goto("/shelf");
     await expect(current).toHaveText("Shelf");
+    await page.goto("/maps");
+    await expect(current).toHaveText("Maps");
     const more = page
       .getByRole("navigation", { name: "More" })
       .locator('[aria-current="page"]');
@@ -124,14 +126,18 @@ test.describe("navigation and focus", () => {
     });
   }
 
-  test("the main nav fits on one line on a phone", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 720 });
-    await page.goto("/");
-    const tops = await page
-      .locator(".site-header nav a")
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
-    expect(new Set(tops).size).toBe(1);
-  });
+  for (const width of [320, 360, 375, 390, 430]) {
+    test(`the main nav fits on one line on a ${width}px phone`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 720 });
+      await page.goto("/");
+      const tops = await page
+        .locator(".site-header nav a")
+        .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().top));
+      expect(new Set(tops).size).toBe(1);
+    });
+  }
 
   test("every nav link leads somewhere that exists", async ({ page }) => {
     await page.goto("/");

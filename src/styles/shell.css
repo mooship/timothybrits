@@ -118,10 +118,21 @@ main:focus {
   text-decoration-line: underline;
 }
 
-/* Five links fit on one line at 320px only with the gaps closed up. */
-@media (max-width: 22rem) {
+/* Six links fit on one line on a phone only with the gaps closed up, and at
+320px with the type a size smaller too. */
+@media (max-width: 26rem) {
   .site-header nav ul {
     column-gap: var(--s3);
+  }
+}
+
+@media (max-width: 22rem) {
+  .site-header nav ul {
+    column-gap: var(--s2);
+  }
+
+  .site-header nav a {
+    font-size: 0.75rem;
   }
 }
 
