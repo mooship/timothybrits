@@ -4,7 +4,13 @@ import type {
   LayerSpecification,
   StyleSpecification,
 } from "maplibre-gl";
+import {
+  ELEVATION_MIN_ZOOM,
+  ELEVATION_TEMPLATE,
+  ELEVATION_ZOOM,
+} from "./elevation";
 import { GLYPH_TEMPLATE, LABEL_FONTS } from "./glyphs";
+import { basemapNamesToHide, placesCollection } from "./pretoria";
 import {
   BASEMAP_BOUNDS,
   BASEMAP_MAX_ZOOM,
@@ -24,6 +30,7 @@ export interface Palette {
   seaLine: string;
   glow: string;
   pin: string;
+  relief: string;
 }
 
 /** The custom property behind each colour, so a restyle restyles the map. */
@@ -38,6 +45,7 @@ export const PALETTE_TOKENS: Record<keyof Palette, `--${string}`> = {
   seaLine: "--sea-line",
   glow: "--accent-tint",
   pin: "--pin",
+  relief: "--relief",
 };
 
 /** The name of the record marker the page draws and adds to the map. */
@@ -82,6 +90,15 @@ const LANDMARKS = [
   "station",
 ];
 
+/** The basemap's names for the Apies, which gets a label of its own. */
+const APIES = ["Apies", "Apiesrivier"];
+
+/** Leaves out the places the map names itself, so none is named twice. */
+const NOT_NAMED_ALREADY: ExpressionSpecification = [
+  "!",
+  ["in", ["get", "name"], ["literal", basemapNamesToHide()]],
+];
+
 /** Turns `#rrggbb` into `rgba()` with the given opacity. */
 export function withAlpha(hex: string, alpha: number): string {
   const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
@@ -110,7 +127,7 @@ function label(
     sourceLayer: string;
     filter: FilterSpecification;
     minzoom: number;
-    text: ExpressionSpecification;
+    text: ExpressionSpecification | string;
     size: ExpressionSpecification | number;
     colour: string;
     strong?: boolean;
@@ -149,6 +166,8 @@ export const ATTRIBUTION = {
   basemap:
     '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>',
   sightings: '<a href="https://www.gbif.org">GBIF.org</a>',
+  elevation:
+    '<a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>',
 };
 
 /**
@@ -175,11 +194,22 @@ export function mapStyle(
         bounds: [...bounds],
         attribution: ATTRIBUTION.basemap,
       },
+      elevation: {
+        type: "raster-dem",
+        tiles: [`${origin}${ELEVATION_TEMPLATE}`],
+        encoding: "terrarium",
+        tileSize: 256,
+        minzoom: ELEVATION_MIN_ZOOM,
+        maxzoom: ELEVATION_ZOOM,
+        bounds: [...bounds],
+        attribution: ATTRIBUTION.elevation,
+      },
       sightings: {
         type: "geojson",
         data: `${origin}${SIGHTINGS_PATH}`,
         attribution: ATTRIBUTION.sightings,
       },
+      places: { type: "geojson", data: placesCollection() },
     },
     layers: [
       {
@@ -204,6 +234,27 @@ export function mapStyle(
         paint: {
           "fill-color": palette.sea,
           "fill-outline-color": palette.seaLine,
+        },
+      },
+      {
+        id: "ridges",
+        type: "hillshade",
+        source: "elevation",
+        paint: {
+          "hillshade-shadow-color": palette.relief,
+          "hillshade-highlight-color": "rgba(0, 0, 0, 0)",
+          "hillshade-accent-color": "rgba(0, 0, 0, 0)",
+          "hillshade-illumination-direction": 315,
+          "hillshade-illumination-anchor": "map",
+          "hillshade-exaggeration": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            9,
+            0.5,
+            14,
+            0.3,
+          ],
         },
       },
       {
@@ -327,10 +378,21 @@ export function mapStyle(
           "all",
           ["has", "name"],
           ["in", ["get", "kind"], ["literal", ["river", "stream", "canal"]]],
+          ["!", ["in", ["get", "name"], ["literal", APIES]]],
         ],
         minzoom: 13,
         text: ["get", "name"],
         size: 11,
+        colour: palette.muted,
+        alongLine: true,
+      }),
+      label(palette, {
+        id: "apies-name",
+        sourceLayer: "water",
+        filter: ["in", ["get", "name"], ["literal", APIES]],
+        minzoom: 9,
+        text: "Apies River",
+        size: ["interpolate", ["linear"], ["zoom"], 10, 11, 15, 13],
         colour: palette.muted,
         alongLine: true,
       }),
@@ -341,6 +403,7 @@ export function mapStyle(
           "all",
           ["in", ["get", "kind"], ["literal", GREEN_PLACES]],
           FROM_ITS_ZOOM,
+          NOT_NAMED_ALREADY,
         ],
         minzoom: 13,
         text: ["get", "name"],
@@ -350,7 +413,11 @@ export function mapStyle(
       label(palette, {
         id: "landmark-names",
         sourceLayer: "pois",
-        filter: ["in", ["get", "kind"], ["literal", LANDMARKS]],
+        filter: [
+          "all",
+          ["in", ["get", "kind"], ["literal", LANDMARKS]],
+          NOT_NAMED_ALREADY,
+        ],
         minzoom: 15,
         text: ["get", "name"],
         size: 11,
@@ -391,6 +458,7 @@ export function mapStyle(
             ["literal", ["neighbourhood", "macrohood", "suburb"]],
           ],
           FROM_ITS_ZOOM,
+          NOT_NAMED_ALREADY,
         ],
         minzoom: 11,
         text: ["get", "name"],
@@ -453,6 +521,70 @@ export function mapStyle(
         },
         paint: {
           "icon-opacity": ["interpolate", ["linear"], ["zoom"], 11, 0, 12, 1],
+        },
+      },
+      {
+        id: "area-names",
+        type: "symbol",
+        source: "places",
+        minzoom: 9,
+        filter: ["==", ["get", "kind"], "suburb"],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": [LABEL_FONTS.regular],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 10, 10, 15, 13],
+          "text-letter-spacing": 0.12,
+          "text-transform": "uppercase",
+          "text-padding": 4,
+        },
+        paint: {
+          "text-color": palette.inkSoft,
+          "text-halo-color": palette.paper,
+          "text-halo-width": 1.6,
+          "text-halo-blur": 0.4,
+        },
+      },
+      {
+        id: "place-marks",
+        type: "circle",
+        source: "places",
+        minzoom: 9,
+        filter: ["==", ["get", "kind"], "landmark"],
+        paint: {
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            10,
+            3.5,
+            15,
+            5,
+          ],
+          "circle-color": palette.ink,
+          "circle-stroke-color": palette.paper,
+          "circle-stroke-width": 1.5,
+        },
+      },
+      {
+        id: "place-names",
+        type: "symbol",
+        source: "places",
+        minzoom: 9,
+        filter: ["==", ["get", "kind"], "landmark"],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-font": [LABEL_FONTS.strong],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 10, 12, 15, 15],
+          "text-variable-anchor": ["top", "bottom", "right", "left"],
+          "text-radial-offset": 0.7,
+          "text-max-width": 10,
+          "text-padding": 4,
+        },
+        paint: {
+          "text-color": palette.ink,
+          "text-halo-color": palette.paper,
+          "text-halo-width": 1.8,
+          "text-halo-blur": 0.4,
         },
       },
     ],

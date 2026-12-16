@@ -6,6 +6,7 @@ import snapshot from "../../data/jacarandas.json";
 import Layout from "../../layouts/Layout.astro";
 import { formatDate } from "../../lib/dates";
 import { SIGHTINGS_PATH } from "../../lib/map-style";
+import { inView, MAP_TITLE } from "../../lib/pretoria";
 import {
   countBySource,
   GBIF_SEARCH,
@@ -22,6 +23,7 @@ const licences = [
   ...new Set(records.flatMap((record) => licenceName(record.licence) ?? [])),
 ].sort();
 const retrieved = formatDate(new Date(snapshot.retrieved));
+const shown = records.filter(inView).length;
 ---
 
 <Layout
@@ -35,10 +37,11 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
     <JacarandasContent />
     <figure class="wide jacaranda-figure">
       <div class="map-frame" data-map-frame>
+        <p class="map-title">{MAP_TITLE}</p>
         <JacarandaSketch />
       </div>
       <figcaption>
-        Each dot is one of {records.length} records{span && `, from ${span[0]} to ${span[1]}`}.
+        Each dot is a recorded jacaranda. {shown} of the {records.length} records{span && `, from ${span[0]} to ${span[1]},`} are in this view of the city centre and the eastern suburbs.
       </figcaption>
     </figure>
     <p class="map-status no-print" role="status" data-map-status></p>
@@ -54,7 +57,7 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
       ))}
     </ul>
     <p>
-      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>.
+      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. The ridges are shaded from the <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>.
     </p>
     <BackLink />
   </div>
@@ -117,6 +120,31 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
     position: relative;
     border: 1px solid var(--hairline);
     overflow: hidden;
+  }
+
+  /* Set over both maps, and out of the way of the live map's pointer. */
+  .map-title {
+    position: absolute;
+    top: var(--s3);
+    left: var(--s3);
+    z-index: 1;
+    margin: 0;
+    padding: var(--s1) var(--s2);
+    border: 1px solid var(--hairline);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    pointer-events: none;
+  }
+
+  @media (width < 560px) {
+    .map-title {
+      top: var(--s2);
+      left: var(--s2);
+      font-size: 0.875rem;
+    }
   }
 
   /* The script adds the live map, so it carries no scoping attribute and is

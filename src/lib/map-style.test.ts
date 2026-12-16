@@ -24,6 +24,7 @@ const palette: Palette = {
   seaLine: "#9fcdc8",
   glow: "#8e80dc",
   pin: "#3a3486",
+  relief: "#c6bca5",
 };
 
 describe("withAlpha", () => {
@@ -102,6 +103,55 @@ describe("mapStyle", () => {
     });
     expect(minor).toMatchObject({ layout: { "symbol-placement": "line" } });
     expect(main?.minzoom).toBeLessThan(minor?.minzoom ?? 0);
+  });
+
+  it("shades the ridges from the site's own elevation tiles", () => {
+    expect(style.sources.elevation).toMatchObject({
+      type: "raster-dem",
+      encoding: "terrarium",
+      tiles: ["https://example.com/tiles/elevation/{z}/{x}/{y}.png"],
+      maxzoom: 11,
+    });
+    expect(layer("ridges")).toMatchObject({
+      type: "hillshade",
+      source: "elevation",
+      paint: { "hillshade-shadow-color": "#c6bca5" },
+    });
+    const ids = style.layers.map((each) => each.id);
+    expect(ids.indexOf("ridges")).toBeGreaterThan(ids.indexOf("open-land"));
+    expect(ids.indexOf("ridges")).toBeLessThan(ids.indexOf("minor-roads"));
+  });
+
+  it("names the landmarks and suburbs from the first view, over the records", () => {
+    expect(style.sources.places).toMatchObject({ type: "geojson" });
+    const ids = style.layers.map((each) => each.id);
+    for (const id of ["place-marks", "place-names", "area-names"]) {
+      expect(layer(id)?.minzoom ?? 0, id).toBeLessThanOrEqual(9);
+      expect(ids.indexOf(id), id).toBeGreaterThan(ids.indexOf("sightings"));
+    }
+    expect(ids.indexOf("place-names")).toBeGreaterThan(
+      ids.indexOf("area-names")
+    );
+  });
+
+  it("leaves the named places out of the basemap's own labels", () => {
+    for (const id of ["suburb-names", "park-names", "landmark-names"]) {
+      expect(JSON.stringify(layer(id)), id).toContain(
+        "Loftus Versfeld Stadium"
+      );
+    }
+  });
+
+  it("names the Apies along its course from the first view", () => {
+    expect(layer("apies-name")).toMatchObject({
+      minzoom: 9,
+      layout: { "text-field": "Apies River", "symbol-placement": "line" },
+    });
+    expect(JSON.stringify(layer("river-names"))).toContain("Apies");
+  });
+
+  it("credits the elevation data", () => {
+    expect(JSON.stringify(style.sources.elevation)).toContain("Copernicus");
   });
 
   it("keeps labels under the records", () => {

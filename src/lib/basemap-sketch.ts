@@ -50,34 +50,11 @@ export function sketchPath(
   return pathData(lines, options);
 }
 
-/** A place name and where it sits on the sheet. */
+/** A name and where it sits on the sheet. */
 export interface PlaceLabel {
   name: string;
   x: number;
   y: number;
-}
-
-/**
-Finds each named place in the tiles' `places` layer at zoom `z`, in the order
-asked, and leaves out any it cannot find.
-*/
-export function placeLabels(
-  tiles: readonly StoredTile[],
-  z: number,
-  names: readonly string[],
-  sheet: Frame
-): PlaceLabel[] {
-  const found = new Map<string, PlaceLabel>();
-  for (const { tile, data } of tiles) {
-    if (tile.z !== z) continue;
-    for (const feature of decodeLayer(data, "places")) {
-      const point = feature.lines[0]?.[0];
-      if (!point || found.has(feature.name)) continue;
-      const [x, y] = sheet.place(gridToWorld(tile, feature.extent, point));
-      found.set(feature.name, { name: feature.name, x, y });
-    }
-  }
-  return names.flatMap((name) => found.get(name) ?? []);
 }
 
 /**

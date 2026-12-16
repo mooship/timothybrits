@@ -2,12 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { openArchive, readTiles, type StoredTile } from "./basemap";
-import {
-  placeLabels,
-  placePoints,
-  placeRoadMarks,
-  sketchPath,
-} from "./basemap-sketch";
+import { placePoints, placeRoadMarks, sketchPath } from "./basemap-sketch";
 import { frame } from "./sketch";
 import { BASEMAP_BOUNDS } from "./tiles";
 
@@ -63,23 +58,6 @@ describe("sketchPath", () => {
 
   it("draws nothing for a zoom level it has no tiles for", () => {
     expect(sketchPath(tiles, 13, { layer: "water" }, sheet)).toBe("");
-  });
-});
-
-describe("placeLabels", () => {
-  it("places the named places on the sheet, in the order asked", () => {
-    const labels = placeLabels(tiles, 12, ["Hatfield", "Brooklyn"], sheet);
-    expect(labels.map(({ name }) => name)).toEqual(["Hatfield", "Brooklyn"]);
-    for (const { x, y } of labels) {
-      expect(x).toBeGreaterThan(0);
-      expect(x).toBeLessThan(sheet.width);
-      expect(y).toBeGreaterThan(0);
-      expect(y).toBeLessThan(sheet.height);
-    }
-  });
-
-  it("skips a name the tiles do not hold", () => {
-    expect(placeLabels(tiles, 12, ["Atlantis"], sheet)).toEqual([]);
   });
 });
 

@@ -14,6 +14,7 @@ import {
   type Palette,
   RECORD_ICON,
 } from "../lib/map-style";
+import { VIEW_BOUNDS } from "../lib/pretoria";
 import { BASEMAP_BOUNDS, padBounds } from "../lib/tiles";
 
 // Served from this site, so the worker passes the Content-Security-Policy.
@@ -124,7 +125,7 @@ export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
   const map = new MapLibreMap({
     container,
     style: mapStyle(palette, origin),
-    bounds: [...BASEMAP_BOUNDS],
+    bounds: [...VIEW_BOUNDS],
     maxBounds: [...padBounds(BASEMAP_BOUNDS, 0.15)],
     minZoom: 9,
     maxZoom: 17,
