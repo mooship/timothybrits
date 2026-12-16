@@ -26,7 +26,7 @@
 
 ## Network
 
-- A Mercusys MR90X running [OpenWrt](https://openwrt.org) is my router. It runs the NextDNS CLI and Tailscale, plus SQM to keep the connection responsive when it's busy.
+- A Mercusys MR90X running [OpenWrt](https://openwrt.org) is my router. It runs the NextDNS CLI and Tailscale, SQM with cake to keep the connection responsive when it's busy, and [Orb](https://orb.net) to measure how responsive it really is.
 - [Tailscale](https://tailscale.com) joins up all my devices, and I love it. I can reach the machines at home from anywhere, and some of my own sites and services are only reachable over my tailnet. The router is an exit node, so on a network I don't trust my traffic goes home first. For me a VPN is about security more than privacy.
 - [NextDNS](https://nextdns.io) on every device for DNS that's fast, secure and private. It's easy to set up alongside Tailscale.
 
