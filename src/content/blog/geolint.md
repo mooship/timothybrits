@@ -2,7 +2,6 @@
 title: "Valid, and Still Wrong"
 description: "I wrote a linter for GeoJSON files that pass every schema check and still draw a broken map. Here is what it catches, and where it is still guessing."
 pubDate: 2026-12-08
-bed: software
 featured: true
 tags:
   - "gis"

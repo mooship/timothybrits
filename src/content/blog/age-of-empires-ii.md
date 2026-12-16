@@ -2,7 +2,6 @@
 title: "Age of Empires II"
 description: "Why I still play Age of Empires II after more than twenty years: the depth, the maps, Definitive Edition and the sound of a town centre bell."
 pubDate: 2026-04-04
-bed: games
 tags:
   - "gaming"
 ---

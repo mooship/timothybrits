@@ -4,16 +4,16 @@ import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import { BLOG_DESCRIPTION, SITE_TITLE } from "../../lib/site";
-import { getBlogPosts, getFeaturedPosts, getPostSlug } from "../../lib/blog";
-import { getBeds, STAGES } from "../../lib/garden";
+import { getBlogPosts, getFeaturedPosts, getPostSlug, getUnfeaturedPosts } from "../../lib/blog";
 import { formatDate } from "../../lib/dates";
 import { getNotes, getNoteTitle } from "../../lib/notes";
 
-const SEEDLING_COUNT = 3;
 const posts = await getBlogPosts();
 const featured = getFeaturedPosts(posts);
-const beds = getBeds(posts);
-const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
+const rest = getUnfeaturedPosts(posts);
+const hasFeatured = featured.length > 0;
+const NOTE_COUNT = 3;
+const notes = (await getNotes()).slice(0, NOTE_COUNT);
 ---
 
 <Layout
@@ -24,18 +24,6 @@ const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
 >
   <div class="page">
     <PageHead title="Writing" />
-    <p class="lede">
-      I keep my writing like a garden: posts grouped by topic, each marked by
-      how settled it is, and short notes that may grow into posts.
-    </p>
-    <dl class="stages" id="stages">
-      {STAGES.map((stage) => (
-        <div>
-          <dt class="meta-label">{stage.name}</dt>
-          <dd>{stage.meaning}</dd>
-        </div>
-      ))}
-    </dl>
     <div class="search-wrapper no-print" data-search>
       <div class="search-stand" data-search-stand hidden>
         <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -54,37 +42,34 @@ const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
     <a href="/blog/tags" class="tags-link">
       Browse by tag
     </a>
-    {featured.length > 0 && (
-      <nav class="start" aria-labelledby="h-start">
+    {hasFeatured && (
+      <>
         <h2 id="h-start">Start here</h2>
-        <ol>
-          {featured.map((post) => (
-            <li>
-              <a href={`/blog/${getPostSlug(post.id)}`}>{post.data.title}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    )}
-    {beds.map((bed) => (
-      <section aria-labelledby={`h-${bed.slug}`}>
-        <h2 id={`h-${bed.slug}`}>{bed.name}</h2>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
-        <ul class="wide post-list" role="list">
-          {bed.posts.map((post) => (
+        <ul class="wide post-list" role="list" aria-labelledby="h-start">
+          {featured.map((post) => (
             <PostListItem post={post} />
           ))}
         </ul>
-      </section>
-    ))}
-    {posts.length === 0 && <p class="empty">No posts yet.</p>}
-    {seedlings.length > 0 && (
-      <section aria-labelledby="h-seedlings">
-        <h2 id="h-seedlings">Seedlings</h2>
-        <p class="seedlings-lede">The newest of my notes.</p>
+      </>
+    )}
+    {rest.length > 0 && (
+      <>
+        <h2 id="h-all">{hasFeatured ? "More posts" : "All posts"}</h2>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
-        <ul class="seedlings" role="list">
-          {seedlings.map((note) => (
+        <ul class="wide post-list" role="list" aria-labelledby="h-all">
+          {rest.map((post) => (
+            <PostListItem post={post} />
+          ))}
+        </ul>
+      </>
+    )}
+    {notes.length > 0 && (
+      <>
+        <h2 id="h-notes">Notes</h2>
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+        <ul class="wide recent-notes" role="list" aria-labelledby="h-notes">
+          {notes.map((note) => (
             <li>
               <time class="meta-label" datetime={note.data.pubDate.toISOString()}>
                 {formatDate(note.data.pubDate)}
@@ -94,8 +79,9 @@ const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
           ))}
         </ul>
         <a href="/notes" class="all-notes">All notes</a>
-      </section>
+      </>
     )}
+    {posts.length === 0 && <p class="empty">No posts yet.</p>}
     <BackLink />
   </div>
 </Layout>
@@ -105,61 +91,19 @@ const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
 </script>
 
 <style>
-  .lede {
-    margin: 0 0 var(--s4) 0;
-    color: var(--ink-soft);
-  }
-
-  .stages {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s2) var(--s6);
-    margin: 0 0 var(--s8) 0;
-  }
-
-  .stages div {
-    display: flex;
-    align-items: baseline;
-    gap: var(--s2);
-  }
-
-  .stages dt {
-    display: inline;
-  }
-
-  .stages dd {
-    margin: 0;
-    color: var(--ink-soft);
-  }
-
-  .start ol {
-    margin: 0 0 var(--s4) 0;
-    padding-left: var(--s6);
-  }
-
-  .start li {
-    margin-bottom: var(--s1);
-  }
-
-  .start a,
-  .seedlings a,
+  .recent-notes a,
   .all-notes {
     display: inline-block;
     padding-block: var(--s2);
   }
 
-  .seedlings-lede {
-    margin: 0 0 var(--s3) 0;
-    color: var(--ink-soft);
-  }
-
-  .seedlings {
+  .recent-notes {
     margin: 0 0 var(--s2) 0;
     padding: 0;
     list-style: none;
   }
 
-  .seedlings li {
+  .recent-notes li {
     display: grid;
     grid-template-columns: 170px 1fr;
     column-gap: var(--s6);
@@ -168,12 +112,11 @@ const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
   }
 
   @media (max-width: 560px) {
-    .seedlings li {
+    .recent-notes li {
       grid-template-columns: 1fr;
       padding-top: var(--s3);
     }
   }
-
 
   /*
   Search needs scripts, so the box stays hidden without them; the wrapper

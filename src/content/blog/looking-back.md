@@ -2,7 +2,6 @@
 title: "Looking Back from a Birthday"
 description: "A birthday, a look back at matric and the years since: the exams, the pressure and the decisions that felt like they would define everything."
 pubDate: 2026-03-26
-bed: life
 tags:
   - "personal"
 ---
