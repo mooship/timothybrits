@@ -154,33 +154,31 @@ const places = PLACES.map((place) => {
             <circle class="light" cx="428" cy="239" r="2" />
           </g>
           <g class="occasion occasion-birthday" transform="translate(0 76)">
-            <path class="string" d="M378 206q38 20 76 0" />
-            <path class="flag" d="M386 209.6l5 9 4-7.4Z" />
-            <path class="flag flag-alt" d="M403 214.2l4.5 9.4 5-7.6Z" />
-            <path class="flag" d="M421 215.6l4.5 8.6 5.5-9.6Z" />
-            <path class="flag flag-alt" d="M438 212.4l3.5 9.2 5.5-11.4Z" />
-            <path class="plate-line" d="M396 250h40" />
-            <path class="cake" d="M401 236h30v14h-30Z" />
-            <path class="icing" d="M401 236h30v3.5q-3.75 3-7.5 0t-7.5 0-7.5 0-7.5 0Z" />
-            <path class="candle" d="M414.5 224h3v12h-3Z" />
-            <path class="flame" d="M416 215q3.2 4.4 0 7.6-3.2-3.2 0-7.6Z" />
+            <path class="plate-line" d="M386 254h60" />
+            <path class="cake" d="M392 236h48v18h-48Z" />
+            <path class="icing" d="M392 236h48v4q-4 3-8 0t-8 0-8 0-8 0-8 0-8 0Z" />
+            <path class="cake" d="M400 220h32v16h-32Z" />
+            <path class="icing" d="M400 220h32v4q-4 3-8 0t-8 0-8 0-8 0Z" />
+            {[408, 416, 424].map((x) => (
+              <>
+                <path class="candle" d={`M${x - 1.5} 207h3v13h-3Z`} />
+                <path class="flame" d={`M${x} 198q3.2 4.4 0 7.6-3.2-3.2 0-7.6Z`} />
+              </>
+            ))}
           </g>
           <g class="occasion occasion-freedom-day" transform="translate(0 76)">
-            <path class="string" d="M378 206q38 20 76 0" />
-            <path class="flag flag-red" d="M384 208.8l4.4 9 4.6-7.2Z" />
-            <path class="flag flag-blue" d="M396 212.6l4.5 9.2 4.7-7.4Z" />
-            <path class="flag flag-green" d="M408 214.6l4.5 9.4 4.9-7.8Z" />
-            <path class="flag flag-gold" d="M421 215.6l4.4 9.2 5-7.8Z" />
-            <path class="flag flag-black" d="M433 213.8l4.2 9.2 5-7.8Z" />
-            <path class="flag flag-white" d="M444 210.2l4 9 4.8-8.6Z" />
-            <g transform="translate(396 238)">
-              <g class="burst burst-left">
-                <path d="M0-5v-7M3.5-3.5l5-5M5 0h7M3.5 3.5l5 5M0 5v7M-3.5 3.5l-5 5M-5 0h-7M-3.5-3.5l-5-5" />
-              </g>
-            </g>
-            <g transform="translate(438 236)">
-              <g class="burst burst-right">
-                <path d="M0-5v-7M3.5-3.5l5-5M5 0h7M3.5 3.5l5 5M0 5v7M-3.5 3.5l-5 5M-5 0h-7M-3.5-3.5l-5-5" />
+            <path class="plate-line" d="M396 256h16" />
+            <path class="pole" d="M404 196v60" />
+            <circle class="finial" cx="404" cy="195" r="2.2" />
+            <g transform="translate(405 198) scale(1.1667)">
+              <g class="raise">
+                <path class="flag-red" d="M0 0H36V12H0Z" />
+                <path class="flag-blue" d="M0 12H36V24H0Z" />
+                <path class="flag-white" d="M0 0L10.9 8.6H36V15.4H10.9L0 24Z" />
+                <path class="flag-green" d="M0 1.4L10.9 10H36V14H10.9L0 22.6Z" />
+                <path class="flag-gold" d="M0 4.6L9.4 12 0 19.4Z" />
+                <path class="flag-black" d="M0 6.6L6.9 12 0 17.4Z" />
+                <path class="flag-outline" d="M0 0H36V24H0Z" />
               </g>
             </g>
           </g>
@@ -192,8 +190,14 @@ const places = PLACES.map((place) => {
             <path class="grid" d="M234 134h32" />
           </g>
           <g class="occasion occasion-reconciliation-day" transform="translate(0 76)">
-            <path class="path" d="M364 256q14-24 50-24M470 250q-14-20-52-18" />
-            <circle class="meeting" cx="416" cy="232" r="3.5" />
+            <path class="plate-line" d="M384 252h64" />
+            <path class="person" d="M392 252v-18q0-8 8-8t8 8v18Z" />
+            <path class="person person-alt" d="M424 252v-18q0-8 8-8t8 8v18Z" />
+            <circle class="head" cx="400" cy="216" r="5" />
+            <circle class="head" cx="432" cy="216" r="5" />
+            <path class="arm" d="M405 230l9 6M427 230l-9 6" />
+            <circle class="clasp" cx="416" cy="236" r="2.6" />
+            <path class="heart" d="M416 226c-6-4-6-9-3-10 2-1 3 1 3 2 0-1 1-3 3-2 3 1 3 6-3 10Z" />
           </g>
           <g class="occasion occasion-lunar-new-year" transform="translate(0 76)">
             <path class="string" d="M376 214q40 32 80 0" />
@@ -207,6 +211,15 @@ const places = PLACES.map((place) => {
                 </g>
               </g>
             ))}
+          </g>
+          <g class="occasion occasion-arbor-week" transform="translate(282 418)">
+            <g class="sapling">
+              <path class="stem" d="M0 -2V-21" />
+              <path class="leaf" d="M0 -19q-9-1-10-9 9 0 10 9Z" />
+              <path class="leaf" d="M0 -14q9 0 10-8-9-1-10 8Z" />
+              <path class="leaf" d="M0 -21q-3-6 0-10 3 4 0 10Z" />
+            </g>
+            <path class="soil" d="M-11 0q11-7 22 0Z" />
           </g>
         </g>
 
@@ -842,7 +855,8 @@ const places = PLACES.map((place) => {
   :global([data-occasion="freedom-day"]) .occasion-freedom-day,
   :global([data-occasion="heritage-day"]) .occasion-heritage-day,
   :global([data-occasion="reconciliation-day"]) .occasion-reconciliation-day,
-  :global([data-occasion="lunar-new-year"]) .occasion-lunar-new-year {
+  :global([data-occasion="lunar-new-year"]) .occasion-lunar-new-year,
+  :global([data-occasion="arbor-week"]) .occasion-arbor-week {
     display: inline;
   }
 
@@ -856,7 +870,6 @@ const places = PLACES.map((place) => {
   }
 
   .occasion .string,
-  .occasion .path,
   .occasion .smoke,
   .occasion .hanger,
   .occasion .braai-legs,
@@ -864,35 +877,55 @@ const places = PLACES.map((place) => {
     fill: none;
   }
 
-  .occasion .path {
-    stroke-width: 1.6;
-    stroke-dasharray: 4 3;
-  }
-
-  .occasion .meeting,
-  .occasion .flag-alt,
+  .occasion .person,
   .occasion .candle {
     fill: var(--signal);
   }
 
-  .occasion .flag,
+  .occasion .person-alt,
   .occasion .icing {
     fill: var(--accent-tint);
   }
 
-  .occasion .tree-leaf {
+  .occasion .tree-leaf,
+  .occasion .leaf {
     fill: var(--tree-leaf);
   }
 
   .occasion .tree-trunk,
-  .occasion .braai {
+  .occasion .braai,
+  .occasion .soil {
     fill: var(--tree-trunk);
+  }
+
+  .occasion .arm,
+  .occasion .pole {
+    stroke-width: 2;
+  }
+
+  .occasion .stem {
+    stroke-width: 1.6;
+  }
+
+  .occasion .raise path {
+    stroke: none;
+  }
+
+  .occasion .raise .flag-outline {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 0.9;
+  }
+
+  .occasion .heart {
+    fill: var(--banner-top);
   }
 
   .occasion .star,
   .occasion .flame,
   .occasion .fire,
-  .occasion .light:nth-of-type(odd) {
+  .occasion .light:nth-of-type(odd),
+  .occasion .finial {
     fill: var(--model-lamp);
   }
 
@@ -942,29 +975,23 @@ const places = PLACES.map((place) => {
     fill: var(--banner-fringe);
   }
 
-  .occasion .burst path {
-    stroke-width: 1.6;
-  }
-
-  .occasion .burst-left path {
-    stroke: var(--banner-top);
-  }
-
-  .occasion .burst-right path {
-    stroke: var(--banner-edge);
-  }
-
-  .occasion .burst,
   .occasion .lantern,
   .occasion .light,
   .occasion .flame,
-  .occasion .smoke {
+  .occasion .smoke,
+  .occasion .raise,
+  .occasion .heart,
+  .occasion .sapling {
     transform-box: fill-box;
   }
 
-  .occasion .burst,
-  .occasion .flame {
+  .occasion .flame,
+  .occasion .heart {
     transform-origin: center;
+  }
+
+  .occasion .sapling {
+    transform-origin: bottom;
   }
 
   .occasion .lantern {
@@ -982,13 +1009,16 @@ const places = PLACES.map((place) => {
       animation-iteration-count: 4;
     }
 
-    .occasion .burst {
-      animation: occasion-burst 1.25s ease-out 4 both;
+    .occasion .raise {
+      animation: occasion-raise 3s ease-out both;
     }
 
-    .occasion .burst-right {
-      animation-delay: 0.6s;
-      animation-iteration-count: 3;
+    .occasion .heart {
+      animation: occasion-beat 1s ease-in-out 1s 3;
+    }
+
+    .occasion .sapling {
+      animation: occasion-grow 2.5s ease-out both;
     }
 
     .occasion .flame {
@@ -1013,17 +1043,21 @@ const places = PLACES.map((place) => {
     }
   }
 
-  @keyframes occasion-burst {
+  @keyframes occasion-raise {
     from {
-      opacity: 0;
-      transform: scale(0.3);
+      transform: translateY(26px);
     }
-    30% {
-      opacity: 1;
+  }
+
+  @keyframes occasion-beat {
+    50% {
+      transform: scale(1.25);
     }
-    to {
-      opacity: 1;
-      transform: scale(1);
+  }
+
+  @keyframes occasion-grow {
+    from {
+      transform: scaleY(0.4);
     }
   }
 

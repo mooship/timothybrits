@@ -55,6 +55,18 @@ describe("occasionOn", () => {
     }
   });
 
+  it("keeps Arbor Week from the 1st to the 7th of September", () => {
+    for (let date = 1; date <= 7; date++) {
+      const day = `2027-09-0${date}`;
+      expect(occasionOn(new Date(`${day}T12:00:00Z`))).toBe("arbor-week");
+    }
+    expect(occasionOn(pretoriaMidnight("2027-09-01"))).toBe("arbor-week");
+    expect(
+      occasionOn(new Date(pretoriaMidnight("2027-09-01").getTime() - 1))
+    ).toBeUndefined();
+    expect(occasionOn(pretoriaMidnight("2027-09-08"))).toBeUndefined();
+  });
+
   it("ends each day at Pretoria's midnight", () => {
     expect(occasionOn(pretoriaMidnight("2027-03-27"))).toBeUndefined();
     expect(
