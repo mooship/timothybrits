@@ -1,6 +1,6 @@
 /**
 The star map behind the Konami code, after the galaxy map in Knights of the
-Old Republic: every landmark on the island becomes a planet, and picking one
+Old Republic: every place on the island becomes a planet, and picking one
 goes to its page. The layout is worked out here so it can be tested; the
 drawing is in `src/scripts/star-map.ts`.
 */
@@ -22,11 +22,11 @@ const FIRST_ORBIT = 0.95;
 const ORBIT_GAP = 0.38;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
-/** One planet per landmark, each on its own orbit and spread round the star. */
+/** One planet per place, each on its own orbit and spread round the star. */
 export function planetLayout(
-  landmarks: readonly { href: string; label: string }[]
+  places: readonly { href: string; label: string }[]
 ): Planet[] {
-  return landmarks.map(({ href, label }, index) => {
+  return places.map(({ href, label }, index) => {
     const orbit = FIRST_ORBIT + index * ORBIT_GAP;
     return {
       href,

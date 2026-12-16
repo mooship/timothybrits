@@ -12,24 +12,35 @@ export type LandmarkIcon =
   | "greenhouse"
   | "signpost";
 
-interface LandmarkData {
+/** Where a landmark stands and what is drawn there. */
+interface SpotData {
   id: string;
   name: string;
-  /** What lives there, in a few words. */
+  icon: LandmarkIcon;
+  x: number;
+  y: number;
+}
+
+/** A landmark whose name plate links to a page of the site. */
+interface PlaceData extends SpotData {
+  /** The page it opens, in a word or two. */
   label: string;
   /** One line for the list under the map. */
   blurb: string;
   /** One or two words for the plate on a phone, where the full plate won't fit. */
   short: string;
   href: string;
-  icon: LandmarkIcon;
-  x: number;
-  y: number;
   /** Which side of the pictogram the name plate sits on. */
   side: LabelSide;
 }
 
-export interface Landmark extends LandmarkData {
+/** A landmark on the island: drawn on the map and built in 3D, with or without a plate. */
+export interface Landmark extends SpotData {
+  id: LandmarkId;
+}
+
+/** A landmark with a name plate: one page of the site. */
+export interface Place extends PlaceData {
   id: LandmarkId;
 }
 
@@ -109,11 +120,10 @@ const DATA = [
   {
     id: "ruins",
     name: "The ruins",
-    label: "Star Wars",
-    blurb:
-      "Knights of the Old Republic, my favourite game and the Star Wars I grew up with.",
-    short: "Star Wars",
-    href: "/shelf#old-republic",
+    label: "Shelf",
+    blurb: "My favourite books, shows and games, and the garden.",
+    short: "Shelf",
+    href: "/shelf",
     icon: "ruins",
     x: 0.49,
     y: -0.23,
@@ -122,15 +132,9 @@ const DATA = [
   {
     id: "observatory",
     name: "The observatory",
-    label: "Sci-fi",
-    blurb:
-      "Three-Body, which I think about every day, plus The Expanse and Altered Carbon.",
-    short: "Sci-fi",
-    href: "/shelf#science-fiction",
     icon: "observatory",
     x: 0.33,
     y: -0.25,
-    side: "above",
   },
   {
     id: "camp",
@@ -147,10 +151,10 @@ const DATA = [
   {
     id: "house",
     name: "The house",
-    label: "The Sims",
-    blurb: "The Sims, from a Huisgenoot demo in 2006 to Oasis Springs today.",
-    short: "The Sims",
-    href: "/shelf#the-sims",
+    label: "Uses",
+    blurb: "The laptop, editor, terminal and network tools I use.",
+    short: "Uses",
+    href: "/uses",
     icon: "house",
     x: 0.22,
     y: 0.39,
@@ -159,11 +163,10 @@ const DATA = [
   {
     id: "keep",
     name: "The keep",
-    label: "Strategy games",
-    blurb:
-      "Age of Empires II and Crusader Kings III, my two favourite strategy games.",
-    short: "Strategy",
-    href: "/shelf#strategy",
+    label: "Colophon",
+    blurb: "How this site is built, written and designed.",
+    short: "Colophon",
+    href: "/colophon",
     icon: "keep",
     x: 0.73,
     y: 0.09,
@@ -172,10 +175,10 @@ const DATA = [
   {
     id: "greenhouse",
     name: "The greenhouse",
-    label: "Gardening",
-    blurb: "Roses, wild iris, aloe, spekboom and a few other succulents.",
-    short: "Garden",
-    href: "/shelf#gardening",
+    label: "Notes",
+    blurb: "Short notes, for things too small for a post.",
+    short: "Notes",
+    href: "/notes",
     icon: "greenhouse",
     x: -0.29,
     y: 0.21,
@@ -193,12 +196,20 @@ const DATA = [
     y: -0.1,
     side: "right",
   },
-] as const satisfies readonly LandmarkData[];
+] as const satisfies readonly (SpotData | PlaceData)[];
 
 /** The id of every landmark, so a place named by id breaks the type check when it is renamed. */
 export type LandmarkId = (typeof DATA)[number]["id"];
 
-export const LANDMARKS: readonly Landmark[] = DATA;
+/** Every landmark, the drawings without a plate included. */
+export const LANDMARKS: readonly (Landmark | Place)[] = DATA;
+
+function isPlace(landmark: Landmark | Place): landmark is Place {
+  return "href" in landmark;
+}
+
+/** The landmarks with a name plate, one for each page the island opens, in drawn order. */
+export const PLACES: readonly Place[] = LANDMARKS.filter(isPlace);
 
 /** Where each of the given landmarks stands. */
 export function landmarkPoints(ids: readonly LandmarkId[]): Point[] {
@@ -216,15 +227,14 @@ that word is its name, so speech input matches what is on screen (WCAG 2.5.3).
 export function plateName({
   name,
   label,
-}: Pick<Landmark, "name" | "label">): string {
+}: Pick<Place, "name" | "label">): string {
   return `${name}, ${label}`;
 }
 
-/** Every landmark that lives on a page, matching its address without the anchor. */
-export function pageLandmarks(pathname: string): Landmark[] {
+/** The place for a page, or for the page a post or note sits under. */
+export function pageLandmarks(pathname: string): Place[] {
   const path = pathname.replace(/\/+$/, "") || "/";
-  return LANDMARKS.filter(({ href }) => {
-    const base = href.split("#")[0];
-    return path === base || path.startsWith(`${base}/`);
-  });
+  return PLACES.filter(
+    ({ href }) => path === href || path.startsWith(`${href}/`)
+  );
 }

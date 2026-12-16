@@ -4,6 +4,8 @@ import {
   LANDMARKS,
   type Landmark,
   landmarkPoints,
+  PLACES,
+  type Place,
   pageLandmarks,
   plateName,
 } from "./landmarks";
@@ -40,7 +42,7 @@ const MIN_PLATE_HEIGHT = 24;
 
 /** A rough size for a name plate in CSS pixels, from its text. */
 function plateSize(
-  { name, label, short }: Pick<Landmark, "name" | "label" | "short">,
+  { name, label, short }: Pick<Place, "name" | "label" | "short">,
   layout: PlateLayout
 ): { width: number; height: number } {
   return layout === "full"
@@ -63,7 +65,7 @@ The box a landmark's plate covers, in island units, at the narrowest map that
 layout is drawn at. The plate keeps its pixel size as the map grows, so a plate
 that fits there fits at every wider size.
 */
-function plateBox(landmark: Landmark, layout: PlateLayout): Box {
+function plateBox(landmark: Place, layout: PlateLayout): Box {
   const units = 2 / NARROWEST[layout];
   const size = plateSize(landmark, layout);
   const width = size.width * units;
@@ -132,10 +134,21 @@ function boxesOverlap(a: Box, b: Box): boolean {
 }
 
 describe("landmarks", () => {
-  it("have unique ids and addresses on this site", () => {
+  it("have unique ids", () => {
     const ids = LANDMARKS.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    for (const { href } of LANDMARKS) expect(href).toMatch(/^\//);
+  });
+
+  it("give each page one place, at an address on this site", () => {
+    const hrefs = PLACES.map(({ href }) => href);
+    expect(new Set(hrefs).size).toBe(hrefs.length);
+    for (const href of hrefs) expect(href).toMatch(/^\/[a-z]+$/);
+  });
+
+  it("keep the plateless landmarks as drawings, in drawn order", () => {
+    expect(PLACES.map(({ id }) => id)).toEqual(
+      LANDMARKS.filter(({ id }) => id !== "observatory").map(({ id }) => id)
+    );
   });
 });
 
@@ -155,7 +168,7 @@ describe("landmarks on the map", () => {
 
   it("keep their name plates on land at every map width", () => {
     for (const layout of layouts) {
-      for (const landmark of LANDMARKS) {
+      for (const landmark of PLACES) {
         const box = plateBox(landmark, layout);
         expect(inside(box), `${landmark.id} ${layout}`).toBe(true);
         expect(
@@ -166,41 +179,54 @@ describe("landmarks on the map", () => {
     }
   });
 
-  it("never cover another landmark or another plate", () => {
+  it("never cover another landmark", () => {
+    LANDMARKS.forEach((landmark, index) => {
+      LANDMARKS.forEach((other, otherIndex) => {
+        if (otherIndex === index) return;
+        expect(
+          boxesOverlap(markBox(landmark), markBox(other)),
+          `${landmark.id} and ${other.id}`
+        ).toBe(false);
+      });
+    });
+  });
+
+  it("keep each plate off every other pictogram and plate", () => {
     for (const layout of layouts) {
-      LANDMARKS.forEach((landmark, index) => {
-        const plate = plateBox(landmark, layout);
-        LANDMARKS.forEach((other, otherIndex) => {
-          if (otherIndex === index) return;
+      for (const place of PLACES) {
+        const plate = plateBox(place, layout);
+        for (const other of LANDMARKS) {
+          if (other.id === place.id) continue;
           expect(
             boxesOverlap(plate, markBox(other)),
-            `${landmark.id} on ${other.id}`
+            `${place.id} on ${other.id} ${layout}`
           ).toBe(false);
+        }
+        for (const other of PLACES) {
+          if (other.id === place.id) continue;
           expect(
             boxesOverlap(plate, plateBox(other, layout)),
-            `${landmark.id} and ${other.id}`
+            `${place.id} and ${other.id} ${layout}`
           ).toBe(false);
-          expect(boxesOverlap(markBox(landmark), markBox(other))).toBe(false);
-        });
-      });
+        }
+      }
     }
   });
 
   it("name a wide map's plate by its place and page", () => {
-    expect(plateName(LANDMARKS[0] as Landmark)).toBe("The harbour, Work");
+    expect(plateName(PLACES[0] as Place)).toBe("The harbour, Work");
   });
 
   it("keep a phone's plate tall enough to tap", () => {
-    for (const landmark of LANDMARKS) {
+    for (const landmark of PLACES) {
       expect(plateSize(landmark, "compact").height).toBe(MIN_PLATE_HEIGHT);
       expect(plateSize(landmark, "full").height).toBeGreaterThanOrEqual(24);
     }
   });
 
   it("place a plate on whichever side it is given", () => {
-    const base = LANDMARKS[0] as Landmark;
-    const at = (side: Landmark["side"]) =>
-      plateBox({ ...base, side }, "compact");
+    const base = PLACES[0] as Place;
+    const at = (side: Place["side"]) => plateBox({ ...base, side }, "compact");
     expect(at("below").top).toBeGreaterThan(base.y);
     expect(at("above").bottom).toBeLessThan(base.y);
     expect(at("right").left).toBeGreaterThan(base.x);
@@ -220,28 +246,23 @@ describe("landmarkPoints", () => {
 });
 
 describe("pageLandmarks", () => {
-  it("finds the landmark for a page and the pages under it", () => {
+  it("finds the place for a page and the pages under it", () => {
     expect(pageLandmarks("/work").map((l) => l.id)).toEqual(["harbour"]);
     expect(pageLandmarks("/blog/some-post").map((l) => l.id)).toEqual([
       "library",
     ]);
     expect(pageLandmarks("/projects/").map((l) => l.id)).toEqual(["workshop"]);
     expect(pageLandmarks("/links").map((l) => l.id)).toEqual(["signpost"]);
-  });
-
-  it("finds every landmark on the shelf, ignoring their anchors", () => {
-    expect(pageLandmarks("/shelf").map((l) => l.id)).toEqual([
-      "ruins",
-      "observatory",
-      "house",
-      "keep",
+    expect(pageLandmarks("/notes/2026-12-16-zed").map((l) => l.id)).toEqual([
       "greenhouse",
     ]);
+    expect(pageLandmarks("/shelf").map((l) => l.id)).toEqual(["ruins"]);
   });
 
   it("finds nothing for a page off the map", () => {
-    expect(pageLandmarks("/uses")).toEqual([]);
+    expect(pageLandmarks("/malak")).toEqual([]);
     expect(pageLandmarks("/")).toEqual([]);
+    expect(pageLandmarks("/workshop")).toEqual([]);
   });
 });
 

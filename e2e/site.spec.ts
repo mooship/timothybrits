@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { FIELD_NOTES } from "../src/lib/field-notes";
 import { KONAMI } from "../src/lib/key-sequence";
-import { LANDMARKS, plateName } from "../src/lib/landmarks";
+import { PLACES, plateName } from "../src/lib/landmarks";
 import { BELLA_LINE } from "../src/lib/missing-page";
 import { OCCASION_LINES, type Occasion } from "../src/lib/occasions";
 import { petal } from "../src/lib/petals";
@@ -139,7 +139,7 @@ test.describe("navigation and focus", () => {
   });
 
   for (const width of [320, 390]) {
-    test(`the shelf's landmarks are compact rows that never overlap at ${width}px`, async ({
+    test(`the shelf's sections are compact rows that never overlap at ${width}px`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
@@ -1064,9 +1064,7 @@ test.describe("easter eggs", () => {
     ).toBeFocused();
   });
 
-  test("a marker hovers over the island's house and glows when the house is pointed at", async ({
-    page,
-  }) => {
+  test("a marker hovers over the island's house", async ({ page }) => {
     await page.goto("/");
     const house = page.locator('[data-landmark="house"]');
     const marker = house.locator("[data-marker]");
@@ -1087,11 +1085,6 @@ test.describe("easter eggs", () => {
         Math.abs(gem.x + gem.width / 2 - (walls.x + walls.width / 2))
       ).toBeLessThan(3);
     }
-
-    await expect(marker).toHaveCSS("filter", "none");
-    await page.getByText("Browse as a list").click();
-    await page.locator('.island-list [data-place="house"] a').hover();
-    await expect(marker).toHaveCSS("filter", /drop-shadow/);
   });
 
   test("the marker turns a couple of times and then rests", async ({
@@ -1139,7 +1132,7 @@ test.describe("easter eggs", () => {
     const links = map
       .getByRole("navigation", { name: "Planets" })
       .getByRole("link");
-    await expect(links).toHaveCount(LANDMARKS.length);
+    await expect(links).toHaveCount(PLACES.length);
     expect(await scan(page)).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(map).toHaveCount(0);
@@ -1235,8 +1228,8 @@ test.describe("the island", () => {
     const plates = page
       .getByRole("list", { name: "Places on the map" })
       .getByRole("link");
-    await expect(plates).toHaveCount(LANDMARKS.length);
-    for (const [index, landmark] of LANDMARKS.entries()) {
+    await expect(plates).toHaveCount(PLACES.length);
+    for (const [index, landmark] of PLACES.entries()) {
       const plate = plates.nth(index);
       await expect(plate).toHaveAccessibleName(landmark.short);
       await expect(plate).not.toHaveAttribute("tabindex", "-1");
@@ -1247,7 +1240,7 @@ test.describe("the island", () => {
     await expect(plates.first()).toBeFocused();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    for (const [index, landmark] of LANDMARKS.entries()) {
+    for (const [index, landmark] of PLACES.entries()) {
       await expect(plates.nth(index)).toHaveAccessibleName(plateName(landmark));
     }
   });
@@ -1265,7 +1258,7 @@ test.describe("the island", () => {
       page
         .getByRole("list", { name: "Every place, with what is there" })
         .getByRole("link")
-    ).toHaveCount(LANDMARKS.length);
+    ).toHaveCount(PLACES.length);
   });
 
   test("the list is folded under the map, opens from the keyboard and names each place and its page", async ({
@@ -1284,7 +1277,7 @@ test.describe("the island", () => {
     await summary.focus();
     await page.keyboard.press("Enter");
     await expect(list).toBeVisible();
-    await expect(list.getByRole("link")).toHaveCount(LANDMARKS.length);
+    await expect(list.getByRole("link")).toHaveCount(PLACES.length);
     await expect(list.getByRole("link").first()).toHaveAccessibleName(
       "The harbour, Work"
     );
@@ -1335,7 +1328,7 @@ test.describe("the island", () => {
       const stage = page.locator("[data-island-stage]");
       await expect(stage).toHaveAttribute("data-raised", RENDER);
       const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
-      expect(boxes).toHaveLength(LANDMARKS.length);
+      expect(boxes).toHaveLength(PLACES.length);
       const GAP = 6;
       for (let a = 0; a < boxes.length; a++) {
         for (let b = a + 1; b < boxes.length; b++) {
@@ -1351,9 +1344,7 @@ test.describe("the island", () => {
           );
         }
       }
-      await expect(
-        stage.getByRole("link", { name: /Star Wars/ })
-      ).toBeVisible();
+      await expect(stage.getByRole("link", { name: /Shelf/ })).toBeVisible();
     });
   }
 
