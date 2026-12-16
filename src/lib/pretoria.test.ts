@@ -34,6 +34,7 @@ describe("PLACES", () => {
       "Church Square",
       "Voortrekker Monument",
       "Loftus Versfeld",
+      "University of Pretoria",
     ]);
   });
 });
