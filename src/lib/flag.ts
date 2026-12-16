@@ -99,3 +99,14 @@ export function flagLayers(): FlagLayer[] {
     layer("hoist", [wedge(HALF - 0.2, JOIN - 0.217)]),
   ];
 }
+
+/** How long the summit flag waits at the foot of its pole while the island rises, in seconds. */
+export const HOIST_DELAY = 0.6;
+/** How long the summit flag takes to climb its pole, in seconds. */
+export const HOIST_SECONDS = 3;
+
+/** How far up its pole the flag is, `seconds` after the island begins to rise: 0 at the foot, 1 at the top. */
+export function hoisted(seconds: number): number {
+  const t = Math.min(1, Math.max(0, (seconds - HOIST_DELAY) / HOIST_SECONDS));
+  return 1 - (1 - t) ** 3;
+}
