@@ -48,6 +48,12 @@
   ! Content-Type
   Content-Type: application/vnd.mapbox-vector-tile
 
+/glyphs/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+  ! Content-Type
+  Content-Type: application/x-protobuf
+
 /maps/jacarandas.geojson
   ! Content-Type
   Content-Type: application/geo+json

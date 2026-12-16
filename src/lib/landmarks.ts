@@ -142,9 +142,14 @@ const DATA = [
   {
     id: "observatory",
     name: "The observatory",
+    label: "Maps",
+    blurb: "Maps I've made, starting with Pretoria's jacarandas.",
+    short: "Maps",
+    href: "/maps",
     icon: "observatory",
     x: 0.33,
     y: -0.25,
+    side: "above",
   },
   {
     id: "camp",

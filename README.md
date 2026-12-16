@@ -40,7 +40,8 @@ The dev server runs at http://localhost:4321.
 ```text
 src/
   worker.ts         Worker entry: Markdown for Accept: text/markdown
-  integrations/     Build steps: a Markdown copy of every page, and the map tiles
+  integrations/     Build steps: a Markdown copy of every page, the map tiles
+                    and the map label glyphs
   pages/            Routes: home, /work, /projects, /now, /shelf, /uses, /maps,
                     /malak, /palestine, 404, feeds, robots.txt, llms.txt, llms-full.txt,
                     the blog (posts also as .md) and tags, OG images, /health

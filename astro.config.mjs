@@ -6,6 +6,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import pagefind from "astro-pagefind";
 import rehypeExternalLinks from "rehype-external-links";
 import remarkSmartypants from "remark-smartypants";
+import { mapGlyphs } from "./src/integrations/map-glyphs.ts";
 import { mapTiles } from "./src/integrations/map-tiles.ts";
 import { markdownPages } from "./src/integrations/markdown-pages.ts";
 import { codeTheme } from "./src/lib/code-theme.ts";
@@ -130,5 +131,6 @@ export default defineConfig({
     pagefind(),
     markdownPages(),
     mapTiles(),
+    mapGlyphs(),
   ],
 });

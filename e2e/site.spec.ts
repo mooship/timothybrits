@@ -705,13 +705,16 @@ test.describe("the jacaranda map", () => {
     expect(tile.headers()["content-type"]).toBe(
       "application/vnd.mapbox-vector-tile"
     );
+    const glyphs = await request.get("/glyphs/label/0-255.pbf");
+    expect(glyphs.ok()).toBe(true);
+    expect(glyphs.headers()["content-type"]).toBe("application/x-protobuf");
     const records = await request.get("/maps/jacarandas.geojson");
     expect((await records.json()).features).toHaveLength(250);
   });
 
   test("opens the live map on a press, with nothing blocked", async ({
     page,
-  }) => {
+  }, testInfo) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -728,6 +731,21 @@ test.describe("the jacaranda map", () => {
     await expect(
       page.getByRole("button", { name: "Open the live map" })
     ).toBeHidden();
+    await expect(page.locator(".map-live canvas")).toBeFocused();
+    const frame = page.locator(".map-frame");
+    await page.waitForTimeout(1500);
+    await testInfo.attach("live map", {
+      body: await frame.screenshot(),
+      contentType: "image/png",
+    });
+    for (const zoom of ["street level", "close in"]) {
+      for (let step = 0; step < 2; step += 1) await page.keyboard.press("=");
+      await page.waitForTimeout(2000);
+      await testInfo.attach(`live map, ${zoom}`, {
+        body: await frame.screenshot(),
+        contentType: "image/png",
+      });
+    }
     expect(errors).toEqual([]);
   });
 });
