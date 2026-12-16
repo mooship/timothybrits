@@ -16,10 +16,11 @@ Timothy Brits is a personal site and blog built with Astro, hosted on Cloudflare
 
 ```bash
 pnpm run dev           # start dev server (cf workers types, then astro dev)
-pnpm run build         # cf workers types, typecheck, then astro build
+pnpm run build         # cf workers types, typecheck, astro build, then lint:geo
 pnpm run typecheck     # astro sync, then tsc with the Astro content mapper (checks .astro files too)
 pnpm run lint          # biome check --write, then ESLint --fix for CSS and Markdown
 pnpm run lint:check    # the same checks without writing: what CI runs
+pnpm run lint:geo      # geolint on the built jacaranda GeoJSON (after a build): fails on errors, not warnings
 pnpm run format        # biome format --write (.astro files are not formatted, see Conventions)
 pnpm run preview       # build, then `astro preview`: the built Worker and static assets in workerd, with local bindings
 pnpm run deploy        # build, then `cf deploy`: never run without the user's explicit go-ahead, see Safety
