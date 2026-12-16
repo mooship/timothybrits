@@ -57,7 +57,7 @@ const shown = records.filter(inView).length;
       ))}
     </ul>
     <p>
-      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. The ridges are shaded from the <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>.
+      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. The ridges are shaded from the <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>, which every build checks with <a href="https://www.npmjs.com/package/@mapcairn/geolint">geolint</a>, my GeoJSON linter.
     </p>
     <BackLink />
   </div>
