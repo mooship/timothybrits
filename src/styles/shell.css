@@ -167,7 +167,7 @@ main:focus {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--s5);
+  gap: 0 var(--s4);
   margin: 0;
 }
 
@@ -176,10 +176,12 @@ main:focus {
   color: var(--ink);
 }
 
+/* Smaller than the cause links above, so contact fits one line on most phones. */
 .elsewhere a {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
+  font-size: 1rem;
 }
 
 /* The webring band: the ring's name in the middle, previous and next either side. */
@@ -295,32 +297,77 @@ main:focus {
   margin: var(--s2) 0 0 0;
 }
 
-/* The sound toggle sits with the footer's small links and looks like one of them. */
+/* The sign-off line: who and where, with the sound switch at the other end. */
+.footer-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  margin-top: var(--s2);
+}
+
+.footer-sign .meta-label {
+  margin: 0;
+}
+
 .sound-toggle {
   display: inline-flex;
   align-items: center;
-  gap: 0.5ch;
+  gap: var(--s2);
   min-height: var(--target);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
-  font: 400 0.8125rem / 1.2 var(--font-mono);
-  letter-spacing: var(--letter-spacing-meta);
-  text-transform: uppercase;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--signal);
-  text-underline-offset: 8px;
   cursor: pointer;
 }
 
-.sound-toggle:hover,
-.sound-toggle[aria-pressed="true"] {
-  text-decoration-line: underline;
+.sound-toggle[hidden] {
+  display: none;
 }
 
-.site-footer nav li:has(> .sound-toggle[hidden]) {
-  display: none;
+.sound-toggle .switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 8px;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.sound-toggle .switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  transition: transform 0.15s ease;
+}
+
+.sound-toggle[aria-pressed="true"] .switch {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+.sound-toggle[aria-pressed="true"] .switch::after {
+  background: var(--paper);
+  transform: translateX(12px);
+}
+
+.sound-toggle:hover .switch {
+  border-color: var(--signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sound-toggle .switch,
+  .sound-toggle .switch::after {
+    transition: none;
+  }
 }
 
 .email-copy {
