@@ -55,7 +55,7 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link")
-    ).toHaveText(["Shelf", "Now", "Projects", "Links"]);
+    ).toHaveText(["Notes", "Shelf", "Now", "Projects", "Links"]);
     await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
   });
 
@@ -83,7 +83,8 @@ test.describe("navigation and focus", () => {
     await expect(current).toHaveCount(0);
     await expect(more).toHaveText("Writing");
     await page.goto("/notes/2026-12-15-zed");
-    await expect(more).toHaveText("Notes");
+    await expect(current).toHaveText("Notes");
+    await expect(more).toHaveCount(0);
   });
 
   for (const width of [320, 390]) {
@@ -372,19 +373,49 @@ test.describe("layout", () => {
 });
 
 test.describe("home page", () => {
-  test("the island comes first, then projects and writing", async ({
-    page,
-  }) => {
+  test("the island comes first, then projects and notes", async ({ page }) => {
     await page.goto("/");
     const order = await page
-      .locator("#h-projects, #h-island, #h-writing")
+      .locator("#h-projects, #h-island, #h-notes")
       .evaluateAll((els) => els.map((el) => el.id));
-    expect(order).toEqual(["h-island", "h-projects", "h-writing"]);
+    expect(order).toEqual(["h-island", "h-projects", "h-notes"]);
     await expect(
       page.locator(
         "#projects img[src='/img/mapcairn-playground.3dbae962.webp']"
       )
     ).toHaveAttribute("width", "1280");
+  });
+
+  test("the home page shows the newest notes in full, then the longer posts", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const notes = page.locator(".sheet:has(#h-notes) .note");
+    await expect(notes).toHaveCount(3);
+    await expect(notes.first().getByRole("link").first()).toHaveAttribute(
+      "href",
+      /^\/notes\//
+    );
+    await expect(page.locator(".post-list")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "All notes" })).toHaveAttribute(
+      "href",
+      "/notes"
+    );
+    await expect(
+      page.getByRole("link", { name: "Longer posts" })
+    ).toHaveAttribute("href", "/blog");
+  });
+
+  test("the work page opens with the work Timothy wants next", async ({
+    page,
+  }) => {
+    await page.goto("/work");
+    await expect(page.locator(".page > p").first()).toContainText(
+      "web mapping"
+    );
+    await expect(
+      page.getByRole("link", { name: "Valid, and Still Wrong" })
+    ).toHaveAttribute("href", "/blog/geolint");
   });
 
   test("the hero offers the shelf and the work page, not a badge row", async ({

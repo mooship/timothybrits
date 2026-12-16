@@ -1,11 +1,16 @@
-I'm a full-stack developer in Pretoria, and I work remotely. By day I build GIS and reporting software for retail analytics, on contract through AgileBridge. Outside work I build open-source mapping tools.
+I'm a full-stack developer in Pretoria, South Africa, and I want my next job to be in web mapping: the map in the browser and the data and services behind it. I work remotely, on UTC+2 all year round.
 
-## Open source
+At the moment I'm on contract through AgileBridge, building GIS and reporting software for retail analytics. I like the work, and I'd like maps to be the whole job. If you build web mapping or geospatial software, or run a remote team that could use a full-stack developer with a serious interest in maps, [I'd like to hear from you](#contact).
+
+## What I've built
+
+MapCairn and geolint are the best picture of how I work.
 
 - [MapCairn](/projects/mapcairn) is an open-source map interface for MapLibre GL JS: search, measuring, drawing, a layers panel and keyboard support in one `<mapcairn-map>` tag that works with any framework.
 - [geolint](/projects/geolint) is a GeoJSON linter, as a command and a library, that catches swapped coordinates, wrong winding and antimeridian crossings that schema validation lets through. Apache-2.0, on npm.
+- [Valid, and Still Wrong](/blog/geolint) is my write-up of geolint: what it catches, and where it's still guessing.
 
-I'm looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
+I'm also looking for GIS and mapping projects to contribute to. If you maintain one and have an issue that suits a newcomer, or you want help with something small, [get in touch](#contact).
 
 ## Experience
 
@@ -44,8 +49,6 @@ Graduated cum laude. Golden Key International Honour Society inductee.
 **Microsoft Azure Fundamentals (AZ-900) · July 2025**
 
 ## Contact
-
-I like my current role, and I'd like mapping to be the whole job. If you build web mapping or geospatial software, or run a remote team that could use a full-stack developer with a serious interest in maps, I'd like to hear from you. MapCairn and geolint are the best picture of how I work.
 
 [LinkedIn](https://www.linkedin.com/in/timothybrits) and [GitHub](https://github.com/Mooship) have the rest.
 
