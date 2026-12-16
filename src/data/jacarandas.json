@@ -1,0 +1,2365 @@
+{
+  "source": "https://api.gbif.org/v1/occurrence/search?scientificName=Jacaranda%20mimosifolia&decimalLatitude=-25.95,-25.55&decimalLongitude=27.95,28.45&hasCoordinate=true&hasGeospatialIssue=false&limit=300",
+  "retrieved": "2026-12-16",
+  "records": [
+    {
+      "id": 2251321979,
+      "dataset": "040c5662-da76-4782-a48e-cdea1892d14c",
+      "lat": -25.755,
+      "lon": 28.396,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://portal.boldsystems.org/record/SAFH3442-11"
+    },
+    {
+      "id": 2429600385,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.751795,
+      "lon": 28.25216,
+      "year": 2018,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Johnny Wilson",
+      "link": "https://www.inaturalist.org/observations/34407278"
+    },
+    {
+      "id": 2529347369,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.575486,
+      "lon": 28.154234,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Tabitha Coetzee",
+      "link": "https://www.inaturalist.org/observations/36670256"
+    },
+    {
+      "id": 2611164273,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.700662,
+      "lon": 28.228491,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/43901433"
+    },
+    {
+      "id": 2620059582,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.78925,
+      "lon": 28.343333,
+      "year": 2017,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Heather and Andrew Hodgson",
+      "link": "https://www.inaturalist.org/observations/44987503"
+    },
+    {
+      "id": 2802926666,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.692986,
+      "lon": 28.205352,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tjeerd",
+      "link": "https://www.inaturalist.org/observations/45596279"
+    },
+    {
+      "id": 2814428486,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.811555,
+      "lon": 28.28691,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Matthew Fainman",
+      "link": "https://www.inaturalist.org/observations/51223743"
+    },
+    {
+      "id": 2842576882,
+      "dataset": "8a863029-f435-446a-821e-275f4f641165",
+      "lat": -25.741032,
+      "lon": 28.222117,
+      "year": 2016,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Stichting Observation International"
+    },
+    {
+      "id": 3008556565,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.605958,
+      "lon": 28.3574,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/66647810"
+    },
+    {
+      "id": 3112365051,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.814692,
+      "lon": 28.285527,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "keanumrc",
+      "link": "https://www.inaturalist.org/observations/76237290"
+    },
+    {
+      "id": 3112472200,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.596771,
+      "lon": 28.223911,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Namhla",
+      "link": "https://www.inaturalist.org/observations/77152888"
+    },
+    {
+      "id": 3112654122,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.778192,
+      "lon": 28.220497,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "urbana",
+      "link": "https://www.inaturalist.org/observations/77116284"
+    },
+    {
+      "id": 3112748841,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.755672,
+      "lon": 28.103196,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Namhla",
+      "link": "https://www.inaturalist.org/observations/76859501"
+    },
+    {
+      "id": 3112815317,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.738758,
+      "lon": 28.279768,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/76463944"
+    },
+    {
+      "id": 3112900011,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.607374,
+      "lon": 28.381439,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/77011875"
+    },
+    {
+      "id": 3113286706,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.786493,
+      "lon": 28.072054,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "dsthwala",
+      "link": "https://www.inaturalist.org/observations/77752702"
+    },
+    {
+      "id": 3350184038,
+      "dataset": "d8cd16ba-bb74-4420-821e-083f2bac17c2",
+      "lat": -25.75,
+      "lon": 28.4,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.ebi.ac.uk/ena/browser/view/JX518220"
+    },
+    {
+      "id": 3456094062,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.721984,
+      "lon": 28.229957,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Vuyiswa Sithatu",
+      "link": "https://www.inaturalist.org/observations/99097229"
+    },
+    {
+      "id": 3457000084,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.90752,
+      "lon": 28.180387,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "marikav",
+      "link": "https://www.inaturalist.org/observations/103357507"
+    },
+    {
+      "id": 3709170519,
+      "dataset": "d0963cee-1a29-47a2-b9bf-fb0e7690077c",
+      "lat": -25.754722,
+      "lon": 28.396389,
+      "year": 2011,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Maurin, O"
+    },
+    {
+      "id": 3760060576,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.745203,
+      "lon": 28.226122,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/112121675"
+    },
+    {
+      "id": 3764157749,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.740788,
+      "lon": 28.22422,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/112647974"
+    },
+    {
+      "id": 3773084854,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.908005,
+      "lon": 28.18017,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "marikav",
+      "link": "https://www.inaturalist.org/observations/114165577"
+    },
+    {
+      "id": 3892533806,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.757307,
+      "lon": 28.285057,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "janjac",
+      "link": "https://www.inaturalist.org/observations/130481218"
+    },
+    {
+      "id": 3903542344,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.752887,
+      "lon": 28.229967,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "enriquemearns_bot161_22",
+      "link": "https://www.inaturalist.org/observations/133177498"
+    },
+    {
+      "id": 3953396122,
+      "dataset": "14d5676a-2c54-4f94-9023-1e8dcd822aa0",
+      "lat": -25.76,
+      "lon": 28.212,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode"
+    },
+    {
+      "id": 3957220209,
+      "dataset": "14d5676a-2c54-4f94-9023-1e8dcd822aa0",
+      "lat": -25.666,
+      "lon": 28.032,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode"
+    },
+    {
+      "id": 3985627965,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.785255,
+      "lon": 27.966368,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "morneroux",
+      "link": "https://www.inaturalist.org/observations/141862671"
+    },
+    {
+      "id": 4015101412,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.688647,
+      "lon": 28.193113,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Troos van der Merwe",
+      "link": "https://www.inaturalist.org/observations/146205667"
+    },
+    {
+      "id": 4018132700,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.803842,
+      "lon": 28.352027,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Cara Stokes",
+      "link": "https://www.inaturalist.org/observations/140653905"
+    },
+    {
+      "id": 4034720630,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.805298,
+      "lon": 28.353303,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Cara Stokes",
+      "link": "https://www.inaturalist.org/observations/140652596"
+    },
+    {
+      "id": 4091550400,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.907488,
+      "lon": 28.180387,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "marikav",
+      "link": "https://www.inaturalist.org/observations/104695301"
+    },
+    {
+      "id": 4091740399,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.7425,
+      "lon": 28.221958,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/112646884"
+    },
+    {
+      "id": 4137675100,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.737065,
+      "lon": 28.278891,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Sandra Falanga",
+      "link": "https://www.inaturalist.org/observations/168048707"
+    },
+    {
+      "id": 4137955730,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736853,
+      "lon": 28.278446,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Sandra Falanga",
+      "link": "https://www.inaturalist.org/observations/168048703"
+    },
+    {
+      "id": 4421275560,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.770892,
+      "lon": 28.239933,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Vittoria Azzarello",
+      "link": "https://www.inaturalist.org/observations/186051862"
+    },
+    {
+      "id": 4424417441,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.907513,
+      "lon": 28.180388,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "marikav",
+      "link": "https://www.inaturalist.org/observations/99195470"
+    },
+    {
+      "id": 4453882839,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.678523,
+      "lon": 27.963562,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "John Wesson",
+      "link": "https://www.inaturalist.org/observations/192027967"
+    },
+    {
+      "id": 4453953179,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.768502,
+      "lon": 27.972215,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Christian Deschodt",
+      "link": "https://www.inaturalist.org/observations/191926123"
+    },
+    {
+      "id": 4454044076,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.605074,
+      "lon": 28.310351,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Vuyiswa Sithatu",
+      "link": "https://www.inaturalist.org/observations/192088626"
+    },
+    {
+      "id": 4465685872,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.852493,
+      "lon": 27.981014,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "sarah_on_earth",
+      "link": "https://www.inaturalist.org/observations/193281432"
+    },
+    {
+      "id": 4465699458,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.74869,
+      "lon": 28.284836,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/192344838"
+    },
+    {
+      "id": 4525122449,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.790667,
+      "lon": 28.293872,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Lize Koolmees",
+      "link": "https://www.inaturalist.org/observations/199367263"
+    },
+    {
+      "id": 4607062913,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.794996,
+      "lon": 28.218488,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "lisapandela",
+      "link": "https://www.inaturalist.org/observations/205484662"
+    },
+    {
+      "id": 4847144451,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.802433,
+      "lon": 28.215903,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "simphiwecandice",
+      "link": "https://www.inaturalist.org/observations/205893881"
+    },
+    {
+      "id": 4851742781,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.752266,
+      "lon": 28.261658,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Richard Hay",
+      "link": "https://www.inaturalist.org/observations/211636157"
+    },
+    {
+      "id": 4852027890,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.682866,
+      "lon": 27.964985,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "John Wesson",
+      "link": "https://www.inaturalist.org/observations/209431934"
+    },
+    {
+      "id": 4852380237,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.701992,
+      "lon": 28.234236,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/212171579"
+    },
+    {
+      "id": 4852509047,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.772695,
+      "lon": 28.249322,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tshire_letso",
+      "link": "https://www.inaturalist.org/observations/212341373"
+    },
+    {
+      "id": 4855167470,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.796659,
+      "lon": 28.198947,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/213342211"
+    },
+    {
+      "id": 4863615171,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.696238,
+      "lon": 28.229933,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/209700556"
+    },
+    {
+      "id": 4863772390,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.623316,
+      "lon": 28.219081,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Vuyiswa Sithatu",
+      "link": "https://www.inaturalist.org/observations/210103747"
+    },
+    {
+      "id": 4863844559,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.741837,
+      "lon": 28.253941,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Hildegard Klein",
+      "link": "https://www.inaturalist.org/observations/210190672"
+    },
+    {
+      "id": 4900381021,
+      "dataset": "d0963cee-1a29-47a2-b9bf-fb0e7690077c",
+      "lat": -25.679722,
+      "lon": 28.269444,
+      "year": 2017,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Bester, SP"
+    },
+    {
+      "id": 4909149047,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.747492,
+      "lon": 28.307202,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Goitseone Sedimo",
+      "link": "https://www.inaturalist.org/observations/211439348"
+    },
+    {
+      "id": 4924240302,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75412,
+      "lon": 28.23092,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139321585"
+    },
+    {
+      "id": 4924240478,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.740338,
+      "lon": 28.279326,
+      "year": 2018,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/17706638"
+    },
+    {
+      "id": 4924241974,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754485,
+      "lon": 28.234587,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/133823555"
+    },
+    {
+      "id": 4924242837,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753633,
+      "lon": 28.233761,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/130377402"
+    },
+    {
+      "id": 4924243619,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754509,
+      "lon": 28.234278,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139467483"
+    },
+    {
+      "id": 4924243652,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754697,
+      "lon": 28.234725,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140238118"
+    },
+    {
+      "id": 4924243731,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754644,
+      "lon": 28.230933,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138382092"
+    },
+    {
+      "id": 4924243773,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.762212,
+      "lon": 28.230113,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/77722997"
+    },
+    {
+      "id": 4924244417,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.776417,
+      "lon": 28.175695,
+      "year": 2014,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/63579006"
+    },
+    {
+      "id": 4924244473,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752559,
+      "lon": 28.229302,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137960976"
+    },
+    {
+      "id": 4924244626,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756163,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138360533"
+    },
+    {
+      "id": 4924244901,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.76348,
+      "lon": 28.2405,
+      "year": 2014,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/11146232"
+    },
+    {
+      "id": 4924245710,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754023,
+      "lon": 28.232242,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138967807"
+    },
+    {
+      "id": 4924245769,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.741783,
+      "lon": 28.248449,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/159944410"
+    },
+    {
+      "id": 4924245823,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752739,
+      "lon": 28.231418,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/136556530"
+    },
+    {
+      "id": 4924245875,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753887,
+      "lon": 28.229942,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139514262"
+    },
+    {
+      "id": 4924246028,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.76715,
+      "lon": 28.291711,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/22606826"
+    },
+    {
+      "id": 4924246101,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754524,
+      "lon": 28.230939,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138374877"
+    },
+    {
+      "id": 4924246546,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756167,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139129348"
+    },
+    {
+      "id": 4924246709,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754096,
+      "lon": 28.230584,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139408985"
+    },
+    {
+      "id": 4924246804,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.743031,
+      "lon": 28.287389,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/24929055"
+    },
+    {
+      "id": 4924246820,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.742464,
+      "lon": 28.287281,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/24929064"
+    },
+    {
+      "id": 4924246938,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75552,
+      "lon": 28.230813,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139433376"
+    },
+    {
+      "id": 4924247005,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.738313,
+      "lon": 28.251902,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140253064"
+    },
+    {
+      "id": 4924247314,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753691,
+      "lon": 28.229962,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137737158"
+    },
+    {
+      "id": 4924247325,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754263,
+      "lon": 28.232637,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139504163"
+    },
+    {
+      "id": 4924247344,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753747,
+      "lon": 28.230225,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138229853"
+    },
+    {
+      "id": 4924247458,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755504,
+      "lon": 28.103907,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/76864458"
+    },
+    {
+      "id": 4924247615,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756105,
+      "lon": 28.233758,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139264146"
+    },
+    {
+      "id": 4924247750,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754475,
+      "lon": 28.231026,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137390937"
+    },
+    {
+      "id": 4924248133,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752863,
+      "lon": 28.231779,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138409263"
+    },
+    {
+      "id": 4924248682,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755983,
+      "lon": 28.101826,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/99226931"
+    },
+    {
+      "id": 4924249470,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.693221,
+      "lon": 28.196352,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/114143632"
+    },
+    {
+      "id": 4924249604,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753475,
+      "lon": 28.231783,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138386107"
+    },
+    {
+      "id": 4924249613,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.814956,
+      "lon": 28.291774,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/63586395"
+    },
+    {
+      "id": 4924249665,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75452,
+      "lon": 28.231118,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139409138"
+    },
+    {
+      "id": 4924249754,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754005,
+      "lon": 28.230653,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139409129"
+    },
+    {
+      "id": 4924251003,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.790191,
+      "lon": 28.331392,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/77729835"
+    },
+    {
+      "id": 4924251324,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75448,
+      "lon": 28.234602,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139208789"
+    },
+    {
+      "id": 4924253225,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.751545,
+      "lon": 28.231555,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139314167"
+    },
+    {
+      "id": 4924253263,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753966,
+      "lon": 28.230662,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138527337"
+    },
+    {
+      "id": 4924253311,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753738,
+      "lon": 28.233783,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139510988"
+    },
+    {
+      "id": 4924253355,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754369,
+      "lon": 28.234053,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138708553"
+    },
+    {
+      "id": 4924253812,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.898647,
+      "lon": 28.133894,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/106485800"
+    },
+    {
+      "id": 4924254057,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753972,
+      "lon": 28.230605,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138256088"
+    },
+    {
+      "id": 4924254280,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.764333,
+      "lon": 28.211006,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/76592176"
+    },
+    {
+      "id": 4924254361,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.7532,
+      "lon": 28.231708,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139316135"
+    },
+    {
+      "id": 4924254542,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.747744,
+      "lon": 28.27225,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/35165900"
+    },
+    {
+      "id": 4924254816,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.751932,
+      "lon": 28.2316,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139294453"
+    },
+    {
+      "id": 4924255302,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753075,
+      "lon": 28.229908,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137864854"
+    },
+    {
+      "id": 4924255345,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.721923,
+      "lon": 28.230241,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/99096174"
+    },
+    {
+      "id": 4924255533,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756163,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137840810"
+    },
+    {
+      "id": 4924255803,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.740983,
+      "lon": 28.182087,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/186138174"
+    },
+    {
+      "id": 4924256054,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.765389,
+      "lon": 28.305362,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/76401769"
+    },
+    {
+      "id": 4924256357,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.740437,
+      "lon": 28.251365,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/115551487"
+    },
+    {
+      "id": 4924256525,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753691,
+      "lon": 28.229962,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139500518"
+    },
+    {
+      "id": 4924256700,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.731097,
+      "lon": 28.162961,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/153246028"
+    },
+    {
+      "id": 4924257754,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.593411,
+      "lon": 28.22675,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/35371635"
+    },
+    {
+      "id": 4924257933,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752963,
+      "lon": 28.231468,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/132244319"
+    },
+    {
+      "id": 4924257997,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754761,
+      "lon": 28.230896,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137403401"
+    },
+    {
+      "id": 4924258017,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756163,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138958734"
+    },
+    {
+      "id": 4924259119,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756167,
+      "lon": 28.231116,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/131930952"
+    },
+    {
+      "id": 4924259205,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755766,
+      "lon": 28.233882,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/133256359"
+    },
+    {
+      "id": 4924259759,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754363,
+      "lon": 28.234045,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139511075"
+    },
+    {
+      "id": 4924259787,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752262,
+      "lon": 28.23195,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138861362"
+    },
+    {
+      "id": 4924260070,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753819,
+      "lon": 28.229958,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139501196"
+    },
+    {
+      "id": 4924260283,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.73276,
+      "lon": 28.165995,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/163615786"
+    },
+    {
+      "id": 4924260344,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.722258,
+      "lon": 28.207222,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140477551"
+    },
+    {
+      "id": 4924260347,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.722201,
+      "lon": 28.208013,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140477550"
+    },
+    {
+      "id": 4924260444,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754045,
+      "lon": 28.230637,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138812698"
+    },
+    {
+      "id": 4924260449,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756163,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139407953"
+    },
+    {
+      "id": 4924261102,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753161,
+      "lon": 28.231017,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139092252"
+    },
+    {
+      "id": 4924261200,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754258,
+      "lon": 28.232887,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/132952175"
+    },
+    {
+      "id": 4924261592,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754051,
+      "lon": 28.230576,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139417508"
+    },
+    {
+      "id": 4924261666,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.624125,
+      "lon": 28.282779,
+      "year": 2018,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/20529766"
+    },
+    {
+      "id": 4924261953,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752802,
+      "lon": 28.231245,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138871114"
+    },
+    {
+      "id": 4924262714,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.771148,
+      "lon": 28.213683,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/100054721"
+    },
+    {
+      "id": 4924262730,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.751952,
+      "lon": 28.23194,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139961313"
+    },
+    {
+      "id": 4924262788,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.780225,
+      "lon": 28.222417,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/99124044"
+    },
+    {
+      "id": 4924263208,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754479,
+      "lon": 28.231023,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/135087325"
+    },
+    {
+      "id": 4924263322,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752032,
+      "lon": 28.229609,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137401492"
+    },
+    {
+      "id": 4924263460,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754283,
+      "lon": 28.23293,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139454003"
+    },
+    {
+      "id": 4924263468,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754144,
+      "lon": 28.232636,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139429061"
+    },
+    {
+      "id": 4924263603,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755712,
+      "lon": 28.230796,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137942808"
+    },
+    {
+      "id": 4924263895,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754506,
+      "lon": 28.23094,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137002144"
+    },
+    {
+      "id": 4924264040,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753203,
+      "lon": 28.237744,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/111127851"
+    },
+    {
+      "id": 4924264063,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75309,
+      "lon": 28.233094,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139407592"
+    },
+    {
+      "id": 4924264154,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753253,
+      "lon": 28.240903,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/152507980"
+    },
+    {
+      "id": 4924264357,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756163,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140014635"
+    },
+    {
+      "id": 4924264658,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754626,
+      "lon": 28.230995,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/136677015"
+    },
+    {
+      "id": 4924265392,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753242,
+      "lon": 28.229755,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138399727"
+    },
+    {
+      "id": 4924266278,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752937,
+      "lon": 28.231488,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139410810"
+    },
+    {
+      "id": 4924266349,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.738937,
+      "lon": 28.253091,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/140363036"
+    },
+    {
+      "id": 4924266496,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753279,
+      "lon": 28.231564,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139228669"
+    },
+    {
+      "id": 4924266775,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75372,
+      "lon": 28.233695,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138484784"
+    },
+    {
+      "id": 4924267263,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755152,
+      "lon": 28.225872,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137399812"
+    },
+    {
+      "id": 4924267949,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752955,
+      "lon": 28.231655,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/136555717"
+    },
+    {
+      "id": 4924268145,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753722,
+      "lon": 28.231567,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139893280"
+    },
+    {
+      "id": 4924268169,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753598,
+      "lon": 28.231628,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139205596"
+    },
+    {
+      "id": 4924268196,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.80703,
+      "lon": 28.261075,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/101531349"
+    },
+    {
+      "id": 4924268431,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755617,
+      "lon": 28.23069,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139411714"
+    },
+    {
+      "id": 4924268704,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.732745,
+      "lon": 28.166362,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/163100358"
+    },
+    {
+      "id": 4924268782,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754937,
+      "lon": 28.231391,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139413721"
+    },
+    {
+      "id": 4924269381,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752741,
+      "lon": 28.231702,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139329826"
+    },
+    {
+      "id": 4924269650,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75382,
+      "lon": 28.230322,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139411069"
+    },
+    {
+      "id": 4924269712,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.752442,
+      "lon": 28.231722,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138421782"
+    },
+    {
+      "id": 4924270988,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756167,
+      "lon": 28.231116,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139498314"
+    },
+    {
+      "id": 4924270993,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.753313,
+      "lon": 28.229032,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/137513059"
+    },
+    {
+      "id": 4924272253,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.759877,
+      "lon": 28.081313,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/99340035"
+    },
+    {
+      "id": 4924273089,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.755059,
+      "lon": 28.235046,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138947653"
+    },
+    {
+      "id": 4924273104,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754609,
+      "lon": 28.23471,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138947658"
+    },
+    {
+      "id": 4924273218,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.756473,
+      "lon": 28.235434,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/139511369"
+    },
+    {
+      "id": 4924273394,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.783719,
+      "lon": 28.277519,
+      "year": 2019,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/22600532"
+    },
+    {
+      "id": 4924274166,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.708787,
+      "lon": 28.204291,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/77195746"
+    },
+    {
+      "id": 4924274253,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.732685,
+      "lon": 28.214734,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/43867097"
+    },
+    {
+      "id": 4924274538,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75579,
+      "lon": 28.10096,
+      "year": 2021,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/99339465"
+    },
+    {
+      "id": 4924274547,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.774856,
+      "lon": 28.259922,
+      "year": 2020,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/47828943"
+    },
+    {
+      "id": 4924274815,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.75466,
+      "lon": 28.234919,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138489495"
+    },
+    {
+      "id": 4924274859,
+      "dataset": "33d2957c-ae61-470a-b06e-b36bb3094f61",
+      "lat": -25.754135,
+      "lon": 28.230967,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://www.inaturalist.org/observations/138500385"
+    },
+    {
+      "id": 4945346052,
+      "dataset": "cd6e21c8-9e8a-493a-8a76-fbf7862069e5",
+      "lat": -25.679722,
+      "lon": 28.269444,
+      "year": 2017,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Bester, S.P."
+    },
+    {
+      "id": 4982315454,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.796269,
+      "lon": 28.199142,
+      "year": 2018,
+      "licence": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "by": "Jens-Christian Svenning",
+      "link": "https://www.inaturalist.org/observations/251600005"
+    },
+    {
+      "id": 4982377523,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.800544,
+      "lon": 28.334275,
+      "year": 2018,
+      "licence": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "by": "Jens-Christian Svenning",
+      "link": "https://www.inaturalist.org/observations/251599705"
+    },
+    {
+      "id": 5006838564,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.740822,
+      "lon": 28.215512,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255968439"
+    },
+    {
+      "id": 5006909445,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.74995,
+      "lon": 28.222433,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255579238"
+    },
+    {
+      "id": 5006919375,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.741922,
+      "lon": 28.222308,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255853113"
+    },
+    {
+      "id": 5007254921,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.74107,
+      "lon": 28.22292,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255678938"
+    },
+    {
+      "id": 5007322386,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.740313,
+      "lon": 28.218037,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255571567"
+    },
+    {
+      "id": 5008064318,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.747503,
+      "lon": 28.222613,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255580369"
+    },
+    {
+      "id": 5008327200,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.735903,
+      "lon": 28.221286,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/255203239"
+    },
+    {
+      "id": 5008347265,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.748003,
+      "lon": 28.222663,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255580201"
+    },
+    {
+      "id": 5008360042,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.741645,
+      "lon": 28.222007,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Dave Richardson",
+      "link": "https://www.inaturalist.org/observations/255570137"
+    },
+    {
+      "id": 5108364880,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.74892,
+      "lon": 28.310354,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "leighbiagio",
+      "link": "https://www.inaturalist.org/observations/267519207"
+    },
+    {
+      "id": 5109761631,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.734,
+      "lon": 28.157,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-world-flora/observations/1020288618"
+    },
+    {
+      "id": 5109768837,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.164,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020446559"
+    },
+    {
+      "id": 5109768980,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.731,
+      "lon": 28.156,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020465567"
+    },
+    {
+      "id": 5109895534,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.739,
+      "lon": 28.16,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-world-flora/observations/1020400813"
+    },
+    {
+      "id": 5109895862,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.162,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020447001"
+    },
+    {
+      "id": 5109895870,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.161,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020447461"
+    },
+    {
+      "id": 5109946638,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.16,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020447239"
+    },
+    {
+      "id": 5109963007,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.156,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020465553"
+    },
+    {
+      "id": 5109965584,
+      "dataset": "7a3679ef-5582-4aaa-81f0-8c2545cafc81",
+      "lat": -25.73,
+      "lon": 28.165,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "link": "https://identify.plantnet.org/k-southern-africa/observations/1020442714"
+    },
+    {
+      "id": 5140241037,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.683678,
+      "lon": 27.96482,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "John Wesson",
+      "link": "https://www.inaturalist.org/observations/273162689"
+    },
+    {
+      "id": 5140402153,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.74735,
+      "lon": 28.305154,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Jeff Morris",
+      "link": "https://www.inaturalist.org/observations/273955889"
+    },
+    {
+      "id": 5153120098,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736772,
+      "lon": 28.28101,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Justin Ponder",
+      "link": "https://www.inaturalist.org/observations/276962742"
+    },
+    {
+      "id": 5153731067,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736696,
+      "lon": 28.281186,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Justin Ponder",
+      "link": "https://www.inaturalist.org/observations/276962743"
+    },
+    {
+      "id": 5166820093,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.763747,
+      "lon": 28.200138,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Bokang and Kuena",
+      "link": "https://www.inaturalist.org/observations/275951762"
+    },
+    {
+      "id": 5187854567,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.774419,
+      "lon": 28.227085,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Onkgopotse Nyembe",
+      "link": "https://www.inaturalist.org/observations/275475567"
+    },
+    {
+      "id": 5205891377,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.798946,
+      "lon": 28.346926,
+      "year": 2023,
+      "licence": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "by": "Alex Rebelo",
+      "link": "https://www.inaturalist.org/observations/174840911"
+    },
+    {
+      "id": 5215777423,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.778722,
+      "lon": 28.297653,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/293183780"
+    },
+    {
+      "id": 5292757342,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.799842,
+      "lon": 28.347455,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/305589319"
+    },
+    {
+      "id": 5292955768,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.799632,
+      "lon": 28.347304,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/305589404"
+    },
+    {
+      "id": 5889366382,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.779645,
+      "lon": 28.211873,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/323256695"
+    },
+    {
+      "id": 5890285547,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.739446,
+      "lon": 28.252801,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Namhla",
+      "link": "https://www.inaturalist.org/observations/115550579"
+    },
+    {
+      "id": 5892943060,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.729515,
+      "lon": 28.164119,
+      "year": 2024,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Mlungisi Njilo",
+      "link": "https://www.inaturalist.org/observations/246926556"
+    },
+    {
+      "id": 5892987837,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.742126,
+      "lon": 28.285551,
+      "year": 2025,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "wickus_",
+      "link": "https://www.inaturalist.org/observations/325656151"
+    },
+    {
+      "id": 5893003838,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.752913,
+      "lon": 28.229981,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "oarabile_ramakgolo_bot161_22",
+      "link": "https://www.inaturalist.org/observations/141615928"
+    },
+    {
+      "id": 5938638835,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.769858,
+      "lon": 28.292025,
+      "year": 2022,
+      "licence": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "by": "Antonius",
+      "link": "https://www.inaturalist.org/observations/113775807"
+    },
+    {
+      "id": 6129849431,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.826004,
+      "lon": 28.378105,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "bosmuis",
+      "link": "https://www.inaturalist.org/observations/334255995"
+    },
+    {
+      "id": 6130218827,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.803818,
+      "lon": 28.267893,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "R.Lecuona",
+      "link": "https://www.inaturalist.org/observations/335609086"
+    },
+    {
+      "id": 6130544920,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.733313,
+      "lon": 28.165232,
+      "year": 2023,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "nonkugreen",
+      "link": "https://www.inaturalist.org/observations/154391211"
+    },
+    {
+      "id": 6131624538,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.810054,
+      "lon": 28.265544,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "R.Lecuona",
+      "link": "https://www.inaturalist.org/observations/333954613"
+    },
+    {
+      "id": 6234996491,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.782402,
+      "lon": 28.22076,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/351532632"
+    },
+    {
+      "id": 6235172886,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.765007,
+      "lon": 28.215381,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Rouxne Botha",
+      "link": "https://www.inaturalist.org/observations/355635871"
+    },
+    {
+      "id": 6236268840,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.791948,
+      "lon": 28.202256,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Liehan Korf",
+      "link": "https://www.inaturalist.org/observations/355565887"
+    },
+    {
+      "id": 6251863155,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.699328,
+      "lon": 28.16091,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Namhla",
+      "link": "https://www.inaturalist.org/observations/353348451"
+    },
+    {
+      "id": 6334263911,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.738176,
+      "lon": 28.222043,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/364433909"
+    },
+    {
+      "id": 6398743280,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.826406,
+      "lon": 28.411016,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tarese",
+      "link": "https://www.inaturalist.org/observations/367719696"
+    },
+    {
+      "id": 6400635169,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736631,
+      "lon": 28.222194,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/371714020"
+    },
+    {
+      "id": 6413177910,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.738248,
+      "lon": 28.259914,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/372624390"
+    },
+    {
+      "id": 6422244033,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.737472,
+      "lon": 28.221619,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/376277768"
+    },
+    {
+      "id": 6422605633,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.73705,
+      "lon": 28.221433,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/376295861"
+    },
+    {
+      "id": 6422832435,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.737019,
+      "lon": 28.226575,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/375283184"
+    },
+    {
+      "id": 6423192029,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736564,
+      "lon": 28.221097,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/376557009"
+    },
+    {
+      "id": 6431205003,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.79627,
+      "lon": 28.199142,
+      "year": 2018,
+      "licence": "http://creativecommons.org/publicdomain/zero/1.0/legalcode",
+      "by": "Jens-Christian Svenning",
+      "link": "https://www.inaturalist.org/observations/25690345"
+    },
+    {
+      "id": 6431735556,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.736044,
+      "lon": 28.221322,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/377203164"
+    },
+    {
+      "id": 6440925086,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.732208,
+      "lon": 28.161872,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Thembinkosi Madondo",
+      "link": "https://www.inaturalist.org/observations/380336895"
+    },
+    {
+      "id": 6441544853,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.730944,
+      "lon": 28.163834,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "makhosemvelo",
+      "link": "https://www.inaturalist.org/observations/380625294"
+    },
+    {
+      "id": 6441767096,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.731963,
+      "lon": 28.165723,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "wildflowerlebo",
+      "link": "https://www.inaturalist.org/observations/380303853"
+    },
+    {
+      "id": 6441811961,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.724308,
+      "lon": 28.155156,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "khensiey",
+      "link": "https://www.inaturalist.org/observations/380648256"
+    },
+    {
+      "id": 6479743291,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.737383,
+      "lon": 28.220075,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/386264503"
+    },
+    {
+      "id": 6551339241,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.640059,
+      "lon": 28.275868,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/401642680"
+    },
+    {
+      "id": 6566884390,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.799523,
+      "lon": 28.266439,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tonycooper",
+      "link": "https://www.inaturalist.org/observations/403792536"
+    },
+    {
+      "id": 6579425702,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.800674,
+      "lon": 28.266356,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tonycooper",
+      "link": "https://www.inaturalist.org/observations/405709033"
+    },
+    {
+      "id": 6869961729,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.747833,
+      "lon": 28.216723,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Mokgadi Koko",
+      "link": "https://www.inaturalist.org/observations/406803877"
+    },
+    {
+      "id": 6871225604,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.692344,
+      "lon": 28.201741,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/409937800"
+    },
+    {
+      "id": 6871452931,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.749047,
+      "lon": 28.208398,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "thatomudau",
+      "link": "https://www.inaturalist.org/observations/406827199"
+    },
+    {
+      "id": 6871667513,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.757813,
+      "lon": 28.094165,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Nothando Anele",
+      "link": "https://www.inaturalist.org/observations/408071097"
+    },
+    {
+      "id": 6871719162,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.861856,
+      "lon": 28.221279,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "blackbird58ti",
+      "link": "https://www.inaturalist.org/observations/410919392"
+    },
+    {
+      "id": 6907630429,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.796152,
+      "lon": 28.199199,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "wil3ewa",
+      "link": "https://www.inaturalist.org/observations/413741603"
+    },
+    {
+      "id": 6907792386,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.800911,
+      "lon": 28.264838,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "tonycooper",
+      "link": "https://www.inaturalist.org/observations/413517538"
+    },
+    {
+      "id": 6907827712,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.692182,
+      "lon": 28.201533,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "C.M. Dzerefos",
+      "link": "https://www.inaturalist.org/observations/413399613"
+    },
+    {
+      "id": 6935078438,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.750747,
+      "lon": 28.237589,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Colton Meinecke",
+      "link": "https://www.inaturalist.org/observations/416514715"
+    },
+    {
+      "id": 6943292325,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.788743,
+      "lon": 28.301467,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Friedrich Rusch",
+      "link": "https://www.inaturalist.org/observations/417413457"
+    },
+    {
+      "id": 6943576465,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.827374,
+      "lon": 28.273549,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Lenise De Kock",
+      "link": "https://www.inaturalist.org/observations/417374108"
+    },
+    {
+      "id": 6944041729,
+      "dataset": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+      "lat": -25.735937,
+      "lon": 28.259949,
+      "year": 2026,
+      "licence": "http://creativecommons.org/licenses/by-nc/4.0/legalcode",
+      "by": "Conrad Barberton",
+      "link": "https://www.inaturalist.org/observations/417296432"
+    }
+  ]
+}

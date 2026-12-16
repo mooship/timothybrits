@@ -45,6 +45,7 @@ export default defineConfig({
         "!/og/*",
         "!/img/*",
         "!/pagefind/*",
+        "!/tiles/*",
         "!/favicon*",
         "!/android-chrome-*",
         "!/apple-touch-icon.png",

@@ -42,6 +42,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/tiles/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+  ! Content-Type
+  Content-Type: application/vnd.mapbox-vector-tile
+
 /pagefind/*
   ! Cache-Control
   Cache-Control: public, max-age=3600

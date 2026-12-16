@@ -29,6 +29,7 @@ export async function GET(context: APIContext) {
     `- [Uses](${site}/uses): The tools, hardware and software I use daily.`,
     `- [Colophon](${site}/colophon): How this site is built, written, designed and hosted, and what it keeps about your visit.`,
     `- [Links](${site}/links): Sites I like, and a button for linking to this one.`,
+    `- [Maps](${site}/maps): A map of the jacarandas people have recorded in Pretoria, from open data on GBIF.`,
     `- [Projects](${site}/projects): Open source projects: MapCairn and geolint.`,
     `- [Malak](${site}/malak): Malak is a university student in Gaza, studying remotely. She finished school with top marks and dreams of studying in person, somewhere safe.`,
     `- [Palestine](${site}/palestine): Why I stand with Palestine, as a South African, and what I love about its history, culture, food and art.`,
