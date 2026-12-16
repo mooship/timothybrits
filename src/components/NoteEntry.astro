@@ -1,0 +1,63 @@
+---
+import { render } from "astro:content";
+import { getPostSlug } from "../lib/blog";
+import { formatDate } from "../lib/dates";
+import type { getNotes } from "../lib/notes";
+
+interface Props {
+  note: Awaited<ReturnType<typeof getNotes>>[number];
+  /** Heading level of a titled note: 3 under a section heading, 2 on a page of its own. */
+  level?: 2 | 3;
+}
+
+const { note, level = 3 } = Astro.props;
+const { Content } = await render(note);
+const Heading = `h${level}` as const;
+---
+
+<li class="note">
+  <p class="meta-label">
+    <a href={`/notes/${getPostSlug(note.id)}`}>
+      <time datetime={note.data.pubDate.toISOString()}>
+        {formatDate(note.data.pubDate)}
+      </time>
+    </a>
+  </p>
+  {note.data.title && <Heading class="note-title">{note.data.title}</Heading>}
+  <div class="note-body">
+    <Content />
+  </div>
+</li>
+
+<style>
+  .note {
+    padding: var(--s6) 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .note:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .note .meta-label {
+    margin: 0 0 var(--s2) 0;
+  }
+
+  .note .meta-label a {
+    display: inline-block;
+    padding-block: var(--s2);
+  }
+
+  .note-title {
+    margin: 0 0 var(--s2) 0;
+    font-size: 1.5rem;
+  }
+
+  .note-body :global(p) {
+    margin: 0 0 var(--s3) 0;
+  }
+
+  .note-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+</style>

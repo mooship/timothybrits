@@ -118,6 +118,13 @@ main:focus {
   text-decoration-line: underline;
 }
 
+/* Five links fit on one line at 320px only with the gaps closed up. */
+@media (max-width: 22rem) {
+  .site-header nav ul {
+    column-gap: var(--s3);
+  }
+}
+
 .sheet-strip {
   display: flex;
   flex-wrap: wrap;

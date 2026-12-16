@@ -1,16 +1,16 @@
 ---
 import Contour from "../components/Contour.astro";
 import Island from "../components/Island.astro";
-import PostListItem from "../components/PostListItem.astro";
+import NoteEntry from "../components/NoteEntry.astro";
 import Layout from "../layouts/Layout.astro";
 import { SITE_TITLE } from "../lib/site";
-import { getBlogPosts } from "../lib/blog";
 import { FIELD_NOTES } from "../lib/field-notes";
+import { getNotes } from "../lib/notes";
 import { OCCASION_LINES } from "../lib/occasions";
 import { Content as IntroContent } from "../sections/intro.md";
 import { Content as OpenSourceContent } from "../sections/opensource.md";
 
-const latest = (await getBlogPosts()).slice(0, 2);
+const latest = (await getNotes()).slice(0, 3);
 ---
 
 <Layout
@@ -67,19 +67,19 @@ const latest = (await getBlogPosts()).slice(0, 2);
   </section>
 
 
-  <section class="sheet" aria-labelledby="h-writing">
+  <section class="sheet" aria-labelledby="h-notes">
     <div class="sheet-rail">
-      <p class="meta-label">The library</p>
-      <h2 id="h-writing">Writing</h2>
+      <p class="meta-label">The greenhouse</p>
+      <h2 id="h-notes">Notes</h2>
     </div>
     <div class="sheet-body">
       {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
-      <ul class="post-list" role="list">
-        {latest.map((post) => (
-          <PostListItem post={post} />
+      <ul class="notes" role="list">
+        {latest.map((note) => (
+          <NoteEntry note={note} />
         ))}
       </ul>
-      <p class="more"><a href="/blog">All writing</a></p>
+      <p class="more"><a href="/notes">All notes</a><a href="/blog">Longer posts</a></p>
     </div>
   </section>
 </Layout>
@@ -267,9 +267,10 @@ const latest = (await getBlogPosts()).slice(0, 2);
     border: 1px solid var(--hairline);
   }
 
-  .post-list {
+  .notes {
     margin: 0;
     padding: 0;
+    list-style: none;
   }
 
   .more {
@@ -281,7 +282,7 @@ const latest = (await getBlogPosts()).slice(0, 2);
   }
 
   /* The list already ends on a rule, so the links under it need no second one. */
-  .post-list + .more {
+  .notes + .more {
     border-top: 0;
   }
 

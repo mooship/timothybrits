@@ -144,6 +144,11 @@ describe("landmarks", () => {
     for (const href of hrefs) expect(href).toMatch(/^\/[a-z]+$/);
   });
 
+  it("list the notes before the longer writing, after the work", () => {
+    const labels = PLACES.map(({ label }) => label);
+    expect(labels.slice(0, 3)).toEqual(["Work", "Notes", "Writing"]);
+  });
+
   it("keep the plateless landmarks as drawings, in drawn order", () => {
     expect(PLACES.map(({ id }) => id)).toEqual(
       LANDMARKS.filter(({ id }) => id !== "observatory").map(({ id }) => id)
