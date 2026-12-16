@@ -19,6 +19,8 @@ const PAGES = [
   "/blog/coldest-summer-we-have-left",
   "/blog/geolint",
   "/blog/remark-smartypants",
+  "/notes",
+  "/notes/2026-12-15-zed",
   "/now",
   "/shelf",
   "/uses",
@@ -132,6 +134,8 @@ test.describe("navigation and focus", () => {
     await page.goto("/blog/coldest-summer-we-have-left");
     await expect(current).toHaveCount(0);
     await expect(more).toHaveText("Writing");
+    await page.goto("/notes/2026-12-15-zed");
+    await expect(more).toHaveText("Notes");
   });
 
   for (const width of [320, 390]) {
@@ -449,6 +453,23 @@ test.describe("home page", () => {
     await expect(
       page.getByRole("link", { name: "Reply by email" })
     ).toHaveAttribute("href", /^mailto:[^?]+\?subject=Re%3A%20Cabo%20Verde/);
+  });
+
+  test("the notes page shows each note in full, linked to its own page", async ({
+    page,
+  }) => {
+    await page.goto("/notes");
+    const zed = page.locator(".note", { hasText: "Zed" });
+    await expect(zed).toContainText("stays out of the way");
+    await zed.getByRole("link", { name: "15 December 2026" }).click();
+    await expect(page).toHaveURL(/\/notes\/2026-12-15-zed$/);
+    await expect(page).toHaveTitle(/^I’ve moved from VS Code to Zed · /);
+    await expect(
+      page.getByRole("link", { name: "Reply by email" })
+    ).toHaveAttribute(
+      "href",
+      /\?subject=Re%3A%20I%E2%80%99ve%20moved%20from%20VS%20Code/
+    );
   });
 
   test("every badge is a link to a page that exists", async ({ page }) => {

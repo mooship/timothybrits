@@ -1,0 +1,65 @@
+---
+import { render } from "astro:content";
+import BackLink from "../../components/BackLink.astro";
+import ReplyByEmail from "../../components/ReplyByEmail.astro";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../lib/dates";
+import { getPostSlug } from "../../lib/blog";
+import { getNoteDescription, getNotes, getNoteTitle } from "../../lib/notes";
+import { SITE_TITLE } from "../../lib/site";
+
+export async function getStaticPaths() {
+  const notes = await getNotes();
+  return notes.map((note) => ({
+    params: { slug: getPostSlug(note.id) },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const title = getNoteTitle(note);
+const date = formatDate(note.data.pubDate);
+---
+
+<Layout
+  title={`${title} · ${SITE_TITLE}`}
+  ogTitle={title}
+  description={getNoteDescription(note)}
+  sheet={`Notes · ${date}`}
+  type="article"
+  parent={{ name: "Notes", href: "/notes" }}
+  datePublished={note.data.pubDate}
+  dateModified={note.data.pubDate}
+>
+  <div class="page">
+    <BackLink href="/notes" label="All notes" />
+    <h1 class="page-title">
+      {note.data.title ?? (
+        <time datetime={note.data.pubDate.toISOString()}>{date}</time>
+      )}
+    </h1>
+    {note.data.title && (
+      <p class="meta-label">
+        <time datetime={note.data.pubDate.toISOString()}>{date}</time>
+      </p>
+    )}
+    <article class="note-body">
+      <Content />
+    </article>
+    <div class="note-footer">
+      <ReplyByEmail title={title} />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .note-body {
+    margin: var(--s6) 0 0 0;
+    font-size: 1.25rem;
+  }
+
+  .note-footer {
+    margin-top: var(--s12);
+  }
+</style>

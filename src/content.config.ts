@@ -22,4 +22,17 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+/**
+Short notes, loaded from `src/content/notes/*.md`. A note needs only a date;
+without a title it is named by its first sentence (`getNoteTitle`).
+*/
+const notes = defineCollection({
+  loader: glob({ pattern: "**/*.md", base: "./src/content/notes" }),
+  schema: z.object({
+    pubDate: z.coerce.date(),
+    title: z.string().optional(),
+    draft: z.boolean().optional().default(false),
+  }),
+});
+
+export const collections = { blog, notes };
