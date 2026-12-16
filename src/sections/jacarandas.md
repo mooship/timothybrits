@@ -1,3 +1,3 @@
-## Pretoria's jacarandas
+## Pretoria, in purple
 
-Every October Pretoria turns purple. This map shows the jacarandas that people have recorded and published as open data: about 250 records in a city with many thousands of trees. So read it as a map of where people have looked. Plenty of the empty streets on it are lined with jacarandas too.
+I live in Pretoria and I think it's a beautiful city. Every October the jacarandas bloom and whole streets turn purple, pavements and all. This map is my love letter to it. The dots are the trees people have recorded as open data, about 250 of the many thousands here, so plenty of the empty streets on it are purple too.
