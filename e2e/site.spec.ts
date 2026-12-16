@@ -55,7 +55,7 @@ test.describe("navigation and focus", () => {
     await page.goto("/");
     await expect(
       page.getByRole("navigation", { name: "Main" }).getByRole("link")
-    ).toHaveText(["Shelf", "Now", "Projects", "Links"]);
+    ).toHaveText(["Notes", "Shelf", "Now", "Projects", "Links"]);
     await expect(page.locator(".site-brand")).toHaveAttribute("href", "/");
   });
 
