@@ -1,12 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
   BASEMAP_BOUNDS,
+  padBounds,
   parseTilePath,
   TILE_TEMPLATE,
   tileFile,
   tilesIn,
   toWorld,
 } from "./tiles";
+
+describe("padBounds", () => {
+  it("widens every side by the margin", () => {
+    expect(padBounds([1, 2, 3, 4], 0.5)).toEqual([0.5, 1.5, 3.5, 4.5]);
+  });
+});
 
 describe("toWorld", () => {
   it("puts null island in the middle of the world", () => {

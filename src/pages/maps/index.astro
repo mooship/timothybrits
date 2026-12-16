@@ -81,9 +81,12 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
         live.setAttribute("role", "region");
         live.setAttribute("aria-label", "Live map of Pretoria's recorded jacarandas");
         frame.append(live);
-        await openMap(live);
+        const map = await openMap(live);
         frame.classList.add("is-live");
-        actions.hidden = true;
+        button.hidden = true;
+        status.textContent =
+          "The live map is open. Arrow keys pan it and the plus and minus keys zoom. The records are also in the GeoJSON download below.";
+        map.getCanvas().focus();
       } catch {
         frame.querySelector(".map-live")?.remove();
         button.disabled = false;
@@ -127,6 +130,10 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
   .map-open {
     border: 0;
     cursor: pointer;
+  }
+
+  .map-open[hidden] {
+    display: none;
   }
 
   .map-open:disabled {
@@ -174,5 +181,29 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
 
   .map-frame :global(.maplibregl-ctrl-attrib a) {
     color: var(--link);
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group) {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: none;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group button + button) {
+    border-top-color: var(--rule);
+  }
+
+  .map-frame :global(.maplibregl-canvas:focus-visible),
+  .map-frame :global(.maplibregl-ctrl button:focus-visible) {
+    outline: 3px solid var(--signal);
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .map-frame :global(.maplibregl-ctrl .maplibregl-ctrl-icon),
+    .map-frame :global(.maplibregl-ctrl-attrib-button) {
+      filter: invert(1);
+    }
   }
 </style>

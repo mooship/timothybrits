@@ -15,7 +15,7 @@ export interface Palette {
   hairline: string;
   sea: string;
   seaLine: string;
-  bloom: string;
+  glow: string;
   pin: string;
 }
 
@@ -28,12 +28,12 @@ export const PALETTE_TOKENS: Record<keyof Palette, `--${string}`> = {
   hairline: "--hairline",
   sea: "--sea",
   seaLine: "--sea-line",
-  bloom: "--accent-tint",
+  glow: "--accent-tint",
   pin: "--pin",
 };
 
-/** The name of the bloom icon the page draws and adds to the map. */
-export const BLOOM_ICON = "bloom";
+/** The name of the record marker the page draws and adds to the map. */
+export const RECORD_ICON = "record";
 
 /** Where the sightings are served as GeoJSON. */
 export const SIGHTINGS_PATH = "/maps/jacarandas.geojson";
@@ -74,7 +74,7 @@ export const ATTRIBUTION = {
 /**
 The jacaranda map's style: a quiet paper basemap with no labels, so it needs
 no font files, and the records on top, a soft glow when zoomed out that
-opens into single blooms close in. `origin` makes the tile and data addresses
+opens into a marker for each record close in. `origin` makes the tile and data addresses
 absolute, since MapLibre fetches them from a worker.
 */
 export function mapStyle(
@@ -192,13 +192,13 @@ export function mapStyle(
             ["linear"],
             ["heatmap-density"],
             0,
-            withAlpha(palette.bloom, 0),
+            withAlpha(palette.glow, 0),
             0.2,
-            withAlpha(palette.bloom, 0.25),
+            withAlpha(palette.glow, 0.25),
             0.6,
-            withAlpha(palette.bloom, 0.55),
+            withAlpha(palette.glow, 0.55),
             1,
-            withAlpha(palette.bloom, 0.8),
+            withAlpha(palette.glow, 0.8),
           ],
           "heatmap-opacity": [
             "interpolate",
@@ -217,7 +217,7 @@ export function mapStyle(
         source: "sightings",
         minzoom: 11,
         layout: {
-          "icon-image": BLOOM_ICON,
+          "icon-image": RECORD_ICON,
           "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.45, 16, 1],
           "icon-allow-overlap": true,
           "icon-ignore-placement": true,

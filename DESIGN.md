@@ -34,7 +34,7 @@ The home page map is a happy, lush island, drawn as a survey sheet. Terraced con
 
 ## The map
 
-The jacaranda map on `/maps` is drawn from the same roles: `--paper` with `--paper-deep` for open land, `--sea` and `--sea-line` for water, `--hairline` and `--muted` for roads, a soft `--accent-tint` glow round each record and a `--pin` bloom on it. A few suburbs are labelled in small mono on paper halos, and the corners carry coordinates and a scale bar, like the rest of the sheet. The live map reads the same tokens.
+The jacaranda map on `/maps` is drawn from the same roles: `--paper` with `--paper-deep` for open land, `--sea` and `--sea-line` for water, `--hairline` and `--muted` for roads, a soft `--accent-tint` glow round each record and a `--pin` marker on it. A few suburbs are labelled in small mono on paper halos, and the corners carry coordinates and a scale bar, like the rest of the sheet. The live map reads the same tokens.
 
 ## The feel in one paragraph
 

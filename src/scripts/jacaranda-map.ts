@@ -9,12 +9,12 @@ import {
 import styleUrl from "maplibre-gl/dist/maplibre-gl.css?url";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import {
-  BLOOM_ICON,
   mapStyle,
   PALETTE_TOKENS,
   type Palette,
+  RECORD_ICON,
 } from "../lib/map-style";
-import { BASEMAP_BOUNDS } from "../lib/tiles";
+import { BASEMAP_BOUNDS, padBounds } from "../lib/tiles";
 
 // Served from this site, so the worker passes the Content-Security-Policy.
 setWorkerUrl(workerUrl);
@@ -49,8 +49,8 @@ function readPalette(): Palette {
   return Object.fromEntries(entries) as Palette;
 }
 
-/** Draws one bloom: five petals round a dark heart, at twice the pixel size. */
-function bloomImage(palette: Palette): ImageData {
+/** Draws one record marker: five petals round a dark heart, at twice the pixel size. */
+function recordImage(palette: Palette): ImageData {
   const size = 48;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -58,7 +58,7 @@ function bloomImage(palette: Palette): ImageData {
   const context = canvas.getContext("2d");
   if (!context) return new ImageData(size, size);
   const centre = size / 2;
-  context.fillStyle = palette.bloom;
+  context.fillStyle = palette.glow;
   for (let petal = 0; petal < 5; petal += 1) {
     const angle = (petal / 5) * Math.PI * 2 - Math.PI / 2;
     context.beginPath();
@@ -102,7 +102,6 @@ function recordDetails(feature: GeoJSONFeature): HTMLElement {
     const anchor = document.createElement("a");
     anchor.href = link;
     anchor.rel = "noopener noreferrer";
-    anchor.target = "_blank";
     anchor.textContent = "View the record";
     box.append(anchor);
   }
@@ -121,7 +120,7 @@ export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
     container,
     style: mapStyle(palette, origin),
     bounds: [...BASEMAP_BOUNDS],
-    maxBounds: [27.8, -26.05, 28.6, -25.45],
+    maxBounds: [...padBounds(BASEMAP_BOUNDS, 0.15)],
     minZoom: 9,
     maxZoom: 17,
     attributionControl: false,
@@ -137,8 +136,8 @@ export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
   map.addControl(new AttributionControl({ compact: true }), "bottom-right");
 
   map.on("styleimagemissing", ({ id }) => {
-    if (id === BLOOM_ICON && !map.hasImage(BLOOM_ICON)) {
-      map.addImage(BLOOM_ICON, bloomImage(palette), { pixelRatio: 2 });
+    if (id === RECORD_ICON && !map.hasImage(RECORD_ICON)) {
+      map.addImage(RECORD_ICON, recordImage(palette), { pixelRatio: 2 });
     }
   });
 
@@ -160,10 +159,18 @@ export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
 
   DARK.addEventListener("change", () => {
     palette = readPalette();
+    if (map.hasImage(RECORD_ICON)) map.removeImage(RECORD_ICON);
     map.setStyle(mapStyle(palette, origin));
   });
 
-  return new Promise((resolve) => {
-    map.once("load", () => resolve(map));
+  return new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => {
+      map.remove();
+      reject(new Error("The map took too long to load."));
+    }, 20_000);
+    map.once("load", () => {
+      window.clearTimeout(timer);
+      resolve(map);
+    });
   });
 }

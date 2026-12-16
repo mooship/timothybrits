@@ -9,7 +9,7 @@ import { BASEMAP_BOUNDS } from "../lib/tiles";
 
 /**
 The jacaranda map drawn at build time as SVG: open land, water, the main
-roads, a few suburbs and a bloom for each record. It is what everyone sees
+roads, a few suburbs and a marker for each record. It is what everyone sees
 first, with or without a script, and the live map replaces it on a press.
 */
 
@@ -51,7 +51,7 @@ const labels = placeLabels(tiles, LABEL_ZOOM, SUBURBS, sheet).map((label) => ({
   x: Math.round(label.x),
   y: Math.round(label.y),
 }));
-const blooms = dotPath(placePoints(snapshot.records, sheet));
+const records = dotPath(placePoints(snapshot.records, sheet));
 const scaleWidth = Math.round((SCALE_KM / kilometresAcross(BASEMAP_BOUNDS)) * sheet.width);
 const [west, south, east, north] = BASEMAP_BOUNDS;
 const label = `A map of Pretoria with a purple dot for each of the ${snapshot.records.length} recorded jacarandas.`;
@@ -65,13 +65,13 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
   <path class="sketch-road" d={roads} />
   <path class="sketch-highway" d={highways} />
   <defs>
-    <path id="jacaranda-records" d={blooms} />
+    <path id="jacaranda-records" d={records} />
   </defs>
   <g class="sketch-records" aria-hidden="true">
     <use href="#jacaranda-records" class="sketch-glow" />
     <use href="#jacaranda-records" class="sketch-glow-core" />
     <use href="#jacaranda-records" class="sketch-halo" />
-    <use href="#jacaranda-records" class="sketch-bloom" />
+    <use href="#jacaranda-records" class="sketch-record" />
   </g>
   <g class="sketch-labels" aria-hidden="true">
     {labels.map(({ name, x, y }) => <text {x} {y}>{name}</text>)}
@@ -152,7 +152,7 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
     stroke-width: 10;
   }
 
-  .sketch-bloom {
+  .sketch-record {
     stroke: var(--pin);
     stroke-width: 7;
   }
@@ -185,7 +185,8 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
   }
 
   @media (width < 560px) {
-    .sketch-labels {
+    .sketch-labels,
+    .sketch-margin text {
       display: none;
     }
   }

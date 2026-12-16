@@ -3,10 +3,10 @@ import { join } from "node:path";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { describe, expect, it } from "vitest";
 import {
-  BLOOM_ICON,
   mapStyle,
   PALETTE_TOKENS,
   type Palette,
+  RECORD_ICON,
   SIGHTINGS_PATH,
   withAlpha,
 } from "./map-style";
@@ -19,7 +19,7 @@ const palette: Palette = {
   hairline: "#bdb7aa",
   sea: "#d9ece6",
   seaLine: "#9fcdc8",
-  bloom: "#8e80dc",
+  glow: "#8e80dc",
   pin: "#3a3486",
 };
 
@@ -67,12 +67,12 @@ describe("mapStyle", () => {
     }
   });
 
-  it("paints with the palette and shows records as blooms", () => {
+  it("paints with the palette and shows each record as a marker", () => {
     const paper = style.layers.find((layer) => layer.id === "paper");
     expect(paper).toMatchObject({ paint: { "background-color": "#f4f1ea" } });
     const rivers = style.layers.find((layer) => layer.id === "rivers");
     expect(rivers).toMatchObject({ type: "line", "source-layer": "water" });
-    const blooms = style.layers.find((layer) => layer.id === "sightings");
-    expect(blooms).toMatchObject({ layout: { "icon-image": BLOOM_ICON } });
+    const records = style.layers.find((layer) => layer.id === "sightings");
+    expect(records).toMatchObject({ layout: { "icon-image": RECORD_ICON } });
   });
 });

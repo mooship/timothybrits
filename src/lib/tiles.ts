@@ -4,6 +4,12 @@ export type Bounds = readonly [number, number, number, number];
 /** The area the Pretoria basemap covers, and the jacaranda records with it. */
 export const BASEMAP_BOUNDS: Bounds = [27.95, -25.95, 28.45, -25.55];
 
+/** Widens `bounds` by `margin` degrees on every side. */
+export function padBounds(bounds: Bounds, margin: number): Bounds {
+  const [west, south, east, north] = bounds;
+  return [west - margin, south - margin, east + margin, north + margin];
+}
+
 /** The most detailed zoom level in the basemap. */
 export const BASEMAP_MAX_ZOOM = 14;
 
