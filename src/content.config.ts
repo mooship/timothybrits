@@ -1,7 +1,6 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "zod";
-import { BED_SLUGS, STAGE_SLUGS } from "./lib/garden";
 
 /**
 The blog post collection, loaded from `src/content/blog/*.md`. Frontmatter
@@ -20,8 +19,6 @@ const blog = defineCollection({
     draft: z.boolean().optional().default(false),
     featured: z.boolean().optional().default(false),
     tags: tagsSchema,
-    bed: z.enum(BED_SLUGS),
-    stage: z.enum(STAGE_SLUGS).optional().default("evergreen"),
   }),
 });
 

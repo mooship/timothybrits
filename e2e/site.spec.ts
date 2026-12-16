@@ -399,32 +399,15 @@ test.describe("layout", () => {
     await expect(page.locator(".sheet-strip .coordinates")).toBeVisible();
   });
 
-  test("Writing is a garden: every post once, in its bed, with its stage", async ({
-    page,
-  }) => {
+  test("the blog index lists a featured post once", async ({ page }) => {
     await page.goto("/blog");
     const hrefs = await page
       .locator(".post-title")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    await expect(page.locator("main section > h2")).toHaveText([
-      "Software and maps",
-      "Life",
-      "Games, film and sport",
-      "Space and climate",
-      "Seedlings",
-    ]);
-    const geolint = page.locator("li", {
-      has: page.locator('a.post-title[href="/blog/geolint"]'),
-    });
-    await expect(geolint.locator(".stage")).toHaveText("Evergreen");
-    await expect(page.locator("#stages dt")).toHaveText([
-      "Seedling",
-      "Budding",
-      "Evergreen",
-    ]);
+    await expect(page.locator("#h-all")).toHaveText("More posts");
     await expect(
-      page.locator(".seedlings").getByRole("link").first()
+      page.locator(".recent-notes").getByRole("link").first()
     ).toHaveAttribute("href", /^\/notes\//);
   });
 

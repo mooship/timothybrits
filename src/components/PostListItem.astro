@@ -2,7 +2,6 @@
 import { formatDate } from "../lib/dates";
 import { computeReadingTime } from "../lib/markdown";
 import { type getBlogPosts, getPostSlug } from "../lib/blog";
-import Stage from "./Stage.astro";
 import TagList from "./TagList.astro";
 
 interface Props {
@@ -19,22 +18,10 @@ const slug = getPostSlug(post.id);
 
 <li>
   <div class="post-meta">
-    <span class="meta-label">
-      <span class="visually-hidden">Planted </span>
-      <time datetime={post.data.pubDate.toISOString()}>
-        {formatDate(post.data.pubDate)}
-      </time>
-    </span>
-    {post.data.updatedDate && (
-      <span class="meta-label">
-        Tended{" "}
-        <time datetime={post.data.updatedDate.toISOString()}>
-          {formatDate(post.data.updatedDate)}
-        </time>
-      </span>
-    )}
+    <time class="meta-label" datetime={post.data.pubDate.toISOString()}>
+      {formatDate(post.data.pubDate)}
+    </time>{" "}
     {readingTime && <span class="meta-label">{readingTime}</span>}
-    <Stage stage={post.data.stage} />
   </div>
   <div class="post-content">
     <Heading class="post-heading">

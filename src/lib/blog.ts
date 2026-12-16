@@ -36,6 +36,13 @@ export function getFeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
   return posts.filter((post) => post.data.featured);
 }
 
+/**
+The posts `getFeaturedPosts` leaves out, keeping the order.
+*/
+export function getUnfeaturedPosts<T extends FeaturablePost>(posts: T[]): T[] {
+  return posts.filter((post) => !post.data.featured);
+}
+
 interface AdjacentPost {
   slug: string;
   title: string;

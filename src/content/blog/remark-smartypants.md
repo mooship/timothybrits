@@ -2,7 +2,6 @@
 title: "Sweat the Small Stuff: remark-smartypants"
 description: "How the remark-smartypants plugin turns straight quotes, double hyphens and three dots into proper typography at build time, with no extra effort."
 pubDate: 2026-03-25
-bed: software
 tags:
   - "software"
   - "web dev"

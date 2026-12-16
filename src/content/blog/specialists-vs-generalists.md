@@ -2,7 +2,6 @@
 title: "Depth Beats Width"
 description: "BMAD gives one person a simulated software team of AI agents. It is an impressive trick, but I still think deep specialists matter more."
 pubDate: 2026-05-07
-bed: software
 featured: true
 tags:
   - "software"
