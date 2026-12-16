@@ -37,6 +37,7 @@ describe("occasionOn", () => {
     ["2027-03-26", "birthday"],
     ["2027-04-27", "freedom-day"],
     ["2027-06-16", "youth-day"],
+    ["2027-09-01", "arbor-week"],
     ["2027-09-24", "heritage-day"],
     ["2026-12-16", "reconciliation-day"],
     ["2026-12-24", "christmas"],
@@ -53,6 +54,14 @@ describe("occasionOn", () => {
     for (const day of ["2026-12-24", "2026-12-25", "2026-12-26"]) {
       expect(occasionOn(new Date(`${day}T12:00:00Z`))).toBe("christmas");
     }
+  });
+
+  it("keeps Arbor Week from the 1st to the 7th of September", () => {
+    for (let date = 1; date <= 7; date++) {
+      const day = `2027-09-0${date}`;
+      expect(occasionOn(new Date(`${day}T12:00:00Z`))).toBe("arbor-week");
+    }
+    expect(occasionOn(pretoriaMidnight("2027-09-08"))).toBeUndefined();
   });
 
   it("ends each day at Pretoria's midnight", () => {

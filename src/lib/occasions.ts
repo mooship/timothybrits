@@ -4,6 +4,7 @@ export type Occasion =
   | "birthday"
   | "freedom-day"
   | "youth-day"
+  | "arbor-week"
   | "heritage-day"
   | "reconciliation-day"
   | "christmas";
@@ -14,6 +15,7 @@ export const OCCASION_LINES: Readonly<Record<Occasion, string>> = {
   birthday: "It's my birthday today.",
   "freedom-day": "Happy Freedom Day, South Africa.",
   "youth-day": "Youth Day: for the students of Soweto who stood up in 1976.",
+  "arbor-week": "It's Arbor Week. There's a new tree by the greenhouse.",
   "heritage-day": "Happy Heritage Day. The fire's lit for a braai.",
   "reconciliation-day": "Today is the Day of Reconciliation.",
   christmas: "Merry Christmas from a hot summer in Pretoria.",
@@ -37,11 +39,21 @@ export const LUNAR_NEW_YEAR: Readonly<Record<number, string>> = {
   2036: "01-28",
 };
 
-/** The fixed days, as month and day. Christmas runs from the 24th to the 26th. */
+/**
+The fixed days, as month and day. Arbor Week runs from the 1st to the 7th of
+September and Christmas from the 24th to the 26th of December.
+*/
 const FIXED: readonly [string, Occasion][] = [
   ["03-26", "birthday"],
   ["04-27", "freedom-day"],
   ["06-16", "youth-day"],
+  ["09-01", "arbor-week"],
+  ["09-02", "arbor-week"],
+  ["09-03", "arbor-week"],
+  ["09-04", "arbor-week"],
+  ["09-05", "arbor-week"],
+  ["09-06", "arbor-week"],
+  ["09-07", "arbor-week"],
   ["09-24", "heritage-day"],
   ["12-16", "reconciliation-day"],
   ["12-24", "christmas"],
