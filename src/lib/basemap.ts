@@ -42,12 +42,14 @@ export async function readTiles(
 
 /**
 One decoded feature: its kind (`major_road`), its finer kind (`primary`), its
-name and its lines, rings or points in the tile's grid.
+name, its road numbers (`N1;N4`) and its lines, rings or points in the tile's
+grid.
 */
 export interface GridFeature {
   kind: string;
   detail: string;
   name: string;
+  ref: string;
   extent: number;
   lines: GridPoint[][];
 }
@@ -74,6 +76,7 @@ export function decodeLayer(
       kind,
       detail: text(feature.properties.kind_detail),
       name: text(feature.properties.name),
+      ref: text(feature.properties.ref),
       extent: layer.extent,
       lines: feature
         .loadGeometry()

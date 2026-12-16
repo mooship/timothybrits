@@ -110,10 +110,15 @@ function recordDetails(feature: GeoJSONFeature): HTMLElement {
 
 /**
 Opens the live jacaranda map in `container`, in the site's colours, and
-resolves once its first frame has drawn.
+resolves once its first frame has drawn. Rejects when the container has no
+room to draw in, or the map has not drawn within 15 seconds, so the page can
+keep its drawing instead of a blank box.
 */
 export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
   await loadStyles();
+  if (!container.clientWidth || !container.clientHeight) {
+    throw new Error("The map has no room to draw in.");
+  }
   let palette = readPalette();
   const origin = window.location.origin;
   const map = new MapLibreMap({
@@ -167,7 +172,7 @@ export async function openMap(container: HTMLElement): Promise<MapLibreMap> {
     const timer = window.setTimeout(() => {
       map.remove();
       reject(new Error("The map took too long to load."));
-    }, 20_000);
+    }, 15_000);
     map.once("load", () => {
       window.clearTimeout(timer);
       resolve(map);

@@ -41,10 +41,7 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
         Each dot is one of {records.length} records{span && `, from ${span[0]} to ${span[1]}`}.
       </figcaption>
     </figure>
-    <p class="map-actions no-print" data-map-actions hidden>
-      <button class="app-button map-open" type="button" data-map-open>Open the live map</button>
-      <span class="map-status" role="status" data-map-status></span>
-    </p>
+    <p class="map-status no-print" role="status" data-map-status></p>
     <h3>Where the records come from</h3>
     <p>
       The records come from <a href={GBIF_SEARCH}>GBIF.org</a>, downloaded on {retrieved}:
@@ -64,36 +61,34 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
 </Layout>
 
 <script>
-  const actions = document.querySelector<HTMLElement>("[data-map-actions]");
-  const button = document.querySelector<HTMLButtonElement>("[data-map-open]");
-  const status = document.querySelector<HTMLElement>("[data-map-status]");
   const frame = document.querySelector<HTMLElement>("[data-map-frame]");
+  const status = document.querySelector<HTMLElement>("[data-map-status]");
 
-  if (actions && button && status && frame) {
-    actions.hidden = false;
-    button.addEventListener("click", async () => {
-      button.disabled = true;
-      status.textContent = "Loading the map…";
-      try {
-        const { openMap } = await import("../../scripts/jacaranda-map");
-        const live = document.createElement("div");
-        live.className = "map-live";
-        live.setAttribute("role", "region");
-        live.setAttribute("aria-label", "Live map of Pretoria's recorded jacarandas");
-        frame.append(live);
-        const map = await openMap(live);
-        frame.classList.add("is-live");
-        button.hidden = true;
-        status.textContent =
-          "The live map is open. Arrow keys pan it and the plus and minus keys zoom. The records are also in the GeoJSON download below.";
-        map.getCanvas().focus();
-      } catch {
-        frame.querySelector(".map-live")?.remove();
-        button.disabled = false;
-        status.textContent = "The live map didn't load. The drawing above shows the same records.";
-      }
-    });
+  /**
+  Loads the live map over the drawing and shows it once its first frame has
+  drawn, so the drawing stays until there is a map to see, and stays for good
+  if the map cannot load.
+  */
+  async function goLive(frame: HTMLElement, status: HTMLElement) {
+    const live = document.createElement("div");
+    live.className = "map-live";
+    live.setAttribute("role", "region");
+    live.setAttribute("aria-label", "Live map of Pretoria's recorded jacarandas");
+    frame.append(live);
+    try {
+      const { openMap } = await import("../../scripts/jacaranda-map");
+      await openMap(live);
+      frame.classList.add("is-live");
+      status.textContent =
+        "Tab to the map, then use the arrow keys to pan and the plus and minus keys to zoom.";
+    } catch {
+      live.remove();
+      status.textContent =
+        "The zoomable map didn't load, so this is a drawing of the same records.";
+    }
   }
+
+  if (frame && status) void goLive(frame, status);
 </script>
 
 <style>
@@ -107,38 +102,31 @@ const retrieved = formatDate(new Date(snapshot.retrieved));
     overflow: hidden;
   }
 
-  .map-live {
+  /* The script adds the live map, so it carries no scoping attribute and is
+  reached through the frame. MapLibre's own sheet sets it relative, and this
+  rule must win, or the map sits below the drawing at no height. */
+  .map-frame :global(.map-live) {
     position: absolute;
     inset: 0;
+    visibility: hidden;
+  }
+
+  .map-frame.is-live :global(.map-live) {
+    visibility: visible;
   }
 
   .map-frame.is-live :global(.sketch) {
     visibility: hidden;
   }
 
-  .map-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--s2) var(--s5);
-  }
+  @media print {
+    .map-frame.is-live :global(.sketch) {
+      visibility: visible;
+    }
 
-  .map-actions[hidden] {
-    display: none;
-  }
-
-  .map-open {
-    border: 0;
-    cursor: pointer;
-  }
-
-  .map-open[hidden] {
-    display: none;
-  }
-
-  .map-open:disabled {
-    cursor: progress;
-    opacity: 0.7;
+    .map-frame :global(.map-live) {
+      display: none;
+    }
   }
 
   .map-status {

@@ -36,6 +36,16 @@ describe("decodeLayer", () => {
     expect(decodeLayer(data, "earth", new Set(["nothing"]))).toEqual([]);
   });
 
+  it("keeps a road's reference number", async () => {
+    const tiles = await readTiles(openArchive(bytes), BASEMAP_BOUNDS, 11);
+    const refs = tiles
+      .filter(({ tile }) => tile.z === 11)
+      .flatMap(({ data }) => decodeLayer(data, "roads", new Set(["highway"])))
+      .map(({ ref }) => ref);
+    expect(refs).toContain("N1");
+    expect(refs).toContain("");
+  });
+
   it("gives nothing for a layer the tile lacks", async () => {
     const [tile] = await readTiles(openArchive(bytes), BASEMAP_BOUNDS, 0);
     expect(
