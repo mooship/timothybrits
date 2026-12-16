@@ -2,6 +2,7 @@
 title: "Hello, World"
 description: "Who I am, a software developer in Pretoria, what I work on, how I spend my time away from the keyboard, and what to expect from this blog."
 pubDate: 2026-03-22
+bed: life
 featured: true
 tags:
   - "personal"

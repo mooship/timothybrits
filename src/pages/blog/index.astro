@@ -4,12 +4,16 @@ import PostListItem from "../../components/PostListItem.astro";
 import Layout from "../../layouts/Layout.astro";
 import PageHead from "../../components/PageHead.astro";
 import { BLOG_DESCRIPTION, SITE_TITLE } from "../../lib/site";
-import { getBlogPosts, getFeaturedPosts, getUnfeaturedPosts } from "../../lib/blog";
+import { getBlogPosts, getFeaturedPosts, getPostSlug } from "../../lib/blog";
+import { getBeds, STAGES } from "../../lib/garden";
+import { formatDate } from "../../lib/dates";
+import { getNotes, getNoteTitle } from "../../lib/notes";
 
+const SEEDLING_COUNT = 3;
 const posts = await getBlogPosts();
 const featured = getFeaturedPosts(posts);
-const rest = getUnfeaturedPosts(posts);
-const hasFeatured = featured.length > 0;
+const beds = getBeds(posts);
+const seedlings = (await getNotes()).slice(0, SEEDLING_COUNT);
 ---
 
 <Layout
@@ -20,6 +24,18 @@ const hasFeatured = featured.length > 0;
 >
   <div class="page">
     <PageHead title="Writing" />
+    <p class="lede">
+      I keep my writing like a garden: posts grouped by topic, each marked by
+      how settled it is, and short notes that may grow into posts.
+    </p>
+    <dl class="stages" id="stages">
+      {STAGES.map((stage) => (
+        <div>
+          <dt class="meta-label">{stage.name}</dt>
+          <dd>{stage.meaning}</dd>
+        </div>
+      ))}
+    </dl>
     <div class="search-wrapper no-print" data-search>
       <div class="search-stand" data-search-stand hidden>
         <svg class="search-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
@@ -29,8 +45,8 @@ const hasFeatured = featured.length > 0;
         <input
           type="search"
           class="search-start"
-          aria-label="Search posts"
-          placeholder="Search posts"
+          aria-label="Search writing"
+          placeholder="Search writing"
           autocomplete="off"
         />
       </div>
@@ -38,29 +54,48 @@ const hasFeatured = featured.length > 0;
     <a href="/blog/tags" class="tags-link">
       Browse by tag
     </a>
-    {hasFeatured && (
-      <>
+    {featured.length > 0 && (
+      <nav class="start" aria-labelledby="h-start">
         <h2 id="h-start">Start here</h2>
-        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
-        <ul class="wide post-list" role="list" aria-labelledby="h-start">
+        <ol>
           {featured.map((post) => (
-            <PostListItem post={post} />
+            <li>
+              <a href={`/blog/${getPostSlug(post.id)}`}>{post.data.title}</a>
+            </li>
           ))}
-        </ul>
-      </>
+        </ol>
+      </nav>
     )}
-    {rest.length > 0 && (
-      <>
-        <h2 id="h-all">{hasFeatured ? "More posts" : "All posts"}</h2>
+    {beds.map((bed) => (
+      <section aria-labelledby={`h-${bed.slug}`}>
+        <h2 id={`h-${bed.slug}`}>{bed.name}</h2>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
-        <ul class="wide post-list" role="list" aria-labelledby="h-all">
-          {rest.map((post) => (
+        <ul class="wide post-list" role="list">
+          {bed.posts.map((post) => (
             <PostListItem post={post} />
           ))}
         </ul>
-      </>
-    )}
+      </section>
+    ))}
     {posts.length === 0 && <p class="empty">No posts yet.</p>}
+    {seedlings.length > 0 && (
+      <section aria-labelledby="h-seedlings">
+        <h2 id="h-seedlings">Seedlings</h2>
+        <p class="seedlings-lede">The newest of my notes.</p>
+        {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
+        <ul class="seedlings" role="list">
+          {seedlings.map((note) => (
+            <li>
+              <time class="meta-label" datetime={note.data.pubDate.toISOString()}>
+                {formatDate(note.data.pubDate)}
+              </time>
+              <a href={`/notes/${getPostSlug(note.id)}`}>{getNoteTitle(note)}</a>
+            </li>
+          ))}
+        </ul>
+        <a href="/notes" class="all-notes">All notes</a>
+      </section>
+    )}
     <BackLink />
   </div>
 </Layout>
@@ -70,6 +105,74 @@ const hasFeatured = featured.length > 0;
 </script>
 
 <style>
+  .lede {
+    margin: 0 0 var(--s4) 0;
+    color: var(--ink-soft);
+  }
+
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s6);
+    margin: 0 0 var(--s8) 0;
+  }
+
+  .stages div {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+  }
+
+  .stages dt {
+    display: inline;
+  }
+
+  .stages dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .start ol {
+    margin: 0 0 var(--s4) 0;
+    padding-left: var(--s6);
+  }
+
+  .start li {
+    margin-bottom: var(--s1);
+  }
+
+  .start a,
+  .seedlings a,
+  .all-notes {
+    display: inline-block;
+    padding-block: var(--s2);
+  }
+
+  .seedlings-lede {
+    margin: 0 0 var(--s3) 0;
+    color: var(--ink-soft);
+  }
+
+  .seedlings {
+    margin: 0 0 var(--s2) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .seedlings li {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    column-gap: var(--s6);
+    align-items: baseline;
+    border-top: 1px solid var(--rule);
+  }
+
+  @media (max-width: 560px) {
+    .seedlings li {
+      grid-template-columns: 1fr;
+      padding-top: var(--s3);
+    }
+  }
 
 
   /*

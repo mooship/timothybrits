@@ -399,13 +399,33 @@ test.describe("layout", () => {
     await expect(page.locator(".sheet-strip .coordinates")).toBeVisible();
   });
 
-  test("the blog index lists a featured post once", async ({ page }) => {
+  test("Writing is a garden: every post once, in its bed, with its stage", async ({
+    page,
+  }) => {
     await page.goto("/blog");
     const hrefs = await page
       .locator(".post-title")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
     expect(new Set(hrefs).size).toBe(hrefs.length);
-    await expect(page.locator("#h-all")).toHaveText("More posts");
+    await expect(page.locator("main section > h2")).toHaveText([
+      "Software and maps",
+      "Life",
+      "Games, film and sport",
+      "Space and climate",
+      "Seedlings",
+    ]);
+    const geolint = page.locator("li", {
+      has: page.locator('a.post-title[href="/blog/geolint"]'),
+    });
+    await expect(geolint.locator(".stage")).toHaveText("Evergreen");
+    await expect(page.locator("#stages dt")).toHaveText([
+      "Seedling",
+      "Budding",
+      "Evergreen",
+    ]);
+    await expect(
+      page.locator(".seedlings").getByRole("link").first()
+    ).toHaveAttribute("href", /^\/notes\//);
   });
 
   test("the post page shows reading progress as the page scrolls", async ({
@@ -1512,7 +1532,7 @@ test.describe("search", () => {
     expect(requests.filter((url) => url.includes("/pagefind/"))).toEqual([]);
     await expect(page.locator("pagefind-searchbox")).toHaveCount(0);
 
-    const stand = page.getByRole("searchbox", { name: "Search posts" });
+    const stand = page.getByRole("searchbox", { name: "Search writing" });
     await stand.focus();
     await page.keyboard.type("sum");
     const input = page.locator("input.pf-searchbox-input");
@@ -1543,7 +1563,7 @@ test.describe("search", () => {
       const context = await browser.newContext({ colorScheme });
       const page = await context.newPage();
       await page.goto("/blog");
-      await page.getByRole("searchbox", { name: "Search posts" }).click();
+      await page.getByRole("searchbox", { name: "Search writing" }).click();
       await page.locator("input.pf-searchbox-input").fill("summer");
       await expect(
         page.locator(".pf-searchbox-dropdown mark").first()

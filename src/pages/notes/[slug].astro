@@ -44,7 +44,7 @@ const date = formatDate(note.data.pubDate);
         <time datetime={note.data.pubDate.toISOString()}>{date}</time>
       </p>
     )}
-    <article class="note-body">
+    <article class="note-body" data-pagefind-body>
       <Content />
     </article>
     <div class="note-footer">

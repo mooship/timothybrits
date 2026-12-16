@@ -1,0 +1,55 @@
+---
+import { STAGES, type Stage } from "../lib/garden";
+
+/**
+A piece of writing's growth stage: a small drawing and the stage's name,
+linked to the key on /blog that says what each stage means.
+*/
+interface Props {
+  stage: Stage;
+}
+
+const { stage } = Astro.props;
+const name = STAGES.find((entry) => entry.slug === stage)?.name;
+---
+
+<a class="stage meta-label" href="/blog#stages">
+  <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+    {stage === "seedling" && (
+      <path d="M6 11V6M6 6C6 3.5 4.5 2.5 2 2.5C2 5 3.5 6 6 6ZM6 7.5C6 5.5 7.5 4.5 10 4.5C10 6.5 8.5 7.5 6 7.5Z" />
+    )}
+    {stage === "budding" && (
+      <path d="M6 11V7M6 7C4 7 3.5 5 6 1.5C8.5 5 8 7 6 7ZM6 9.5C5 8.5 3.5 8.5 2.5 9M6 9.5C7 8.5 8.5 8.5 9.5 9" />
+    )}
+    {stage === "evergreen" && (
+      <path d="M6 1L2.5 6H4.5L1.5 9.5H10.5L7.5 6H9.5ZM6 9.5V11.5" />
+    )}
+  </svg>
+  {name}
+</a>
+
+<style>
+  .stage {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--s1);
+    padding-block: var(--s2);
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .stage:hover {
+    color: var(--link);
+  }
+
+  svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+</style>

@@ -2,6 +2,7 @@
 title: "Blade Runner 2099"
 description: "Prime Video's Blade Runner 2099, set fifty years after 2049, with Michelle Yeoh and Hunter Schafer. I enjoyed it a lot."
 pubDate: 2026-12-07
+bed: games
 tags:
   - "tv"
   - "sci-fi"
