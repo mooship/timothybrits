@@ -442,6 +442,15 @@ test.describe("home page", () => {
     );
   });
 
+  test("a post offers a reply by email with its title as the subject", async ({
+    page,
+  }) => {
+    await page.goto("/blog/cabo-verde-spain");
+    await expect(
+      page.getByRole("link", { name: "Reply by email" })
+    ).toHaveAttribute("href", /^mailto:[^?]+\?subject=Re%3A%20Cabo%20Verde/);
+  });
+
   test("every badge is a link to a page that exists", async ({ page }) => {
     await page.goto("/");
     const badges = page.locator(".badges li");

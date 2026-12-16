@@ -2,6 +2,7 @@
 import { render } from "astro:content";
 import TagList from "../../components/TagList.astro";
 import BackLink from "../../components/BackLink.astro";
+import ReplyByEmail from "../../components/ReplyByEmail.astro";
 import Layout from "../../layouts/Layout.astro";
 import { SITE_TITLE } from "../../lib/site";
 import { formatDate } from "../../lib/dates";
@@ -88,6 +89,7 @@ const tocHeadings = getTocHeadings(headings);
       </article>
     </div>
     <div class="post-footer wide">
+      <ReplyByEmail title={post.data.title} />
       <button
         class="share-btn no-print"
         type="button"
@@ -319,6 +321,11 @@ the viewport as the reader scrolls.
   }
 
   .post-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4);
     margin-top: var(--s12);
   }
 
