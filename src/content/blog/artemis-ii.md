@@ -2,6 +2,7 @@
 title: "To the Moon"
 description: "Artemis II sent a crew around the Moon for the first time since Apollo, and for someone raised on rovers and probes it feels real and close."
 pubDate: 2026-04-06
+bed: space
 updatedDate: 2026-12-08
 tags:
   - "space"

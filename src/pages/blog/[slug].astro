@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import TagList from "../../components/TagList.astro";
 import BackLink from "../../components/BackLink.astro";
 import ReplyByEmail from "../../components/ReplyByEmail.astro";
+import Stage from "../../components/Stage.astro";
 import Layout from "../../layouts/Layout.astro";
 import { SITE_TITLE } from "../../lib/site";
 import { formatDate } from "../../lib/dates";
@@ -55,20 +56,21 @@ const tocHeadings = getTocHeadings(headings);
       <h1 class="post-title">{post.data.title}</h1>
       <aside class="post-rail" aria-label="Article details">
         <p class="meta-label">
+          Planted{" "}
           <time datetime={post.data.pubDate.toISOString()}>
-            <span class="visually-hidden">Published: </span>
             {formatDate(post.data.pubDate)}
           </time>
           {readingTime && <span class="read-time">{readingTime}</span>}
         </p>
         {post.data.updatedDate && (
-          <time
-            class="meta-label updated"
-            datetime={post.data.updatedDate.toISOString()}
-          >
-            Updated: {formatDate(post.data.updatedDate)}
-          </time>
+          <p class="meta-label updated">
+            Tended{" "}
+            <time datetime={post.data.updatedDate.toISOString()}>
+              {formatDate(post.data.updatedDate)}
+            </time>
+          </p>
         )}
+        <Stage stage={post.data.stage} />
         <TagList tags={post.data.tags} />
         {tocHeadings.length > 0 && (
           <details class="toc no-print" open>

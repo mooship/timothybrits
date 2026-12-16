@@ -2,6 +2,7 @@
 title: "Hopping on a Call"
 description: "Why I would rather write it down than hop on a call, and how GitLab and the Linux kernel both run on the written word instead of meetings."
 pubDate: 2026-04-10
+bed: software
 featured: true
 tags:
   - "work"
