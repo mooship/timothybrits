@@ -10,10 +10,9 @@ import { LANDMARK_ICONS, LANDMARKS, PLACES } from "../lib/landmarks";
 import { DEPTHS, LEVELS } from "../lib/terrain";
 
 /**
-The island on the home page: a contour map drawn from the same height field
-as the 3D model. Each place with a plate is one page of the site; the other
+The island on the home page: a contour map drawn from a height field. Each place with a plate is one page of the site; the other
 landmarks are drawings only. The map and the list under it work without
-scripts. With scripts, a button raises the island in 3D.
+scripts.
 
 The list is folded into a "Browse as a list" disclosure, a native
 <details>, so it works by keyboard, screen reader and without scripts. It
@@ -269,9 +268,6 @@ const places = PLACES.map((place) => {
         <span class="meta-label">Sheet 1 · The island</span>
         <span>A map of this site. Each named place is a page: pick one to go there.</span>
       </p>
-      <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
-        Raise the island
-      </button>
     </div>
   </div>
 
@@ -290,10 +286,6 @@ const places = PLACES.map((place) => {
     </ol>
   </details>
 </section>
-
-<script>
-  import "../scripts/island";
-</script>
 
 <style>
   .island {
@@ -331,11 +323,6 @@ const places = PLACES.map((place) => {
     .island-plate {
       padding: 2px;
     }
-
-    /* Raised, a phone's canvas is taller than the map, so the plates have room above the island. */
-    .island-stage[data-raised] {
-      aspect-ratio: 800 / 700;
-    }
   }
 
   .island-stage {
@@ -354,18 +341,6 @@ const places = PLACES.map((place) => {
     display: block;
     width: 100%;
     height: 100%;
-  }
-
-  .island-stage :global(.island-canvas) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    cursor: grab;
-  }
-
-  .island-stage[data-raised] .island-map {
-    visibility: hidden;
   }
 
   .sea {
@@ -598,14 +573,6 @@ const places = PLACES.map((place) => {
     font-size: 0;
   }
 
-  /*
-  .app-button sets display, which would beat the hidden attribute. Keeping the
-  space means showing the button with scripts on moves nothing below it.
-  */
-  .island-raise[hidden] {
-    visibility: hidden;
-  }
-
   .plate {
     position: absolute;
     display: flex;
@@ -637,82 +604,6 @@ const places = PLACES.map((place) => {
 
   [data-side="left"] .plate {
     transform: translate(calc(-100% - var(--clear)), -50%);
-  }
-
-  /*
-  Raised, each plate stands on a stalk with a dot on its landmark's roof.
-  island-3d.ts sets the stalk's length (--stalk), slides the plate sideways to
-  keep it inside the canvas (--shift), hangs it below the landmark where there
-  is no room above (data-below). A plate whose landmark is behind a hill
-  (data-behind) keeps its full contrast and shows it with a dashed stalk and a
-  hollow dot instead.
-  */
-  @property --stalk {
-    syntax: "<length>";
-    inherits: true;
-    initial-value: 12px;
-  }
-
-  .island-stage[data-raised] .island-labels li {
-    --stalk: 12px;
-    --shift: 0px;
-    transition: --stalk 0.25s ease;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .island-stage[data-raised] .island-labels li {
-      transition: none;
-    }
-  }
-
-  .island-stage[data-raised] .island-labels li::before,
-  .island-stage[data-raised] .island-labels li::after {
-    content: "";
-    position: absolute;
-    background: var(--pin);
-  }
-
-  .island-stage[data-raised] .island-labels li::before {
-    left: -0.5px;
-    bottom: 0;
-    width: 1px;
-    height: var(--stalk);
-  }
-
-  .island-stage[data-raised] .island-labels li[data-below]::before {
-    top: 0;
-    bottom: auto;
-  }
-
-  .island-stage[data-raised] .island-labels li::after {
-    left: -2.5px;
-    top: -2.5px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-  }
-
-  .island-stage[data-raised] .island-labels [data-side] .plate {
-    transform: translate(
-      calc(-50% + var(--shift)),
-      calc(-100% - var(--stalk))
-    );
-  }
-
-  .island-stage[data-raised] .island-labels li[data-below] .plate {
-    transform: translate(calc(-50% + var(--shift)), var(--stalk));
-  }
-
-  .island-stage[data-raised] .island-labels li[data-behind]::before {
-    box-sizing: border-box;
-    background: none;
-    border-left: 1px dashed var(--pin);
-  }
-
-  .island-stage[data-raised] .island-labels li[data-behind]::after {
-    box-sizing: border-box;
-    background: var(--paper);
-    border: 1px solid var(--pin);
   }
 
   .plate-short,
@@ -760,11 +651,6 @@ const places = PLACES.map((place) => {
   }
 
   .island-legend {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s3) var(--s6);
     padding: var(--s3) var(--s2) var(--s1);
   }
 

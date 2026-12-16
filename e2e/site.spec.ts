@@ -1,12 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { FIELD_NOTES } from "../src/lib/field-notes";
-import { KONAMI } from "../src/lib/key-sequence";
 import { PLACES, plateName } from "../src/lib/landmarks";
 import { BELLA_LINE } from "../src/lib/missing-page";
 import { OCCASION_LINES, type Occasion } from "../src/lib/occasions";
 import { petal } from "../src/lib/petals";
-import { requireWebgl } from "./helpers";
 
 const PAGES = [
   "/",
@@ -30,56 +28,6 @@ const PAGES = [
   "/palestine",
   "/this-page-does-not-exist",
 ];
-
-interface Box {
-  left: number;
-  right: number;
-  top: number;
-  bottom: number;
-}
-
-/**
-Measures the raised island's labels once two samples in a row agree, because
-the scene places them from the camera and a sample taken mid-move is not the
-settled layout.
-*/
-async function settledLabelBoxes(
-  stage: Locator,
-  { visibleOnly }: { visibleOnly: boolean }
-): Promise<Box[]> {
-  const measure = () =>
-    stage.locator(".island-labels .plate").evaluateAll(
-      (plates, onlyVisible) => ({
-        total: plates.length,
-        boxes: plates
-          .filter((plate) => !onlyVisible || plate.checkVisibility())
-          .map((plate) => {
-            const { left, right, top, bottom } = plate.getBoundingClientRect();
-            return { left, right, top, bottom };
-          }),
-      }),
-      visibleOnly
-    );
-  let previous = "";
-  let settled: Box[] = [];
-  await expect
-    .poll(
-      async () => {
-        const { total, boxes } = await measure();
-        settled = boxes;
-        const key = JSON.stringify(boxes);
-        const steady = total > 0 && key === previous;
-        previous = key;
-        return steady;
-      },
-      { timeout: 20_000, intervals: [100, 200, 300] }
-    )
-    .toBe(true);
-  return settled;
-}
-
-/** A press that starts WebGL blocks the page while software rendering warms up. */
-const RENDER = { timeout: 30_000 };
 
 const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -439,14 +387,14 @@ test.describe("home page", () => {
     ).toHaveAttribute("width", "1280");
   });
 
-  test("the email button opens a mail to the contact address", async ({
+  test("the hero offers the shelf and the work page, not a badge row", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
-      "href",
-      /^mailto:/
-    );
+    await expect(
+      page.getByRole("link", { name: "Work and CV" })
+    ).toHaveAttribute("href", "/work");
+    await expect(page.locator(".badges")).toHaveCount(0);
   });
 
   test("a post offers a reply by email with its title as the subject", async ({
@@ -475,8 +423,10 @@ test.describe("home page", () => {
     );
   });
 
-  test("every badge is a link to a page that exists", async ({ page }) => {
-    await page.goto("/");
+  test("every badge on the links page leads to a page that exists", async ({
+    page,
+  }) => {
+    await page.goto("/links");
     const badges = page.locator(".badges li");
     const links = page.locator(".badges li > a.badge");
     await expect(links).toHaveCount(await badges.count());
@@ -687,25 +637,20 @@ test.describe("without JavaScript", () => {
     await expect(
       page.getByRole("link", { name: "Browse the shelf" })
     ).toHaveAttribute("href", "/shelf");
-    await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
-      "href",
-      "/work#contact"
-    );
+    await expect(
+      page.getByRole("link", { name: "Work and CV" })
+    ).toHaveAttribute("href", "/work");
     await expect(
       page.getByRole("link", { name: "Email", exact: true })
     ).toBeVisible();
     await expect(
       page.getByRole("link", { name: "hear from you" })
     ).toBeVisible();
-    await expect(page.locator("[data-sound]")).toBeHidden();
   });
 
-  test("the observatory shows its sketch of three orbits and no button", async ({
-    page,
-  }) => {
+  test("the shelf shows its sketch of three orbits", async ({ page }) => {
     await page.goto("/shelf");
     await expect(page.locator(".three-body-sketch")).toBeVisible();
-    await expect(page.locator("[data-three-body-toggle]")).toBeHidden();
   });
 });
 
@@ -727,13 +672,6 @@ test.describe("easter eggs", () => {
       ).toBe(`${petal(index, count).left}vw`);
     }
   };
-
-  test("keystrokes in the search field are left alone", async ({ page }) => {
-    await page.goto("/blog");
-    await page.locator("input").first().click();
-    await page.keyboard.type("rosebud");
-    await expect(page.locator("[data-simoleons]")).toHaveCount(0);
-  });
 
   test("petals fall in season only, and not with reduced motion", async ({
     browser,
@@ -762,8 +700,8 @@ test.describe("easter eggs", () => {
       ["2026-10-20T10:00:00", "reduce"],
     ] as const) {
       const { context, page, petals } = await visit(iso, reducedMotion);
-      // The script ends with the sound toggle, so once that is wired up the petals decision is made.
-      await expect(page.locator("[data-sound]")).toBeVisible();
+      // The script fills the field note last, so once it is filled the petals decision is made.
+      await expect(page.locator(".field-note.ready")).toBeAttached();
       await expect(petals, `${iso} ${reducedMotion}`).toHaveCount(0);
       await context.close();
     }
@@ -877,7 +815,7 @@ test.describe("easter eggs", () => {
       const page = await context.newPage();
       await page.clock.setFixedTime(new Date(iso));
       await page.goto("/");
-      await expect(page.locator("[data-sound]")).toBeVisible();
+      await expect(page.locator(".field-note.ready")).toBeAttached();
       const html = page.locator("html");
       if (expected) {
         await expect(html, iso).toHaveAttribute("data-occasion", expected);
@@ -922,146 +860,6 @@ test.describe("easter eggs", () => {
       }
       await context.close();
     }
-  });
-
-  test("cheat words add Simoleons to a balance", async ({ page }) => {
-    await page.goto("/now");
-    await page.keyboard.type("rosebud");
-    const balance = page.locator("[data-simoleons]");
-    await expect(balance).toHaveText("§1,000");
-    await page.keyboard.type("motherlode");
-    await expect(balance).toHaveText("§51,000");
-  });
-
-  test("sound starts off, and the toggle is remembered", async ({ page }) => {
-    await page.goto("/");
-    const toggle = page.locator("[data-sound]");
-    await expect(toggle).toHaveAccessibleName("Sound off");
-    await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    await toggle.click();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await expect(toggle).toHaveAccessibleName("Sound on");
-    await page.reload();
-    await expect(toggle).toHaveAttribute("aria-pressed", "true");
-    const box = await toggle.boundingBox();
-    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-  });
-
-  test("a label click plays a soft note from the scale, only with sound on", async ({
-    page,
-  }) => {
-    const spy = () => {
-      const w = window as unknown as {
-        __made: number;
-        __freqs: number[];
-        AudioContext: typeof AudioContext;
-      };
-      w.__made = 0;
-      w.__freqs = [];
-      const Real = w.AudioContext;
-      w.AudioContext = class extends Real {
-        constructor() {
-          super();
-          w.__made++;
-          const make = this.createOscillator.bind(this);
-          this.createOscillator = () => {
-            const osc = make();
-            w.__freqs.push(-1);
-            const at = w.__freqs.length - 1;
-            let value = 0;
-            Object.defineProperty(osc.frequency, "value", {
-              get: () => value,
-              set: (v: number) => {
-                value = v;
-                w.__freqs[at] = v;
-              },
-            });
-            return osc;
-          };
-        }
-      };
-    };
-    const probe = () =>
-      page.evaluate(() => {
-        const w = window as unknown as { __made: number; __freqs: number[] };
-        return { made: w.__made, freqs: w.__freqs };
-      });
-    const pressFirstLabel = async () => {
-      await page.goto("/");
-      await page.locator("[data-sound]").waitFor();
-      await page.evaluate(() =>
-        document.addEventListener("click", (e) => e.preventDefault())
-      );
-      await page.locator(".island-labels li:first-child a").click();
-    };
-
-    await page.addInitScript(() => localStorage.setItem("sound", "on"));
-    await page.addInitScript(spy);
-    await pressFirstLabel();
-    const on = await probe();
-    expect(on.made).toBe(1);
-    expect(on.freqs).toHaveLength(2);
-    expect(on.freqs[0]).toBeCloseTo(293.66);
-    expect(on.freqs[1]).toBeCloseTo(587.32);
-  });
-
-  test("a label click makes no sound and no audio context when sound is off", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      const w = window as unknown as { __made: number };
-      w.__made = 0;
-      const Real = window.AudioContext;
-      window.AudioContext = class extends Real {
-        constructor() {
-          super();
-          w.__made++;
-        }
-      };
-    });
-    await page.goto("/");
-    await page.locator("[data-sound]").waitFor();
-    await page.evaluate(() =>
-      document.addEventListener("click", (e) => e.preventDefault())
-    );
-    await page.locator(".island-labels li:first-child a").click();
-    expect(
-      await page.evaluate(
-        () => (window as unknown as { __made: number }).__made
-      )
-    ).toBe(0);
-  });
-
-  test("the observatory loads its three suns on a press and removes them on the next", async ({
-    page,
-  }) => {
-    await page.goto("/shelf");
-    await requireWebgl(page);
-    const stage = page.locator("[data-three-body-stage]");
-    const before = await stage.boundingBox();
-    await expect(stage.locator("canvas")).toHaveCount(0);
-
-    await page.getByRole("button", { name: "Watch three suns" }).click(RENDER);
-    const stop = page.getByRole("button", { name: "Stop the suns" });
-    await expect(stop).toBeVisible();
-    await expect(stop).toBeFocused();
-    await expect(stage.locator("canvas")).toHaveCount(1);
-    await expect(stage.locator("canvas")).toHaveAttribute(
-      "aria-hidden",
-      "true"
-    );
-    await expect(page.locator(".three-body-sketch")).toBeHidden();
-    const after = await stage.boundingBox();
-    expect(after?.width).toBe(before?.width);
-    expect(after?.height).toBe(before?.height);
-    expect(await scan(page)).toEqual([]);
-
-    await stop.click(RENDER);
-    await expect(stage.locator("canvas")).toHaveCount(0);
-    await expect(page.locator(".three-body-sketch")).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Watch three suns" })
-    ).toBeFocused();
   });
 
   test("a marker hovers over the island's house", async ({ page }) => {
@@ -1112,41 +910,6 @@ test.describe("easter eggs", () => {
     await context.close();
   });
 
-  test("the Konami code opens a star map whose planets link to the island's pages", async ({
-    page,
-  }) => {
-    await page.goto("/now");
-    const back = page.locator("main a").first();
-    await back.focus();
-    const enter = async () => {
-      for (const key of KONAMI) {
-        await page.keyboard.press(
-          key.replace(/^arrow(\w)/, (_, c: string) => `Arrow${c.toUpperCase()}`)
-        );
-      }
-    };
-    await enter();
-    const map = page.getByRole("dialog", { name: "Star map" });
-    await expect(map).toBeVisible();
-    await expect(map.getByRole("button", { name: "Close" })).toBeFocused();
-    const links = map
-      .getByRole("navigation", { name: "Planets" })
-      .getByRole("link");
-    await expect(links).toHaveCount(PLACES.length);
-    expect(await scan(page)).toEqual([]);
-    await page.keyboard.press("Escape");
-    await expect(map).toHaveCount(0);
-    await expect(back).toBeFocused();
-    await enter();
-    await map.getByRole("heading", { name: "Star map" }).click();
-    await expect(map).toBeVisible();
-    await page.mouse.click(2, 2);
-    await expect(map).toHaveCount(0);
-    await enter();
-    await map.getByRole("link", { name: "Writing", exact: true }).click();
-    await expect(page).toHaveURL(/\/blog$/);
-  });
-
   test("now and then the 404 page says Bella Goth isn't here either", async ({
     page,
   }) => {
@@ -1157,39 +920,6 @@ test.describe("easter eggs", () => {
     await expect(page.locator('[data-role="404-message"]')).toHaveText(
       BELLA_LINE
     );
-  });
-
-  test("typing 2004 raises the island with bloom on, and back", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await requireWebgl(page);
-    const stage = page.locator("[data-island-stage]");
-    await page.keyboard.type("2004");
-    await expect(stage).toHaveAttribute("data-raised", RENDER);
-    await expect(stage).toHaveAttribute("data-era", "2004", RENDER);
-    await expect(page.locator(".egg-toast")).toContainText(
-      "Bloom: maximum",
-      RENDER
-    );
-    await page.keyboard.type("2004");
-    await expect(stage).not.toHaveAttribute("data-era", RENDER);
-  });
-
-  test("typing 2004 still raises the island when the bloom code cannot load", async ({
-    page,
-  }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (error) => errors.push(error.message));
-    await page.route(/UnrealBloomPass.*\.js/, (route) => route.abort());
-    await page.goto("/");
-    await requireWebgl(page);
-    const stage = page.locator("[data-island-stage]");
-    await page.keyboard.type("2004");
-    await expect(stage).toHaveAttribute("data-raised", RENDER);
-    await expect(stage).toHaveAttribute("data-era", "2004", RENDER);
-    await expect(page.locator("[data-island-stage] canvas")).toBeVisible();
-    expect(errors).toEqual([]);
   });
 
   test("a printed page ends with the sheet title block", async ({ page }) => {
@@ -1297,104 +1027,6 @@ test.describe("the island", () => {
       await expect(plate).toHaveCSS("opacity", "1");
       await expect(plate).toHaveCSS("border-top-style", "solid");
     }
-  });
-
-  test("raising the island keeps focus on its button", async ({ page }) => {
-    await page.goto("/");
-    await requireWebgl(page);
-    await page.getByRole("button", { name: "Raise the island" }).click(RENDER);
-    const flatten = page.getByRole("button", { name: "Flatten it" });
-    await expect(flatten).toBeFocused(RENDER);
-    await expect(page.locator("[data-island-stage]")).toHaveAttribute(
-      "data-raised"
-    );
-    await flatten.click(RENDER);
-    await expect(
-      page.getByRole("button", { name: "Raise the island" })
-    ).toBeFocused(RENDER);
-  });
-
-  for (const width of [1440, 1280, 820, 390]) {
-    test(`raised at ${width}px, the labels keep a visible gap and stay links`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto("/");
-      await requireWebgl(page);
-      await page
-        .getByRole("button", { name: "Raise the island" })
-        .click(RENDER);
-      const stage = page.locator("[data-island-stage]");
-      await expect(stage).toHaveAttribute("data-raised", RENDER);
-      const boxes = await settledLabelBoxes(stage, { visibleOnly: false });
-      expect(boxes).toHaveLength(PLACES.length);
-      const GAP = 6;
-      for (let a = 0; a < boxes.length; a++) {
-        for (let b = a + 1; b < boxes.length; b++) {
-          const one = boxes[a] as (typeof boxes)[number];
-          const two = boxes[b] as (typeof boxes)[number];
-          const apart =
-            one.right + GAP <= two.left ||
-            two.right + GAP <= one.left ||
-            one.bottom + GAP <= two.top ||
-            two.bottom + GAP <= one.top;
-          expect(apart, `plates ${a} and ${b} are closer than ${GAP}px`).toBe(
-            true
-          );
-        }
-      }
-      await expect(stage.getByRole("link", { name: /Shelf/ })).toBeVisible();
-    });
-  }
-
-  for (const width of [320, 390, 430]) {
-    test(`raised at ${width}px, every label stays inside the canvas`, async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto("/");
-      await requireWebgl(page);
-      await page
-        .getByRole("button", { name: "Raise the island" })
-        .click(RENDER);
-      const stage = page.locator("[data-island-stage]");
-      await expect(stage).toHaveAttribute("data-raised", RENDER);
-      const frame = await stage.locator("canvas").boundingBox();
-      if (!frame) throw new Error("The raised island has no canvas");
-      const boxes = await settledLabelBoxes(stage, { visibleOnly: true });
-      for (const box of boxes) {
-        expect(box.left).toBeGreaterThanOrEqual(frame.x - 0.5);
-        expect(box.right).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
-        expect(box.top).toBeGreaterThanOrEqual(frame.y - 0.5);
-        expect(box.bottom).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
-      }
-    });
-  }
-
-  test("without a WebGL context the button explains and hands focus on", async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
-        value(this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-          return type === "webgl2"
-            ? null
-            : Reflect.apply(original, this, [type, ...rest]);
-        },
-      });
-    });
-    await page.goto("/");
-    const raise = page.getByRole("button", { name: "Raise the island" });
-    await raise.focus();
-    await page.keyboard.press("Enter");
-    await expect(raise).toBeHidden();
-    await expect(page.locator("#h-island")).toBeFocused();
-    await expect(page.locator("[data-copy-status]")).toContainText(
-      "can't draw the island in 3D"
-    );
   });
 });
 

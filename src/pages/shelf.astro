@@ -46,10 +46,6 @@ const SECTIONS: readonly { href: string; name: string; about: string; icon: Land
   </div>
 </Layout>
 
-<script>
-  import "../scripts/three-body";
-</script>
-
 <style>
   /* One ruled row per section, like the rows of a field book: the rows share their rules, so no borders double up. */
   .shelf-map ul {
@@ -123,11 +119,6 @@ const SECTIONS: readonly { href: string; name: string; about: string; icon: Land
     transform: translateX(3px);
   }
 
-  /* .app-button sets display, which would otherwise beat the hidden attribute without scripts. */
-  :global(.three-body [data-three-body-toggle][hidden]) {
-    display: none;
-  }
-
   :global(.three-body) {
     margin: 0 0 var(--s8) 0;
   }
@@ -136,9 +127,7 @@ const SECTIONS: readonly { href: string; name: string; about: string; icon: Land
     margin: 0 0 var(--s3) 0;
   }
 
-  /* The box is the canvas's size before anything loads, so starting the suns moves nothing. */
   :global(.three-body-stage) {
-    position: relative;
     aspect-ratio: 16 / 10;
     border: 1px solid var(--hairline);
     background: var(--paper);
@@ -151,10 +140,6 @@ const SECTIONS: readonly { href: string; name: string; about: string; icon: Land
     height: 100%;
   }
 
-  :global(.three-body-stage[data-running]) :global(.three-body-sketch) {
-    visibility: hidden;
-  }
-
   :global(.three-body-sketch .orbits) {
     fill: none;
     stroke: var(--star-rim);
@@ -164,12 +149,5 @@ const SECTIONS: readonly { href: string; name: string; about: string; icon: Land
 
   :global(.three-body-sketch .suns) {
     fill: var(--star-core);
-  }
-
-  :global(.three-body-canvas) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
   }
 </style>

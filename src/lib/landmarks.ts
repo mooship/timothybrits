@@ -1,5 +1,3 @@
-import type { Point } from "./geometry";
-
 export type LandmarkIcon =
   | "lighthouse"
   | "library"
@@ -34,7 +32,7 @@ interface PlaceData extends SpotData {
   side: LabelSide;
 }
 
-/** A landmark on the island: drawn on the map and built in 3D, with or without a plate. */
+/** A landmark on the island: drawn on the map, with or without a plate. */
 export interface Landmark extends SpotData {
   id: LandmarkId;
 }
@@ -210,14 +208,6 @@ function isPlace(landmark: Landmark | Place): landmark is Place {
 
 /** The landmarks with a name plate, one for each page the island opens, in drawn order. */
 export const PLACES: readonly Place[] = LANDMARKS.filter(isPlace);
-
-/** Where each of the given landmarks stands. */
-export function landmarkPoints(ids: readonly LandmarkId[]): Point[] {
-  return LANDMARKS.filter(({ id }) => ids.includes(id)).map(({ x, y }) => [
-    x,
-    y,
-  ]);
-}
 
 /**
 What a plate's link is called on a wide map: the place and what it opens, such

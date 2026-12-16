@@ -113,15 +113,4 @@ describe("the terraces and their colours", () => {
     }
     expect(island).not.toContain(`.band-${LEVELS.length + 1} {`);
   });
-
-  it("numbers the raised terrain tints without a gap, in both schemes", () => {
-    const tints = count(day, "--terrain");
-    expect(tints).toBeGreaterThan(1);
-    expect(tints).toBeLessThanOrEqual(LEVELS.length);
-    expect(count(night, "--terrain")).toBe(tints);
-    for (let tint = 1; tint <= tints; tint++) {
-      expect(day).toContain(`--terrain-${tint}:`);
-      expect(night).toContain(`--terrain-${tint}:`);
-    }
-  });
 });

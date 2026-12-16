@@ -20,9 +20,9 @@ Then there's *Altered Carbon*, in Richard K. Morgan's books and in the show. Eve
 
 It keeps me asking what dead and alive even mean when death can be undone. And what makes you you. If you wake up in a sleeve with a different face, a different build, even a different sex, is it still you? Your memories came with you and your body didn't, and I can't decide how much of me lives in each.
 
-<div class="three-body no-print" data-three-body>
+<div class="three-body no-print">
 <figure>
-<div class="three-body-stage" data-three-body-stage>
+<div class="three-body-stage">
 <svg class="three-body-sketch" viewBox="0 0 320 200" aria-hidden="true" focusable="false">
 <g class="orbits">
 <ellipse cx="160" cy="100" rx="96" ry="34" />
@@ -38,7 +38,6 @@ It keeps me asking what dead and alive even mean when death can be undone. And w
 </div>
 <figcaption>Three suns pulling on one another under Newton's gravity.</figcaption>
 </figure>
-<button type="button" class="app-button" data-three-body-toggle hidden>Watch three suns</button>
 </div>
 
 <h2 id="the-sims">The Sims</h2>

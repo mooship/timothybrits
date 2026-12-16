@@ -3,7 +3,6 @@ import {
   LANDMARK_ICONS,
   LANDMARKS,
   type Landmark,
-  landmarkPoints,
   PLACES,
   type Place,
   pageLandmarks,
@@ -232,16 +231,6 @@ describe("landmarks on the map", () => {
     expect(at("right").left).toBeGreaterThan(base.x);
     expect(at("left").right).toBeLessThan(base.x);
     expect(landShare({ left: 0.95, right: 1, top: 0.6, bottom: 0.65 })).toBe(0);
-  });
-});
-
-describe("landmarkPoints", () => {
-  it("gives where each named landmark stands, in the order the landmarks are listed", () => {
-    expect(landmarkPoints(["keep", "harbour"])).toEqual([
-      [-0.7, 0.25],
-      [0.73, 0.09],
-    ]);
-    expect(landmarkPoints([])).toEqual([]);
   });
 });
 

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { LANDMARKS } from "./landmarks";
 import {
-  BOARD,
   heightAt,
   ISLAND_DEPTH,
   ISLAND_WIDTH,
   LEVELS,
-  onBoard,
   PAD_RADII,
   SUMMIT,
   terraceAt,
@@ -76,28 +74,6 @@ describe("height field", () => {
     for (const { id, x, y } of LANDMARKS) {
       expect(heightAt(x, y), id).toBeGreaterThan(0.02);
     }
-  });
-});
-
-describe("the board", () => {
-  it("is larger than the island on every side, and all sea at its edge", () => {
-    expect(BOARD.width).toBeGreaterThan(ISLAND_WIDTH);
-    expect(BOARD.depth).toBeGreaterThan(2 * ISLAND_DEPTH);
-    for (const t of [-1, -0.5, 0, 0.5, 1]) {
-      expect(heightAt(BOARD.width / 2, t * ISLAND_DEPTH)).toBeLessThan(0);
-      expect(heightAt(-BOARD.width / 2, t * ISLAND_DEPTH)).toBeLessThan(0);
-      expect(heightAt(t, BOARD.depth / 2)).toBeLessThan(0);
-      expect(heightAt(t, -BOARD.depth / 2)).toBeLessThan(0);
-    }
-  });
-
-  it("holds a point only if it is inside the edge by the inset", () => {
-    expect(onBoard([0, 0])).toBe(true);
-    expect(onBoard([BOARD.width / 2 - 0.01, 0])).toBe(true);
-    expect(onBoard([BOARD.width / 2 - 0.01, 0], 0.02)).toBe(false);
-    expect(onBoard([0, -BOARD.depth / 2 + 0.01])).toBe(true);
-    expect(onBoard([0, -BOARD.depth / 2 + 0.01], 0.02)).toBe(false);
-    expect(onBoard([BOARD.width, 0])).toBe(false);
   });
 });
 

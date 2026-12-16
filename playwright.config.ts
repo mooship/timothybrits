@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT ?? 8788);
 const isCI = Boolean(process.env.CI);
-// One preview server serves every worker, and the island tests draw WebGL in software, so a few workers beat one per core.
+// One preview server serves every worker, so a few workers beat one per core.
 const workers = Number(process.env.E2E_WORKERS ?? (isCI ? 2 : 4));
 
 export default defineConfig({

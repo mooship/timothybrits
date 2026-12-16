@@ -1,8 +1,7 @@
 /**
-The island's height field. One field drives both drawings: the contour map in
-`Island.astro` is traced from it (see `contours.ts`) and the 3D model in
-`src/scripts/island-3d.ts` is built from the same heights, so the two cannot
-drift apart.
+The island's height field. The contour map in `Island.astro` is traced from
+it (see `contours.ts`), and the small contour drawing and the social cards use
+its summit.
 
 Coordinates are in island units: x runs from -1 (west) to 1 (east) and y from
 -ISLAND_DEPTH (north) to ISLAND_DEPTH (south). A height of 0 is the coastline.
@@ -14,21 +13,6 @@ import { LANDMARKS } from "./landmarks";
 
 export const ISLAND_DEPTH = 0.7;
 export const ISLAND_WIDTH = 2;
-
-/** The sea the island sits in, a little larger than the island on every side. */
-const BOARD_MARGIN = 0.04;
-export const BOARD = {
-  width: ISLAND_WIDTH + 2 * BOARD_MARGIN,
-  depth: 2 * ISLAND_DEPTH + 2 * BOARD_MARGIN,
-} as const;
-
-/** Whether a point on the sea's plane lies on the board, at least `inset` inside its edge. */
-export function onBoard([x, z]: Point, inset = 0): boolean {
-  return (
-    Math.abs(x) < BOARD.width / 2 - inset &&
-    Math.abs(z) < BOARD.depth / 2 - inset
-  );
-}
 
 /**
 Contour levels, from the coastline up. Each one is a filled band. The gaps
@@ -174,7 +158,7 @@ function rawHeight(x: number, y: number): number {
 
 /**
 The middle of the terrace each landmark stands on, where the ground is levelled
-so the model has a flat pad and never hangs over a step.
+so each drawing has a flat pad and never sits across a step.
 */
 function padHeights(): { x: number; y: number; height: number }[] {
   return LANDMARKS.map(({ x, y }) => {
