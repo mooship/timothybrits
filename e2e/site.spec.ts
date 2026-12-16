@@ -1618,14 +1618,14 @@ test.describe("agent-readable copies", () => {
     expect(await response.text()).toMatch(/^# .+\n\n> /);
   });
 
-  test("every page points to llms.txt from its head and footer", async ({
+  test("every page points to llms.txt from its head, not its footer", async ({
     page,
   }) => {
     await page.goto("/");
     await expect(
       page.locator('head link[rel="alternate"][href="/llms.txt"]')
     ).toHaveAttribute("type", "text/markdown");
-    await expect(page.locator('footer a[href="/llms.txt"]')).toBeVisible();
+    await expect(page.locator('footer a[href="/llms.txt"]')).toHaveCount(0);
   });
 
   test("a page answers Accept: text/markdown with its Markdown copy", async ({

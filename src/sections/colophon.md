@@ -4,7 +4,8 @@
 - [Newsreader](https://fontsource.org/fonts/newsreader) for reading and headings, [JetBrains Mono](https://fontsource.org/fonts/jetbrains-mono) for code, coordinates and metadata.
 - [Pagefind](https://pagefind.app) for full-text search. The index is built with the site, so search needs no server.
 - [Satori](https://github.com/vercel/satori) and [Sharp](https://sharp.pixelplumbing.com) generate the Open Graph image for every post at build time.
-- RSS, Atom and JSON Feed, all rendered from the same post data.
+- RSS, Atom and JSON Feed, all rendered from the same posts and notes.
+- An [llms.txt](/llms.txt) index for AI tools, linked from the head of every page, and a Markdown copy of every page.
 - Hosted on Cloudflare Workers.
 
 ## How it's written
