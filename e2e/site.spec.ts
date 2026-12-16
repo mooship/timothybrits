@@ -698,7 +698,7 @@ test.describe("without JavaScript", () => {
   test("the home page still has all of its content", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Hi, I'm Timothy. I make maps, play The Sims and tend roses."
+      "Hi, I’m Timothy. I make maps, play The Sims and tend roses."
     );
     await expect(page.getByRole("heading", { name: "MapCairn" })).toBeVisible();
     await expect(
