@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FLAG_RATIO, flagLayers, type Point } from "./flag";
+import {
+  FLAG_RATIO,
+  flagLayers,
+  HOIST_DELAY,
+  HOIST_SECONDS,
+  hoisted,
+  type Point,
+} from "./flag";
 
 const EPS = 1e-9;
 const area = (points: readonly Point[]) =>
@@ -52,5 +59,30 @@ describe("flagLayers", () => {
   it("puts the hoist triangle against the pole", () => {
     const [hoist] = layers.at(-1)?.polygons ?? [];
     expect(hoist?.filter(([x]) => x === 0)).toHaveLength(2);
+  });
+});
+
+describe("hoisted", () => {
+  it("waits at the foot of the pole while the island rises", () => {
+    expect(hoisted(0)).toBe(0);
+    expect(hoisted(HOIST_DELAY)).toBe(0);
+  });
+
+  it("climbs, slowing near the top, and reaches it when the hoist ends", () => {
+    const a = hoisted(HOIST_DELAY + HOIST_SECONDS * 0.25);
+    const b = hoisted(HOIST_DELAY + HOIST_SECONDS * 0.75);
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    expect(b).toBeLessThan(1);
+    expect(hoisted(HOIST_DELAY + HOIST_SECONDS)).toBe(1);
+  });
+
+  it("stays at the top afterwards, and with motion reduced", () => {
+    expect(hoisted(60)).toBe(1);
+    expect(hoisted(120)).toBe(1);
+  });
+
+  it("is done within five seconds", () => {
+    expect(HOIST_DELAY + HOIST_SECONDS).toBeLessThanOrEqual(5);
   });
 });

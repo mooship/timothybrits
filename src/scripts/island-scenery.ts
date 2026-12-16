@@ -18,7 +18,7 @@ import {
 } from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { EMBERS, emberAt } from "../lib/campfire";
-import { flagLayers } from "../lib/flag";
+import { flagLayers, hoisted } from "../lib/flag";
 import { JETTY_LENGTH, type SceneryKind } from "../lib/scenery";
 import type { Kit } from "./island-kit";
 import type { Track } from "./three-helpers";
@@ -305,7 +305,11 @@ function banner(kit: Kit, height: number): Part[] {
   return parts;
 }
 
-/** A pole on a small cairn, with a South African flag that `pennant` lets the loop ruffle. */
+/** Where the middle of the summit flag sits at the foot of its pole, just above the cairn, and at the top. */
+const FLAG_FOOT = 0.018;
+const FLAG_TOP = 0.0535;
+
+/** A pole on a small cairn, with a South African flag that `pennant` lets the loop raise and ruffle. */
 function summitFlag(kit: Kit, track: Track): { flag: Group; pennant: Group } {
   const flag = compose(
     [
@@ -318,7 +322,7 @@ function summitFlag(kit: Kit, track: Track): { flag: Group; pennant: Group } {
   );
   const height = 0.019;
   const pennant = compose(banner(kit, height), track, { shadows: false });
-  pennant.position.set(0, 0.0535, 0);
+  pennant.position.set(0, FLAG_TOP, 0);
   flag.add(pennant);
   return { flag, pennant };
 }
@@ -542,6 +546,8 @@ export function buildScenery(kit: Kit, track: Track, drop: number): Scenery {
       const grow = Math.max(eased, 1e-3);
       mill.sails.rotation.z = -seconds * 0.45;
       flagged.pennant.rotation.y = Math.sin(seconds * 1.7) * 0.28;
+      flagged.pennant.position.y =
+        FLAG_FOOT + (FLAG_TOP - FLAG_FOOT) * hoisted(seconds);
       fire.puffs.forEach(({ mesh, material }, i) => {
         const turn = (seconds / 7 + i / 3) % 1;
         mesh.position.set(
