@@ -56,8 +56,15 @@ export const PLACES: readonly Place[] = [
     kind: "landmark",
     lon: 28.2229,
     lat: -25.7532,
-    side: "right",
+    side: "left",
     aliases: ["Loftus Versfeld Stadium"],
+  },
+  {
+    name: "University of Pretoria",
+    kind: "landmark",
+    lon: 28.2309,
+    lat: -25.7543,
+    side: "right",
   },
   { name: "Arcadia", kind: "suburb", lon: 28.2102, lat: -25.7456, side: "on" },
   {
