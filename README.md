@@ -47,7 +47,7 @@ src/
                     the blog (posts also as .md) and tags, OG images, /health
   sections/         Markdown for the home sheets and the standalone pages
   content/blog/     Blog posts
-  data/             The jacaranda records and the Pretoria basemap for /maps
+  data/             The jacaranda records, Pretoria basemap and elevation for /maps
   components/       Island, PageHead, PostListItem, TagList, BackLink,
                     Contour, Tatreez, JacarandaSketch
   layouts/          Layout.astro (header, sheet strip, footer, SEO)

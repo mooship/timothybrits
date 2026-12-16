@@ -3,6 +3,7 @@
 /* The island map: sea, a land tint for each contour level from the coast to the summit, green contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
 /* The three suns sketched on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
 /* The island's occasion drawings use a few bright colours: --tree-leaf for leaves, --model-lamp for lit candles and lanterns, and --banner-top, --banner-bottom, --banner-band, --banner-edge, --banner-hoist and --banner-fringe for the flag. Nothing on them carries text. Tokens are named by role, never by theme, place, plant or colour. */
+/* --relief is the shade on the far side of a ridge on the jacaranda map, darker than paper in both schemes and deeper the steeper the slope. It carries no text. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -22,6 +23,7 @@
   --selection-bg: #dcd7f7;
   --selection-fg: #1c1b22;
   --pin: #3a3486;
+  --relief: #c6bca5;
   --sea: #d9ece6;
   --sea-line: #9fcdc8;
   --land-1: #f1e6bc;
@@ -85,6 +87,7 @@
     --selection-bg: #433c78;
     --selection-fg: #ffffff;
     --pin: #bdb4f4;
+    --relief: #050408;
     --sea: #0f2230;
     --sea-line: #24485a;
     --land-1: #3a4a42;

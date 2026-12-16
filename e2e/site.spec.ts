@@ -693,6 +693,7 @@ test.describe("without JavaScript", () => {
       page.getByRole("img", { name: /recorded jacarandas/ })
     ).toBeVisible();
     await expect(page.locator("[data-map-status]")).toBeEmpty();
+    await expect(page.locator(".map-frame .map-title")).toHaveText(/^Pretoria/);
   });
 });
 
@@ -708,6 +709,14 @@ test.describe("the jacaranda map", () => {
     expect(glyphs.headers()["content-type"]).toBe("application/x-protobuf");
     const records = await request.get("/maps/jacarandas.geojson");
     expect((await records.json()).features).toHaveLength(250);
+    for (const path of [
+      "/tiles/elevation/11/1184/1175.png",
+      "/tiles/elevation/relief.png",
+    ]) {
+      const image = await request.get(path);
+      expect(image.status(), path).toBe(200);
+      expect(image.headers()["content-type"], path).toBe("image/png");
+    }
   });
 
   test("swaps the live map in over the drawing, filling its frame", async ({
@@ -732,6 +741,7 @@ test.describe("the jacaranda map", () => {
       expect(Math.abs(canvas.width - frame.width)).toBeLessThan(3);
     }
     await expect(page.locator(".map-frame .sketch")).toBeHidden();
+    await expect(page.locator(".map-frame .map-title")).toBeVisible();
     await expect(page.locator("[data-map-status]")).toContainText("arrow keys");
     expect(errors).toEqual([]);
   });
