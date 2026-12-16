@@ -80,6 +80,41 @@ export function placeLabels(
   return names.flatMap((name) => found.get(name) ?? []);
 }
 
+/**
+Finds a spot for each road number asked for, such as `N1`, in the tiles' roads
+at zoom `z`: the point on that road farthest from the middle of the sheet but
+still well inside it, so the marks sit out where the roads lead away and not
+on the busy centre. Leaves out a road it cannot find.
+*/
+export function placeRoadMarks(
+  tiles: readonly StoredTile[],
+  z: number,
+  refs: readonly string[],
+  sheet: Frame
+): PlaceLabel[] {
+  const inset = 0.08;
+  const [left, right] = [sheet.width * inset, sheet.width * (1 - inset)];
+  const [top, bottom] = [sheet.height * inset, sheet.height * (1 - inset)];
+  const best = new Map<string, { mark: PlaceLabel; reach: number }>();
+  for (const { tile, data } of tiles) {
+    if (tile.z !== z) continue;
+    for (const feature of decodeLayer(data, "roads")) {
+      const numbers = feature.ref.split(";");
+      for (const ref of refs.filter((wanted) => numbers.includes(wanted))) {
+        for (const point of feature.lines.flat()) {
+          const [x, y] = sheet.place(gridToWorld(tile, feature.extent, point));
+          if (x < left || x > right || y < top || y > bottom) continue;
+          const reach = Math.hypot(x - sheet.width / 2, y - sheet.height / 2);
+          if (reach > (best.get(ref)?.reach ?? -1)) {
+            best.set(ref, { mark: { name: ref, x, y }, reach });
+          }
+        }
+      }
+    }
+  }
+  return refs.flatMap((ref) => best.get(ref)?.mark ?? []);
+}
+
 /** Places points given in longitude and latitude, to one decimal. */
 export function placePoints(
   points: readonly { lon: number; lat: number }[],

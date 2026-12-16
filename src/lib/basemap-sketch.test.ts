@@ -2,7 +2,12 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { openArchive, readTiles, type StoredTile } from "./basemap";
-import { placeLabels, placePoints, sketchPath } from "./basemap-sketch";
+import {
+  placeLabels,
+  placePoints,
+  placeRoadMarks,
+  sketchPath,
+} from "./basemap-sketch";
 import { frame } from "./sketch";
 import { BASEMAP_BOUNDS } from "./tiles";
 
@@ -75,6 +80,30 @@ describe("placeLabels", () => {
 
   it("skips a name the tiles do not hold", () => {
     expect(placeLabels(tiles, 12, ["Atlantis"], sheet)).toEqual([]);
+  });
+});
+
+describe("placeRoadMarks", () => {
+  it("marks each road asked for once, well inside the sheet", () => {
+    const marks = placeRoadMarks(tiles, 11, ["N14", "N1", "N4"], sheet);
+    expect(marks.map(({ name }) => name)).toEqual(["N14", "N1", "N4"]);
+    for (const { x, y } of marks) {
+      expect(x).toBeGreaterThanOrEqual(sheet.width * 0.08);
+      expect(x).toBeLessThanOrEqual(sheet.width * 0.92);
+      expect(y).toBeGreaterThanOrEqual(sheet.height * 0.08);
+      expect(y).toBeLessThanOrEqual(sheet.height * 0.92);
+    }
+  });
+
+  it("marks a road out towards the edge, clear of the busy centre", () => {
+    for (const { x, y } of placeRoadMarks(tiles, 11, ["N4"], sheet)) {
+      const fromCentre = Math.hypot(x - sheet.width / 2, y - sheet.height / 2);
+      expect(fromCentre).toBeGreaterThan(sheet.height / 4);
+    }
+  });
+
+  it("skips a road the tiles do not hold", () => {
+    expect(placeRoadMarks(tiles, 11, ["N99"], sheet)).toEqual([]);
   });
 });
 

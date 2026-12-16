@@ -685,16 +685,14 @@ test.describe("without JavaScript", () => {
     await expect(page.locator(".three-body-sketch")).toBeVisible();
   });
 
-  test("the maps page shows its drawn map and no live map button", async ({
+  test("the maps page shows its drawn map and no live map", async ({
     page,
   }) => {
     await page.goto("/maps");
     await expect(
       page.getByRole("img", { name: /recorded jacarandas/ })
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Open the live map" })
-    ).toBeHidden();
+    await expect(page.locator("[data-map-status]")).toBeEmpty();
   });
 });
 
@@ -712,7 +710,7 @@ test.describe("the jacaranda map", () => {
     expect((await records.json()).features).toHaveLength(250);
   });
 
-  test("opens the live map on a press, with nothing blocked", async ({
+  test("swaps the live map in over the drawing, filling its frame", async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -721,17 +719,20 @@ test.describe("the jacaranda map", () => {
     });
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto("/maps");
-    await page.getByRole("button", { name: "Open the live map" }).click();
-    await expect(page.locator(".map-live canvas")).toBeVisible({
-      timeout: 30_000,
-    });
     await expect(page.locator(".map-frame")).toHaveClass(/is-live/, {
       timeout: 30_000,
     });
-    await expect(
-      page.getByRole("button", { name: "Open the live map" })
-    ).toBeHidden();
-    await expect(page.locator(".map-live canvas")).toBeFocused();
+    // A canvas the frame clips away still counts as visible, so compare boxes.
+    const frame = await page.locator(".map-frame").boundingBox();
+    const canvas = await page.locator(".map-live canvas").boundingBox();
+    expect(frame && canvas).toBeTruthy();
+    if (frame && canvas) {
+      expect(Math.abs(canvas.y - frame.y)).toBeLessThan(2);
+      expect(Math.abs(canvas.height - frame.height)).toBeLessThan(3);
+      expect(Math.abs(canvas.width - frame.width)).toBeLessThan(3);
+    }
+    await expect(page.locator(".map-frame .sketch")).toBeHidden();
+    await expect(page.locator("[data-map-status]")).toContainText("arrow keys");
     expect(errors).toEqual([]);
   });
 });

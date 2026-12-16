@@ -3,14 +3,15 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import snapshot from "../data/jacarandas.json";
 import { openArchive, readTiles } from "../lib/basemap";
-import { placeLabels, placePoints, sketchPath } from "../lib/basemap-sketch";
+import { placeLabels, placePoints, placeRoadMarks, sketchPath } from "../lib/basemap-sketch";
 import { dotPath, frame, kilometresAcross } from "../lib/sketch";
 import { BASEMAP_BOUNDS } from "../lib/tiles";
 
 /**
 The jacaranda map drawn at build time as SVG: open land, water, the main
-roads, a few suburbs and a marker for each record. It is what everyone sees
-first, with or without a script, and the live map replaces it on a press.
+roads with their numbers, a few suburbs and a marker for each record. It is
+what everyone sees first, with or without a script, and it stays when the live
+map cannot load.
 */
 
 const SKETCH_ZOOM = 11;
@@ -36,6 +37,9 @@ const SUBURBS = [
   "Mamelodi",
   "Atteridgeville",
 ];
+/** The suburbs still named on a phone, where the rest would crowd the records. */
+const NAMED_ON_A_PHONE = new Set(["Pretoria North", "Centurion", "Mamelodi", "Atteridgeville"]);
+const ROADS = ["N1", "N4", "N14"];
 const SCALE_KM = 5;
 
 const archive = await readFile(join(process.cwd(), "src/data/pretoria.pmtiles"));
@@ -51,6 +55,12 @@ const labels = placeLabels(tiles, LABEL_ZOOM, SUBURBS, sheet).map((label) => ({
   x: Math.round(label.x),
   y: Math.round(label.y),
 }));
+const shields = placeRoadMarks(tiles, SKETCH_ZOOM, ROADS, sheet).map(({ name, x, y }) => ({
+  name,
+  x: Math.round(x),
+  y: Math.round(y),
+  width: name.length * 10 + 14,
+}));
 const records = dotPath(placePoints(snapshot.records, sheet));
 const scaleWidth = Math.round((SCALE_KM / kilometresAcross(BASEMAP_BOUNDS)) * sheet.width);
 const [west, south, east, north] = BASEMAP_BOUNDS;
@@ -64,6 +74,14 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
   <path class="sketch-river" d={rivers} />
   <path class="sketch-road" d={roads} />
   <path class="sketch-highway" d={highways} />
+  <g class="sketch-shields" aria-hidden="true">
+    {shields.map(({ name, x, y, width }) => (
+      <g class="sketch-shield">
+        <rect x={x - width / 2} y={y - 13} {width} height="26" rx="4" />
+        <text {x} {y}>{name}</text>
+      </g>
+    ))}
+  </g>
   <defs>
     <path id="jacaranda-records" d={records} />
   </defs>
@@ -74,7 +92,7 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
     <use href="#jacaranda-records" class="sketch-record" />
   </g>
   <g class="sketch-labels" aria-hidden="true">
-    {labels.map(({ name, x, y }) => <text {x} {y}>{name}</text>)}
+    {labels.map(({ name, x, y }) => <text class:list={{ "sketch-minor": !NAMED_ON_A_PHONE.has(name) }} {x} {y}>{name}</text>)}
   </g>
   <g class="sketch-margin" aria-hidden="true">
     <text x="12" y="28">{`${Math.abs(north).toFixed(2)}° S ${west.toFixed(2)}° E`}</text>
@@ -184,8 +202,39 @@ const label = `A map of Pretoria with a purple dot for each of the ${snapshot.re
     stroke-width: 2;
   }
 
+  .sketch-shield {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sketch-shield rect {
+    fill: var(--paper);
+    stroke: var(--muted);
+    stroke-width: 1.5;
+  }
+
+  .sketch-shield text {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    fill: var(--ink-soft);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+
+  /* On a phone the sheet is drawn at about a third of its size, so the names
+  and road numbers are drawn larger and only the outer suburbs are named. */
   @media (width < 560px) {
-    .sketch-labels,
+    .sketch-labels {
+      font-size: 38px;
+      stroke-width: 8;
+    }
+
+    .sketch-shield {
+      scale: 2;
+    }
+
+    .sketch-labels .sketch-minor,
     .sketch-margin text {
       display: none;
     }
