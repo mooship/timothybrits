@@ -6,14 +6,14 @@ import {
   MINOR_LEVELS,
   toMap,
 } from "../lib/contours";
-import { LANDMARK_ICONS, LANDMARKS } from "../lib/landmarks";
+import { LANDMARK_ICONS, LANDMARKS, PLACES } from "../lib/landmarks";
 import { DEPTHS, LEVELS } from "../lib/terrain";
 
 /**
 The island on the home page: a contour map drawn from the same height field
-as the 3D model, with every landmark's plate a link to part of the site. The
-map and the list under it work without scripts. With scripts, a button raises
-the island in 3D.
+as the 3D model. Each place with a plate is one page of the site; the other
+landmarks are drawings only. The map and the list under it work without
+scripts. With scripts, a button raises the island in 3D.
 
 The list is folded into a "Browse as a list" disclosure, a native
 <details>, so it works by keyboard, screen reader and without scripts. It
@@ -44,12 +44,14 @@ const CELL = [
   Math.round((MAP_HEIGHT / ROWS) * 10) / 10,
 ] as const;
 const count = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
-const places = LANDMARKS.map((landmark) => {
+const drawings = LANDMARKS.map((landmark) => {
   const [mx, my] = toMap([landmark.x, landmark.y]);
+  return { ...landmark, mx, my };
+});
+const places = PLACES.map((place) => {
+  const [mx, my] = toMap([place.x, place.y]);
   return {
-    ...landmark,
-    mx,
-    my,
+    ...place,
     left: `${((mx / MAP_WIDTH) * 100).toFixed(2)}%`,
     top: `${((my / MAP_HEIGHT) * 100).toFixed(2)}%`,
   };
@@ -60,7 +62,7 @@ const places = LANDMARKS.map((landmark) => {
   <div class="island-head">
     <h2 id="h-island">The island</h2>
     <p class="island-sub">
-      Every place on the map is a page of this site. Tap one to go there.
+      Every named place on the map is a page of this site. Tap one to go there.
     </p>
   </div>
 
@@ -208,19 +210,19 @@ const places = LANDMARKS.map((landmark) => {
           </g>
         </g>
 
-        {places.map((place) => (
+        {drawings.map((landmark) => (
           <g
             class="landmark"
-            data-landmark={place.id}
-            transform={`translate(${place.mx.toFixed(1)} ${place.my.toFixed(1)}) scale(1.35)`}
+            data-landmark={landmark.id}
+            transform={`translate(${landmark.mx.toFixed(1)} ${landmark.my.toFixed(1)}) scale(1.35)`}
           >
             <ellipse class="landmark-shadow" cx="0" cy="10" rx="11" ry="3" />
             <g class="landmark-body">
-              {LANDMARK_ICONS[place.icon].map((d) => (
+              {LANDMARK_ICONS[landmark.icon].map((d) => (
                 <path d={d} />
               ))}
             </g>
-            {place.id === "house" && (
+            {landmark.id === "house" && (
               // biome-ignore lint/a11y/noAriaHiddenOnFocusable: an SVG group never takes focus; this keeps the drawing out of the accessibility tree even if the map's own aria-hidden goes
               <g class="marker no-print" aria-hidden="true" data-marker>
                 <g class="marker-bob">
@@ -252,7 +254,7 @@ const places = LANDMARKS.map((landmark) => {
     <div class="island-legend">
       <p class="cartouche">
         <span class="meta-label">Sheet 1 · The island</span>
-        <span>A map of this site. Each place is a page: pick one to go there.</span>
+        <span>A map of this site. Each named place is a page: pick one to go there.</span>
       </p>
       <button type="button" class="island-raise app-button no-print" data-island-raise hidden>
         Raise the island
@@ -496,8 +498,7 @@ const places = LANDMARKS.map((landmark) => {
   /*
   A marker over the house. The spin is faked
   by flipping it across its own width. It turns twice when the page opens and
-  then rests, and turns again, glowing, while the house's plate or list link
-  is pointed at or focused.
+  then rests.
   */
   .landmark .marker path {
     fill: var(--marker);
@@ -511,24 +512,10 @@ const places = LANDMARKS.map((landmark) => {
     opacity: 0.22;
   }
 
-  .marker {
-    transition: filter 0.2s ease;
-  }
-
   .marker-bob,
   .marker-spin {
     transform-box: fill-box;
     transform-origin: center;
-  }
-
-  .island:has([data-place="house"] a:hover) .marker,
-  .island:has([data-place="house"] a:focus-visible) .marker {
-    filter: drop-shadow(0 0 2px var(--marker)) drop-shadow(0 0 5px var(--marker));
-  }
-
-  .island:has([data-place="house"] a:hover) .landmark .marker path,
-  .island:has([data-place="house"] a:focus-visible) .landmark .marker path {
-    stroke-width: 1.3;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -539,21 +526,9 @@ const places = LANDMARKS.map((landmark) => {
     .marker-bob {
       animation: marker-bob 2.5s ease-in-out 4 alternate;
     }
-
-    .island:has([data-place="house"] a:hover) .marker-spin,
-    .island:has([data-place="house"] a:focus-visible) .marker-spin {
-      animation: marker-turn 2.5s ease-in-out 1;
-    }
   }
 
   @keyframes marker-spin {
-    50% {
-      transform: scaleX(-1);
-    }
-  }
-
-  /* The same turn under another name, so pointing at the house starts it afresh. */
-  @keyframes marker-turn {
     50% {
       transform: scaleX(-1);
     }

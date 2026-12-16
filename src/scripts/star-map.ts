@@ -18,7 +18,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { LANDMARKS } from "../lib/landmarks";
+import { PLACES } from "../lib/landmarks";
 import {
   type Planet,
   planetAt,
@@ -255,7 +255,7 @@ reader; the sky itself is a drawing. Without WebGL the links are still there.
 */
 export function openStarMap(still: boolean): void {
   if (document.querySelector(".star-map")) return;
-  const planets = planetLayout(LANDMARKS);
+  const planets = planetLayout(PLACES);
   const dialog = buildDialog(planets);
   document.body.append(dialog);
   dialog.showModal();

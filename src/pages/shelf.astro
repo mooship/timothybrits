@@ -3,10 +3,17 @@ import BackLink from "../components/BackLink.astro";
 import Layout from "../layouts/Layout.astro";
 import PageHead from "../components/PageHead.astro";
 import { SITE_TITLE } from "../lib/site";
-import { LANDMARK_ICONS, pageLandmarks } from "../lib/landmarks";
+import { LANDMARK_ICONS, type LandmarkIcon } from "../lib/landmarks";
 import { Content as ShelfContent } from "../sections/shelf.md";
 
-const landmarks = pageLandmarks("/shelf");
+/** The shelf's main sections, each drawn with the island pictogram that suits it. */
+const SECTIONS: readonly { href: string; name: string; about: string; icon: LandmarkIcon }[] = [
+  { href: "#old-republic", name: "Star Wars", about: "The Old Republic", icon: "ruins" },
+  { href: "#science-fiction", name: "Sci-fi", about: "Three-Body, The Expanse", icon: "observatory" },
+  { href: "#the-sims", name: "The Sims", about: "Since a 2006 demo", icon: "house" },
+  { href: "#strategy", name: "Strategy games", about: "Age of Empires II", icon: "keep" },
+  { href: "#gardening", name: "Gardening", about: "Roses and succulents", icon: "greenhouse" },
+];
 ---
 
 <Layout
@@ -20,14 +27,14 @@ const landmarks = pageLandmarks("/shelf");
     <nav class="shelf-map no-print" aria-label="On the shelf">
       {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
       <ul role="list">
-        {landmarks.map((landmark) => (
+        {SECTIONS.map((section) => (
           <li>
-            <a href={landmark.href}>
+            <a href={section.href}>
               <svg viewBox="-12 -18 24 30" aria-hidden="true" focusable="false">
-                {LANDMARK_ICONS[landmark.icon].map((d) => <path d={d} />)}
+                {LANDMARK_ICONS[section.icon].map((d) => <path d={d} />)}
               </svg>
-              <span class="shelf-map-name">{landmark.name}</span>
-              <span class="meta-label">{landmark.label}</span>
+              <span class="shelf-map-name">{section.name}</span>
+              <span class="meta-label">{section.about}</span>
               <span class="shelf-map-go" aria-hidden="true">→</span>
             </a>
           </li>
@@ -44,7 +51,7 @@ const landmarks = pageLandmarks("/shelf");
 </script>
 
 <style>
-  /* One ruled row per landmark, like the rows of a field book: the rows share their rules, so no borders double up. */
+  /* One ruled row per section, like the rows of a field book: the rows share their rules, so no borders double up. */
   .shelf-map ul {
     margin: 0 0 var(--s8) 0;
     padding: 0;

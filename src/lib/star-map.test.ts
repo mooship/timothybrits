@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { LANDMARKS } from "./landmarks";
+import { PLACES } from "./landmarks";
 import { planetAt, planetLayout, starField } from "./star-map";
 
 describe("planetLayout", () => {
-  const planets = planetLayout(LANDMARKS);
+  const planets = planetLayout(PLACES);
 
-  it("makes one planet for each landmark, with its page and label", () => {
-    expect(planets.map((p) => p.href)).toEqual(LANDMARKS.map((l) => l.href));
-    expect(planets.map((p) => p.label)).toEqual(LANDMARKS.map((l) => l.label));
+  it("makes one planet for each place, with its page and label", () => {
+    expect(planets.map((p) => p.href)).toEqual(PLACES.map((l) => l.href));
+    expect(planets.map((p) => p.label)).toEqual(PLACES.map((l) => l.label));
   });
 
   it("gives each planet its own orbit, further out in turn", () => {
@@ -29,12 +29,12 @@ describe("planetLayout", () => {
   });
 
   it("is the same every time", () => {
-    expect(planetLayout(LANDMARKS)).toEqual(planets);
+    expect(planetLayout(PLACES)).toEqual(planets);
   });
 });
 
 describe("planetAt", () => {
-  const [planet] = planetLayout(LANDMARKS);
+  const [planet] = planetLayout(PLACES);
 
   it("keeps a planet on its orbit", () => {
     for (const seconds of [0, 3, 40]) {
