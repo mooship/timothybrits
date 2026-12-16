@@ -12,7 +12,7 @@ description: "Work on the home page island map: the modules, the rules any look 
 - Each landmark is a small pictogram on a flat pad (`heightAt` levels the ground under it), so no contour cuts through a drawing.
 - Each label is a link named by its visible words (the short label on a phone, `plateName` on a wide map) and at least 24px tall on a phone. Labels stay clear of each other, of the other pictograms and inside the map at every width.
 - The list that links every place is a native `<details>` ("Browse as a list"), closed at every width, since opening it from a script would move the page. Under a 310px map the plates are hidden and the list is the way in.
-- Each place opens one page, never a section of one; a landmark without a page is a drawing with no plate. Ten landmarks is the limit at phone width.
+- Each place opens one page, never a section of one; every landmark has a plate. Ten is the limit at phone width, so a new page takes over a plate or goes in the footer.
 - An occasion drawing stands clear of every place and label, reads at a glance on a phone without the field note, and its motion ends within five seconds (none under reduced motion).
 
 ## Checking a change

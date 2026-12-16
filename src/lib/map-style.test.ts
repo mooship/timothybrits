@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
+import type { LayerSpecification } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
+import { LABEL_FONTS } from "./glyphs";
 import {
   mapStyle,
   PALETTE_TOKENS,
@@ -14,6 +16,7 @@ import {
 const palette: Palette = {
   paper: "#f4f1ea",
   paperDeep: "#e9e4d8",
+  ink: "#1c1b22",
   inkSoft: "#3a3743",
   muted: "#5a5666",
   hairline: "#bdb7aa",
@@ -60,11 +63,50 @@ describe("mapStyle", () => {
     });
   });
 
-  it("draws no text, so it needs no font files", () => {
-    expect(style.glyphs).toBeUndefined();
-    for (const layer of style.layers) {
-      expect(JSON.stringify(layer)).not.toContain("text-field");
+  const layer = (id: string): LayerSpecification | undefined =>
+    style.layers.find((each) => each.id === id);
+
+  it("draws its labels with glyphs from the site", () => {
+    expect(style.glyphs).toBe(
+      "https://example.com/glyphs/{fontstack}/{range}.pbf"
+    );
+  });
+
+  it("sets every label in a label font, on a paper halo", () => {
+    const labels = style.layers.filter(
+      (each) => each.type === "symbol" && each.layout?.["text-field"]
+    );
+    expect(labels.length).toBeGreaterThan(3);
+    const fonts: string[] = Object.values(LABEL_FONTS);
+    for (const label of labels) {
+      expect(label.type === "symbol" && label.layout?.["text-font"]).toSatisfy(
+        (stack: unknown) =>
+          Array.isArray(stack) && stack.every((font) => fonts.includes(font))
+      );
+      expect(label).toMatchObject({ paint: { "text-halo-color": "#f4f1ea" } });
     }
+  });
+
+  it("names suburbs only from the zoom the basemap gives them", () => {
+    expect(layer("suburb-names")).toMatchObject({
+      "source-layer": "places",
+      filter: expect.arrayContaining([[">=", ["zoom"], ["get", "min_zoom"]]]),
+    });
+  });
+
+  it("names streets along the street, the main roads first", () => {
+    const main = layer("main-road-names");
+    const minor = layer("street-names");
+    expect(main).toMatchObject({
+      layout: { "symbol-placement": "line" },
+    });
+    expect(minor).toMatchObject({ layout: { "symbol-placement": "line" } });
+    expect(main?.minzoom).toBeLessThan(minor?.minzoom ?? 0);
+  });
+
+  it("keeps labels under the records", () => {
+    const ids = style.layers.map((each) => each.id);
+    expect(ids.indexOf("suburb-names")).toBeLessThan(ids.indexOf("sightings"));
   });
 
   it("paints with the palette and shows each record as a marker", () => {

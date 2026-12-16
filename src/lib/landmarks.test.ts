@@ -149,10 +149,9 @@ describe("landmarks", () => {
     expect(labels.slice(0, 3)).toEqual(["Work", "Notes", "Writing"]);
   });
 
-  it("keep the plateless landmarks as drawings, in drawn order", () => {
-    expect(PLACES.map(({ id }) => id)).toEqual(
-      LANDMARKS.filter(({ id }) => id !== "observatory").map(({ id }) => id)
-    );
+  it("give every landmark a plate, ten in all, in drawn order", () => {
+    expect(PLACES.map(({ id }) => id)).toEqual(LANDMARKS.map(({ id }) => id));
+    expect(PLACES).toHaveLength(10);
   });
 });
 

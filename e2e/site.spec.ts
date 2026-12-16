@@ -705,6 +705,9 @@ test.describe("the jacaranda map", () => {
     expect(tile.headers()["content-type"]).toBe(
       "application/vnd.mapbox-vector-tile"
     );
+    const glyphs = await request.get("/glyphs/label/0-255.pbf");
+    expect(glyphs.ok()).toBe(true);
+    expect(glyphs.headers()["content-type"]).toBe("application/x-protobuf");
     const records = await request.get("/maps/jacarandas.geojson");
     expect((await records.json()).features).toHaveLength(250);
   });
@@ -728,6 +731,7 @@ test.describe("the jacaranda map", () => {
     await expect(
       page.getByRole("button", { name: "Open the live map" })
     ).toBeHidden();
+    await expect(page.locator(".map-live canvas")).toBeFocused();
     expect(errors).toEqual([]);
   });
 });

@@ -30,11 +30,11 @@ Rules are the structure: a 1.5px ink rule under the header, hairlines between ro
 
 ## The island
 
-The home page map is a happy, lush island, drawn as a survey sheet. Terraced contour bands roll up from a soft, rounded hill, wide and gentle, climbing from pale warm flats at the shore through bright greens to a fresh green at the top, with no crater and no cone, in a pale sea with two depth lines. Each landmark is a small pictogram on a flat pad, and the places that open a page carry a paper plate. On an occasion one small drawing appears on the open slope, and is gone the next day. The map has no script and no animation of its own. The place that inspired it is never named, in code, copy or comments.
+The home page map is a happy, lush island, drawn as a survey sheet. Terraced contour bands roll up from a soft, rounded hill, wide and gentle, climbing from pale warm flats at the shore through bright greens to a fresh green at the top, with no crater and no cone, in a pale sea with two depth lines. Each landmark is a small pictogram on a flat pad, and each carries a paper plate that opens a page. On an occasion one small drawing appears on the open slope, and is gone the next day. The map has no script and no animation of its own. The place that inspired it is never named, in code, copy or comments.
 
 ## The map
 
-The jacaranda map on `/maps` is drawn from the same roles: `--paper` with `--paper-deep` for open land, `--sea` and `--sea-line` for water, `--hairline` and `--muted` for roads, a soft `--accent-tint` glow round each record and a `--pin` marker on it. A few suburbs are labelled in small mono on paper halos, and the corners carry coordinates and a scale bar, like the rest of the sheet. The live map reads the same tokens.
+The jacaranda map on `/maps` is drawn from the same roles: `--paper` with `--paper-deep` for open land, `--sea` and `--sea-line` for water, `--hairline` and `--muted` for roads, a soft `--accent-tint` glow round each record and a `--pin` marker on it. A few suburbs are labelled in small mono on paper halos, and the corners carry coordinates and a scale bar, like the rest of the sheet. The live map reads the same tokens and adds detail as you zoom in: towns in strong mono `--ink`, suburbs in spaced capitals, main roads named from street level up and side streets once you are close, park and water names in `--muted`, railways dashed. Roads grade from `--hairline` side streets to `--ink` highways, so the hierarchy reads without colour. Every label sits on a `--paper` halo and under the records.
 
 ## The feel in one paragraph
 
