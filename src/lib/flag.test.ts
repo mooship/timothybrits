@@ -68,7 +68,7 @@ describe("hoisted", () => {
     expect(hoisted(HOIST_DELAY)).toBe(0);
   });
 
-  it("climbs steadily and reaches the top when the hoist ends", () => {
+  it("climbs, slowing near the top, and reaches it when the hoist ends", () => {
     const a = hoisted(HOIST_DELAY + HOIST_SECONDS * 0.25);
     const b = hoisted(HOIST_DELAY + HOIST_SECONDS * 0.75);
     expect(a).toBeGreaterThan(0);

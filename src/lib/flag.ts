@@ -100,8 +100,8 @@ export function flagLayers(): FlagLayer[] {
   ];
 }
 
-/** How long the summit flag waits at the foot of its pole while the island rises, in seconds. */
-export const HOIST_DELAY = 0.6;
+/** How long the summit flag waits at the foot of its pole while the island rises (`RAISE_MS` in island-3d.ts), in seconds. */
+export const HOIST_DELAY = 1.1;
 /** How long the summit flag takes to climb its pole, in seconds. */
 export const HOIST_SECONDS = 3;
 
