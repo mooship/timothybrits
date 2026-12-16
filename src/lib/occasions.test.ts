@@ -37,7 +37,6 @@ describe("occasionOn", () => {
     ["2027-03-26", "birthday"],
     ["2027-04-27", "freedom-day"],
     ["2027-06-16", "youth-day"],
-    ["2027-09-01", "arbor-week"],
     ["2027-09-24", "heritage-day"],
     ["2026-12-16", "reconciliation-day"],
     ["2026-12-24", "christmas"],
@@ -61,6 +60,10 @@ describe("occasionOn", () => {
       const day = `2027-09-0${date}`;
       expect(occasionOn(new Date(`${day}T12:00:00Z`))).toBe("arbor-week");
     }
+    expect(occasionOn(pretoriaMidnight("2027-09-01"))).toBe("arbor-week");
+    expect(
+      occasionOn(new Date(pretoriaMidnight("2027-09-01").getTime() - 1))
+    ).toBeUndefined();
     expect(occasionOn(pretoriaMidnight("2027-09-08"))).toBeUndefined();
   });
 
