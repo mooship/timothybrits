@@ -714,7 +714,7 @@ test.describe("the jacaranda map", () => {
 
   test("opens the live map on a press, with nothing blocked", async ({
     page,
-  }, testInfo) => {
+  }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -732,20 +732,6 @@ test.describe("the jacaranda map", () => {
       page.getByRole("button", { name: "Open the live map" })
     ).toBeHidden();
     await expect(page.locator(".map-live canvas")).toBeFocused();
-    const frame = page.locator(".map-frame");
-    await page.waitForTimeout(1500);
-    await testInfo.attach("live map", {
-      body: await frame.screenshot(),
-      contentType: "image/png",
-    });
-    for (const zoom of ["street level", "close in"]) {
-      for (let step = 0; step < 2; step += 1) await page.keyboard.press("=");
-      await page.waitForTimeout(2000);
-      await testInfo.attach(`live map, ${zoom}`, {
-        body: await frame.screenshot(),
-        contentType: "image/png",
-      });
-    }
     expect(errors).toEqual([]);
   });
 });

@@ -21,7 +21,7 @@ function span(from: number, to: number): number[] {
 /**
 The characters the labels can draw: printable Latin-1, which covers the
 Afrikaans and English place names, and the general punctuation block for
-curly quotes and dashes. A name with any other character draws without it.
+curly quotes and dashes. Any other character falls back to a browser font after MapLibre fails to fetch its range.
 */
 export const GLYPH_CODE_POINTS: readonly number[] = [
   ...span(0x20, 0x7e),
