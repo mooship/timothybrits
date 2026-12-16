@@ -1,0 +1,209 @@
+---
+import BackLink from "../../components/BackLink.astro";
+import JacarandaSketch from "../../components/JacarandaSketch.astro";
+import PageHead from "../../components/PageHead.astro";
+import snapshot from "../../data/jacarandas.json";
+import Layout from "../../layouts/Layout.astro";
+import { formatDate } from "../../lib/dates";
+import { SIGHTINGS_PATH } from "../../lib/map-style";
+import {
+  countBySource,
+  GBIF_SEARCH,
+  licenceName,
+  yearSpan,
+} from "../../lib/sightings";
+import { SITE_TITLE } from "../../lib/site";
+import { Content as JacarandasContent } from "../../sections/jacarandas.md";
+
+const { records } = snapshot;
+const sources = countBySource(records);
+const span = yearSpan(records);
+const licences = [
+  ...new Set(records.flatMap((record) => licenceName(record.licence) ?? [])),
+].sort();
+const retrieved = formatDate(new Date(snapshot.retrieved));
+---
+
+<Layout
+  title={`Maps · ${SITE_TITLE}`}
+  description="Maps Timothy Brits has made, starting with the jacarandas people have recorded in Pretoria."
+  sheet="Maps"
+  type="website"
+>
+  <div class="page">
+    <PageHead title="Maps" />
+    <JacarandasContent />
+    <figure class="wide jacaranda-figure">
+      <div class="map-frame" data-map-frame>
+        <JacarandaSketch />
+      </div>
+      <figcaption>
+        Each dot is one of {records.length} records{span && `, from ${span[0]} to ${span[1]}`}.
+      </figcaption>
+    </figure>
+    <p class="map-actions no-print" data-map-actions hidden>
+      <button class="app-button map-open" type="button" data-map-open>Open the live map</button>
+      <span class="map-status" role="status" data-map-status></span>
+    </p>
+    <h3>Where the records come from</h3>
+    <p>
+      The records come from <a href={GBIF_SEARCH}>GBIF.org</a>, downloaded on {retrieved}:
+    </p>
+    <ul>
+      {sources.map(({ source, count }) => (
+        <li>
+          {count} from <a href={source.url}>{source.name}</a>, {source.credit}
+        </li>
+      ))}
+    </ul>
+    <p>
+      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>.
+    </p>
+    <BackLink />
+  </div>
+</Layout>
+
+<script>
+  const actions = document.querySelector<HTMLElement>("[data-map-actions]");
+  const button = document.querySelector<HTMLButtonElement>("[data-map-open]");
+  const status = document.querySelector<HTMLElement>("[data-map-status]");
+  const frame = document.querySelector<HTMLElement>("[data-map-frame]");
+
+  if (actions && button && status && frame) {
+    actions.hidden = false;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      status.textContent = "Loading the map…";
+      try {
+        const { openMap } = await import("../../scripts/jacaranda-map");
+        const live = document.createElement("div");
+        live.className = "map-live";
+        live.setAttribute("role", "region");
+        live.setAttribute("aria-label", "Live map of Pretoria's recorded jacarandas");
+        frame.append(live);
+        const map = await openMap(live);
+        frame.classList.add("is-live");
+        button.hidden = true;
+        status.textContent =
+          "The live map is open. Arrow keys pan it and the plus and minus keys zoom. The records are also in the GeoJSON download below.";
+        map.getCanvas().focus();
+      } catch {
+        frame.querySelector(".map-live")?.remove();
+        button.disabled = false;
+        status.textContent = "The live map didn't load. The drawing above shows the same records.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .jacaranda-figure {
+    max-width: var(--content-width);
+  }
+
+  .map-frame {
+    position: relative;
+    border: 1px solid var(--hairline);
+    overflow: hidden;
+  }
+
+  .map-live {
+    position: absolute;
+    inset: 0;
+  }
+
+  .map-frame.is-live :global(.sketch) {
+    visibility: hidden;
+  }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s5);
+  }
+
+  .map-actions[hidden] {
+    display: none;
+  }
+
+  .map-open {
+    border: 0;
+    cursor: pointer;
+  }
+
+  .map-open[hidden] {
+    display: none;
+  }
+
+  .map-open:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+
+  .map-status {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .map-frame :global(.maplibregl-popup-content) {
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    box-shadow: none;
+    border: 1px solid var(--rule);
+  }
+
+  .map-frame :global(.maplibregl-popup-content p) {
+    margin: 0 0 var(--s1) 0;
+    line-height: 1.4;
+  }
+
+  .map-frame :global(.map-record-title) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .map-frame :global(.maplibregl-popup-tip) {
+    border-top-color: var(--rule);
+    border-bottom-color: var(--rule);
+  }
+
+  .map-frame :global(.maplibregl-ctrl-attrib) {
+    background: var(--paper);
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .map-frame :global(.maplibregl-ctrl-attrib a) {
+    color: var(--link);
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group) {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    box-shadow: none;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group button + button) {
+    border-top-color: var(--rule);
+  }
+
+  .map-frame :global(.maplibregl-canvas:focus-visible),
+  .map-frame :global(.maplibregl-ctrl button:focus-visible) {
+    outline: 3px solid var(--signal);
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .map-frame :global(.maplibregl-ctrl .maplibregl-ctrl-icon),
+    .map-frame :global(.maplibregl-ctrl-attrib-button) {
+      filter: invert(1);
+    }
+  }
+</style>

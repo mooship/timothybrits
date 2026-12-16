@@ -1,0 +1,193 @@
+---
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import snapshot from "../data/jacarandas.json";
+import { openArchive, readTiles } from "../lib/basemap";
+import { placeLabels, placePoints, sketchPath } from "../lib/basemap-sketch";
+import { dotPath, frame, kilometresAcross } from "../lib/sketch";
+import { BASEMAP_BOUNDS } from "../lib/tiles";
+
+/**
+The jacaranda map drawn at build time as SVG: open land, water, the main
+roads, a few suburbs and a marker for each record. It is what everyone sees
+first, with or without a script, and the live map replaces it on a press.
+*/
+
+const SKETCH_ZOOM = 11;
+const LABEL_ZOOM = 12;
+const OPEN_LAND = new Set([
+  "park",
+  "nature_reserve",
+  "golf_course",
+  "forest",
+  "wood",
+  "grass",
+  "meadow",
+  "recreation_ground",
+  "garden",
+]);
+const SUBURBS = [
+  "Pretoria Central",
+  "Pretoria North",
+  "Brooklyn",
+  "Menlyn",
+  "Silverton",
+  "Centurion",
+  "Mamelodi",
+  "Atteridgeville",
+];
+const SCALE_KM = 5;
+
+const archive = await readFile(join(process.cwd(), "src/data/pretoria.pmtiles"));
+const tiles = await readTiles(openArchive(archive), BASEMAP_BOUNDS, LABEL_ZOOM);
+const sheet = frame(BASEMAP_BOUNDS, 1000);
+const land = sketchPath(tiles, SKETCH_ZOOM, { layer: "landuse", kinds: OPEN_LAND }, sheet, { closed: true, minStep: 4 });
+const water = sketchPath(tiles, SKETCH_ZOOM, { layer: "water", kinds: new Set(["water"]) }, sheet, { closed: true, minStep: 3 });
+const rivers = sketchPath(tiles, SKETCH_ZOOM, { layer: "water", kinds: new Set(["river", "canal"]) }, sheet, { minStep: 3 });
+const roads = sketchPath(tiles, SKETCH_ZOOM, { layer: "roads", kinds: new Set(["major_road"]), details: new Set(["trunk", "primary"]) }, sheet, { minStep: 3 });
+const highways = sketchPath(tiles, SKETCH_ZOOM, { layer: "roads", kinds: new Set(["highway"]) }, sheet, { minStep: 3 });
+const labels = placeLabels(tiles, LABEL_ZOOM, SUBURBS, sheet).map((label) => ({
+  ...label,
+  x: Math.round(label.x),
+  y: Math.round(label.y),
+}));
+const records = dotPath(placePoints(snapshot.records, sheet));
+const scaleWidth = Math.round((SCALE_KM / kilometresAcross(BASEMAP_BOUNDS)) * sheet.width);
+const [west, south, east, north] = BASEMAP_BOUNDS;
+const label = `A map of Pretoria with a purple dot for each of the ${snapshot.records.length} recorded jacarandas.`;
+---
+
+<svg class="sketch" viewBox={`0 0 ${sheet.width} ${sheet.height}`} role="img" aria-label={label}>
+  <rect class="sketch-paper" width={sheet.width} height={sheet.height} />
+  <path class="sketch-land" d={land} />
+  <path class="sketch-water" d={water} />
+  <path class="sketch-river" d={rivers} />
+  <path class="sketch-road" d={roads} />
+  <path class="sketch-highway" d={highways} />
+  <defs>
+    <path id="jacaranda-records" d={records} />
+  </defs>
+  <g class="sketch-records" aria-hidden="true">
+    <use href="#jacaranda-records" class="sketch-glow" />
+    <use href="#jacaranda-records" class="sketch-glow-core" />
+    <use href="#jacaranda-records" class="sketch-halo" />
+    <use href="#jacaranda-records" class="sketch-record" />
+  </g>
+  <g class="sketch-labels" aria-hidden="true">
+    {labels.map(({ name, x, y }) => <text {x} {y}>{name}</text>)}
+  </g>
+  <g class="sketch-margin" aria-hidden="true">
+    <text x="12" y="28">{`${Math.abs(north).toFixed(2)}° S ${west.toFixed(2)}° E`}</text>
+    <text x={sheet.width - 12} y={sheet.height - 16} text-anchor="end">{`${Math.abs(south).toFixed(2)}° S ${east.toFixed(2)}° E`}</text>
+    <path class="sketch-scale" d={`M24 ${sheet.height - 40}v8h${scaleWidth}v-8`} />
+    <text x="24" y={sheet.height - 52}>{`${SCALE_KM} km`}</text>
+  </g>
+</svg>
+
+<style>
+  .sketch {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .sketch-paper {
+    fill: var(--paper);
+  }
+
+  .sketch-land {
+    fill: var(--paper-deep);
+  }
+
+  .sketch-water {
+    fill: var(--sea);
+    stroke: var(--sea-line);
+    stroke-width: 1;
+  }
+
+  .sketch-river,
+  .sketch-road,
+  .sketch-highway,
+  .sketch-scale {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .sketch-river {
+    stroke: var(--sea-line);
+    stroke-width: 1.5;
+  }
+
+  .sketch-road {
+    stroke: var(--hairline);
+    stroke-width: 1.5;
+  }
+
+  .sketch-highway {
+    stroke: var(--muted);
+    stroke-width: 2.5;
+    opacity: 0.6;
+  }
+
+  .sketch-records {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .sketch-glow {
+    stroke: var(--accent-tint);
+    stroke-width: 34;
+    opacity: 0.14;
+  }
+
+  .sketch-glow-core {
+    stroke: var(--accent-tint);
+    stroke-width: 16;
+    opacity: 0.22;
+  }
+
+  .sketch-halo {
+    stroke: var(--paper);
+    stroke-width: 10;
+  }
+
+  .sketch-record {
+    stroke: var(--pin);
+    stroke-width: 7;
+  }
+
+  .sketch-labels,
+  .sketch-margin {
+    font-family: var(--font-mono);
+    letter-spacing: var(--letter-spacing-meta);
+    paint-order: stroke;
+    stroke: var(--paper);
+    stroke-linejoin: round;
+  }
+
+  .sketch-labels {
+    font-size: 20px;
+    fill: var(--ink-soft);
+    stroke-width: 5;
+    text-anchor: middle;
+  }
+
+  .sketch-margin {
+    font-size: 16px;
+    fill: var(--muted);
+    stroke-width: 4;
+  }
+
+  .sketch-margin .sketch-scale {
+    stroke: var(--muted);
+    stroke-width: 2;
+  }
+
+  @media (width < 560px) {
+    .sketch-labels,
+    .sketch-margin text {
+      display: none;
+    }
+  }
+</style>

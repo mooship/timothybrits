@@ -42,6 +42,16 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/tiles/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+  ! Content-Type
+  Content-Type: application/vnd.mapbox-vector-tile
+
+/maps/jacarandas.geojson
+  ! Content-Type
+  Content-Type: application/geo+json
+
 /pagefind/*
   ! Cache-Control
   Cache-Control: public, max-age=3600

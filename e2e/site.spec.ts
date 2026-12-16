@@ -24,6 +24,7 @@ const PAGES = [
   "/uses",
   "/colophon",
   "/links",
+  "/maps",
   "/malak",
   "/palestine",
   "/this-page-does-not-exist",
@@ -682,6 +683,52 @@ test.describe("without JavaScript", () => {
   test("the shelf shows its sketch of three orbits", async ({ page }) => {
     await page.goto("/shelf");
     await expect(page.locator(".three-body-sketch")).toBeVisible();
+  });
+
+  test("the maps page shows its drawn map and no live map button", async ({
+    page,
+  }) => {
+    await page.goto("/maps");
+    await expect(
+      page.getByRole("img", { name: /recorded jacarandas/ })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Open the live map" })
+    ).toBeHidden();
+  });
+});
+
+test.describe("the jacaranda map", () => {
+  test("serves its tiles and records from this site", async ({ request }) => {
+    const tile = await request.get("/tiles/pretoria/10/591/587.mvt");
+    expect(tile.status()).toBe(200);
+    expect(tile.headers()["content-type"]).toBe(
+      "application/vnd.mapbox-vector-tile"
+    );
+    const records = await request.get("/maps/jacarandas.geojson");
+    expect((await records.json()).features).toHaveLength(250);
+  });
+
+  test("opens the live map on a press, with nothing blocked", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto("/maps");
+    await page.getByRole("button", { name: "Open the live map" }).click();
+    await expect(page.locator(".map-live canvas")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.locator(".map-frame")).toHaveClass(/is-live/, {
+      timeout: 30_000,
+    });
+    await expect(
+      page.getByRole("button", { name: "Open the live map" })
+    ).toBeHidden();
+    expect(errors).toEqual([]);
   });
 });
 

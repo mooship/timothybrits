@@ -40,14 +40,15 @@ The dev server runs at http://localhost:4321.
 ```text
 src/
   worker.ts         Worker entry: Markdown for Accept: text/markdown
-  integrations/     Build step that writes a Markdown copy of every page
-  pages/            Routes: home, /work, /projects, /now, /shelf, /uses,
+  integrations/     Build steps: a Markdown copy of every page, and the map tiles
+  pages/            Routes: home, /work, /projects, /now, /shelf, /uses, /maps,
                     /malak, /palestine, 404, feeds, robots.txt, llms.txt, llms-full.txt,
                     the blog (posts also as .md) and tags, OG images, /health
   sections/         Markdown for the home sheets and the standalone pages
   content/blog/     Blog posts
+  data/             The jacaranda records and the Pretoria basemap for /maps
   components/       Island, PageHead, PostListItem, TagList, BackLink,
-                    Contour, Tatreez
+                    Contour, Tatreez, JacarandaSketch
   layouts/          Layout.astro (header, sheet strip, footer, SEO)
   scripts/          Client scripts, see ARCHITECTURE.md
   lib/              Blog, feed, XML, email, contrast and easter-egg
@@ -61,7 +62,7 @@ e2e/                Playwright site checks and axe scans
 ## Editing content
 
 1. The home page is `src/pages/index.astro`: a hero (the heading lives in that file, `intro.md` is the line under it), then the field book, the island, Projects (the MapCairn screenshot and `opensource.md`), and Notes (the three newest notes, with a link to the longer posts). The footer shows `personal.md`. Malak is `malak.md`, on her own page at `/malak` and linked from the footer only.
-2. `/now`, `/work`, `/uses`, `/colophon`, `/malak` and `/palestine` read the markdown file of the same name in `src/sections/`. The Work page opens with what the owner wants to work on next, then a short CV, not a second record of employment details.
+2. `/now`, `/work`, `/uses`, `/colophon`, `/malak` and `/palestine` read the markdown file of the same name in `src/sections/`. The Work page opens with what the owner wants to work on next, then a short CV, not a second record of employment details. `/maps` reads its words from `jacarandas.md`, and its records and credits from `src/data/jacarandas.json`.
 3. Posts go in `src/content/blog/`. Frontmatter takes `title`, `description`, `pubDate`, `updatedDate`, `draft`, `featured` and `tags` (an array). `featured: true` puts a post in the Start here list on `/blog`. `draft: true` keeps a post out of the blog index, all three feeds, the sitemap and `llms.txt`.
 4. Run `pnpm run lint`, `pnpm test` and `pnpm run build` before pushing.
 
