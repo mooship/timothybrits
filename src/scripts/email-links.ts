@@ -4,8 +4,9 @@ const RESET_DELAY_MS = 2000;
 const COPY_LABEL = "Copy email";
 
 /**
-Fills in every `a[data-email]` under `root` with a `mailto:` link. Links that
-also carry `data-email-text` show the address as their text. A link with
+Fills in every `a[data-email]` under `root` with a `mailto:` link, adding
+`data-email-subject` as the subject when a link carries one. Links that also
+carry `data-email-text` show the address as their text. A link with
 `data-email-copy` reads "Copy email" and copies the address on a plain tap,
 announcing it in `[data-copy-status]`; if copying fails it opens the mail app
 with `open`, and a modified click (a new tab, say) is left to the browser.
@@ -21,7 +22,10 @@ export function revealEmailLinks(
   for (const link of root.querySelectorAll<HTMLAnchorElement>(
     "a[data-email]"
   )) {
-    link.href = `mailto:${address}`;
+    const subject = link.dataset.emailSubject;
+    link.href = subject
+      ? `mailto:${address}?subject=${encodeURIComponent(subject)}`
+      : `mailto:${address}`;
     if (link.dataset.emailText !== undefined) {
       link.textContent = address;
     }

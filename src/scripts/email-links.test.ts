@@ -41,6 +41,18 @@ describe("revealEmailLinks", () => {
     );
   });
 
+  it("adds an encoded subject when data-email-subject is set", () => {
+    document.body.innerHTML = `<a href="/work#contact" data-email data-email-subject="Re: Cabo Verde, 0-0 & more">Reply by email</a>`;
+
+    revealEmailLinks(document);
+
+    const link = document.querySelector("a");
+    expect(link?.getAttribute("href")).toBe(
+      "mailto:hello@timothybrits.co.za?subject=Re%3A%20Cabo%20Verde%2C%200-0%20%26%20more"
+    );
+    expect(link?.textContent).toBe("Reply by email");
+  });
+
   it("leaves other links alone", () => {
     document.body.innerHTML = `<a href="/blog">Writing</a>`;
 

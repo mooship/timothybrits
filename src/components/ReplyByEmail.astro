@@ -1,0 +1,23 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<p class="reply no-print">
+  Something to add? <a href="/work#contact" data-email data-email-subject={`Re: ${title}`}>Reply by email</a>
+</p>
+
+<style>
+  .reply {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+
+  .reply a {
+    display: inline-block;
+    padding-block: var(--s2);
+  }
+</style>
