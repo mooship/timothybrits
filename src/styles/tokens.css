@@ -1,8 +1,8 @@
 /* The current look is in DESIGN.md. Both colour schemes follow the system setting, and print is always black on white. */
 /* Contrast is asserted, not documented here: src/lib/contrast.test.ts holds the text, link, button and focus-ring ratios on both surfaces, and src/lib/code-theme.test.ts holds the syntax colours, which sit on one light surface (--code-bg) in both schemes. A colour change that breaks either fails a test. */
 /* The island map: sea, a land tint for each contour level from the coast to the summit, green contours and accent pictograms. Labels sit on paper plates, so the tints carry no text. */
-/* The three suns on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
-/* The raised 3D island is a lit model: --shore-* run from clear shallows to deeper water with a white surf line, --terrain-1 to --terrain-9 from the coast to the summit (pale warm flats, then greens, a fresh green at the top), --terrain-pan the pale flats of the coast and --terrain-field the small meadows, --creature-body, --creature-belly and --creature-spout colour the rare large animal that surfaces in the open water, --tree-trunk, --tree-frond, --tree-leaf and --tuft-leaf colour the trees and scrub and --tuft-bloom-1 and --tuft-bloom-2 the flowers, and the small models are whitewash (--model-wall) and three bright washes, terracotta, light stone and glass. Its light follows the sun over Pretoria: --light-day is the sun's colour and --light-sky the sky's (warm by day, cool in the dark scheme), --light-horizon warms sunrise and sunset, --light-night lights the night and --banner-top, --banner-bottom, --banner-fringe, --banner-band, --banner-edge and --banner-hoist paint the summit flag, and --model-lamp is the lit lighthouse, campfire, lanterns and windows. The flat map keeps its survey tints, and nothing on these colours carries text. Tokens are named by role, never by theme, place, plant or colour. */
+/* The three suns sketched on the shelf (a core and its glow) and the marker over the island's house are decorative, but the core and the marker hold 3:1 against paper so they never fade out. */
+/* The island's occasion drawings use a few bright colours: --tree-leaf for leaves, --model-lamp for lit candles and lanterns, and --banner-top, --banner-bottom, --banner-band, --banner-edge, --banner-hoist and --banner-fringe for the flag. Nothing on them carries text. Tokens are named by role, never by theme, place, plant or colour. */
 /* Spacing runs on a 4px unit. Controls are at least 44px tall. */
 :root {
   color-scheme: light dark;
@@ -37,39 +37,8 @@
   --star-core: #b4500c;
   --star-rim: #d98a2b;
   --marker: #1a8f3a;
-  --shore-shallow: #45d8cc;
-  --shore-deep: #1769b0;
-  --shore-foam: #ffffff;
-  --creature-body: #4b6074;
-  --creature-belly: #b8c8d0;
-  --creature-spout: #f4f8f6;
-  --terrain-1: #f3e3b0;
-  --terrain-2: #d6e48a;
-  --terrain-3: #b3df6b;
-  --terrain-4: #9dd35f;
-  --terrain-5: #89c855;
-  --terrain-6: #77bd4f;
-  --terrain-7: #69b34b;
-  --terrain-8: #5fb04b;
-  --terrain-9: #72c653;
-  --terrain-pan: #f8edc6;
-  --terrain-field: #bfdc5e;
   --tree-trunk: #8a6238;
   --tree-leaf: #3f9d47;
-  --tuft-leaf: #58b84c;
-  --tree-frond: #55bf4a;
-  --tuft-bloom-1: #f2688c;
-  --tuft-bloom-2: #ffd23f;
-  --light-day: #fff1cc;
-  --light-sky: #fffbea;
-  --model-wall: #fbf6ea;
-  --model-wash-1: #ffd76e;
-  --model-wash-2: #ff9d88;
-  --model-wash-3: #7fd3d6;
-  --model-roof: #dd5a3c;
-  --model-stone: #aaa192;
-  --model-glass: #bfe0e0;
-  --model-band: #e5493a;
   --model-lamp: #ffd27a;
   --banner-top: #e03c31;
   --banner-bottom: #001489;
@@ -77,17 +46,8 @@
   --banner-band: #007749;
   --banner-edge: #ffb81c;
   --banner-hoist: #000000;
-  --light-horizon: #ffb070;
-  --light-night: #9fb3e6;
   --code-bg: #e9e3d7;
   --code-ink: #26231f;
-  --sun-core: #ffe9a8;
-  --sun-rim: #f2b34a;
-  --star-sky: #110e1a;
-  --star-line: #3b3352;
-  --star-label: #ece8f4;
-  --star-planet: #cdbcf5;
-  --star-planet-alt: #9fd1c4;
   --letter-spacing-meta: 0.05em;
   --content-width: 1200px;
   --measure: 68ch;
@@ -140,39 +100,8 @@
     --star-core: #ffd27a;
     --star-rim: #e8873a;
     --marker: #5fe07f;
-    --shore-shallow: #27a3a4;
-    --shore-deep: #0e3d6e;
-    --shore-foam: #b5dfe0;
-    --creature-body: #44586d;
-    --creature-belly: #8ea5b4;
-    --creature-spout: #bcd6dc;
-    --terrain-1: #b8b088;
-    --terrain-2: #86a665;
-    --terrain-3: #5a9656;
-    --terrain-4: #55945a;
-    --terrain-5: #509259;
-    --terrain-6: #4d935e;
-    --terrain-7: #4c9a66;
-    --terrain-8: #4fa26d;
-    --terrain-9: #64b883;
-    --terrain-pan: #c4bd94;
-    --terrain-field: #6e9448;
     --tree-trunk: #7a5b3c;
     --tree-leaf: #368850;
-    --tuft-leaf: #4f9d5a;
-    --tree-frond: #4aa062;
-    --tuft-bloom-1: #b85574;
-    --tuft-bloom-2: #c9a63a;
-    --light-day: #c6d2fa;
-    --light-sky: #9fb0e8;
-    --model-wall: #e8e4d8;
-    --model-wash-1: #d9bb74;
-    --model-wash-2: #cf917f;
-    --model-wash-3: #7dbcc2;
-    --model-roof: #bd5b43;
-    --model-stone: #8f8a80;
-    --model-glass: #6f9e9c;
-    --model-band: #c04a38;
     --model-lamp: #ffd27a;
     --banner-top: #b9352c;
     --banner-bottom: #1a2a8a;
@@ -180,7 +109,5 @@
     --banner-band: #1b7a55;
     --banner-edge: #d9a21c;
     --banner-hoist: #0b0b0b;
-    --light-horizon: #e8975c;
-    --light-night: #9aaee6;
   }
 }

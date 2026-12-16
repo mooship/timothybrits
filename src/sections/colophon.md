@@ -16,11 +16,11 @@ Claude, Anthropic's AI model, writes most of the code here. I decide what the si
 
 The design is called Datum, after the fixed point every measurement on a map is taken from. Each page is a survey sheet, with the coordinates of Pretoria along the top and ruled lines between sections. You don't need JavaScript to read any page.
 
-The palette is warm paper and ink with one accent, jacaranda violet, after Pretoria in October, and it turns into a deep ink chart in dark mode. The island on the home page is a contour map in SVG, and a 3D island in three.js that loads only when you ask for it. Text passes WCAG AAA contrast in both colour schemes, and nothing moves under a reduced-motion preference.
+The palette is warm paper and ink with one accent, jacaranda violet, after Pretoria in October, and it turns into a deep ink chart in dark mode. The island on the home page is a contour map drawn in SVG at build time, and each place on it is a page of the site. Text passes WCAG AAA contrast in both colour schemes, and nothing moves under a reduced-motion preference.
 
 ## Performance and privacy
 
-No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site. Cloudflare, which hosts the site, keeps request logs that include details such as your IP address and the page you asked for, with the query string removed. The site also stores a few small things in your browser, such as the sound setting, and they never leave it.
+No tracking scripts beyond [Cloudflare Web Analytics](https://www.cloudflare.com/web-analytics/), which is cookieless and doesn't fingerprint. Fonts and search assets are served from this site. Cloudflare, which hosts the site, keeps request logs that include details such as your IP address and the page you asked for, with the query string removed. The site also stores a few small things in your browser, such as which field note you saw last, and they never leave it.
 
 ## Source
 

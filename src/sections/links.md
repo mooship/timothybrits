@@ -41,3 +41,10 @@ If you'd like to link here, this button is free to use. Save it to your own site
 ```html
 <a href="https://timothybrits.co.za"><img src="https://timothybrits.co.za/88x31.png" width="88" height="31" alt="Timothy Brits"></a>
 ```
+
+Two more buttons, made in the same spirit. These ones only lead around this site.
+
+<ul class="badges" role="list">
+<li><a class="badge" href="/now#where-i-am"><span>Made in</span><span>South Africa</span></a></li>
+<li><a class="badge" href="/projects#why-maps"><span>Best viewed</span><span>with a map</span></a></li>
+</ul>
