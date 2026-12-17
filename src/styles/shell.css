@@ -275,6 +275,7 @@ main:focus {
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background: var(--paper);
+  font-size: 1rem;
 }
 
 .site-footer .webring a.webring-step:hover {
@@ -286,6 +287,10 @@ main:focus {
 
 .site-footer .meta-label {
   margin: var(--s2) 0 0 0;
+}
+
+.site-footer .webring + .meta-label {
+  margin-top: var(--s4);
 }
 
 .email-copy {
