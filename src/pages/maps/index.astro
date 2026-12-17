@@ -6,7 +6,7 @@ import snapshot from "../../data/jacarandas.json";
 import Layout from "../../layouts/Layout.astro";
 import { formatDate } from "../../lib/dates";
 import { SIGHTINGS_PATH } from "../../lib/map-style";
-import { inView, MAP_TITLE } from "../../lib/pretoria";
+import { inView } from "../../lib/pretoria";
 import {
   countBySource,
   GBIF_SEARCH,
@@ -37,7 +37,6 @@ const shown = records.filter(inView).length;
     <JacarandasContent />
     <figure class="wide jacaranda-figure">
       <div class="map-frame" data-map-frame>
-        <p class="map-title">{MAP_TITLE}</p>
         <JacarandaSketch />
       </div>
       <figcaption>
@@ -120,31 +119,6 @@ const shown = records.filter(inView).length;
     position: relative;
     border: 1px solid var(--hairline);
     overflow: hidden;
-  }
-
-  /* Set over both maps, and out of the way of the live map's pointer. */
-  .map-title {
-    position: absolute;
-    top: var(--s3);
-    left: var(--s3);
-    z-index: 1;
-    margin: 0;
-    padding: var(--s1) var(--s2);
-    border: 1px solid var(--hairline);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    line-height: 1.25;
-    pointer-events: none;
-  }
-
-  @media (width < 560px) {
-    .map-title {
-      top: var(--s2);
-      left: var(--s2);
-      font-size: 0.875rem;
-    }
   }
 
   /* The script adds the live map, so it carries no scoping attribute and is

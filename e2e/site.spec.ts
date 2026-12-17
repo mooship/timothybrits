@@ -699,7 +699,7 @@ test.describe("without JavaScript", () => {
       page.getByRole("img", { name: /recorded jacarandas/ })
     ).toBeVisible();
     await expect(page.locator("[data-map-status]")).toBeEmpty();
-    await expect(page.locator(".map-frame .map-title")).toHaveText(/^Pretoria/);
+    await expect(page.locator(".map-frame .map-title")).toHaveCount(0);
   });
 });
 
@@ -747,7 +747,6 @@ test.describe("the jacaranda map", () => {
       expect(Math.abs(canvas.width - frame.width)).toBeLessThan(3);
     }
     await expect(page.locator(".map-frame .sketch")).toBeHidden();
-    await expect(page.locator(".map-frame .map-title")).toBeVisible();
     await expect(page.locator("[data-map-status]")).toContainText("arrow keys");
     expect(errors).toEqual([]);
   });

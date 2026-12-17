@@ -6,9 +6,6 @@ where most of the records are.
 */
 export const VIEW_BOUNDS: Bounds = [28.12, -25.84, 28.36, -25.69];
 
-/** The title set on the map itself. */
-export const MAP_TITLE = "Pretoria · Tshwane, jacaranda city";
-
 /** Where the drawing sets a place's name: beside its mark, or on an area. */
 export type Side = "above" | "below" | "left" | "right" | "on";
 
