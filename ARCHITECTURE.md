@@ -2,6 +2,31 @@
 
 How the site is put together, for anyone changing the shell, the design system, the island, the build or the Worker. The rules that hold for every change are in [AGENTS.md](AGENTS.md); the look is in [DESIGN.md](DESIGN.md).
 
+**Repo layout:**
+
+```text
+src/
+  worker.ts         Worker entry: Markdown for Accept: text/markdown
+  integrations/     Build steps: a Markdown copy of every page, the map tiles
+                    and the map label glyphs
+  pages/            Routes: home, /notes, /work, /projects, /now, /shelf, /uses,
+                    /maps, /links, /colophon, /malak, /palestine, 404, feeds,
+                    robots.txt, llms.txt, llms-full.txt, the blog (posts also
+                    as .md) and tags, OG images, /health
+  sections/         Markdown for the home sheets and the standalone pages
+  content/blog/     Blog posts
+  content/notes/    Notes
+  data/             The jacaranda records, Pretoria basemap and elevation for /maps
+  components/       Island, NoteEntry, PageHead, PostListItem and the drawings
+  layouts/          Layout.astro (header, sheet strip, footer, SEO)
+  scripts/          Client scripts
+  lib/              Content, feed, XML, email, contrast and easter-egg
+                    helpers, each with a test file
+  styles/           tokens, base, typography, shell, code, print
+  __mocks__/        Vitest stub for astro:content
+public/             Favicons, _headers and other static files
+e2e/                Playwright site checks and axe scans
+```
 
 **How a page is assembled:** `Layout.astro` owns the head (meta, Open Graph, JSON-LD), the skip link, the header with the main nav and the sheet strip (a mono line with the page's `sheet` label and the coordinates of Pretoria), `<main id="main-content">` and the footer. A page passes `sheet` and fills the slot; standalone pages put a `.page` wrapper inside, which `typography.css` styles as the reading column, and open it with `PageHead.astro`, which renders the one `h1.page-title` and, for a page with a place on the island, a small locator map (from `pageLandmarks` in `src/lib/landmarks.ts`). Blog posts and `/malak` keep their own headers. The header nav is the `NAV` constant in `Layout.astro` and keeps to six links, Notes first, so it fits one line on a phone: its gaps close up below 26rem, and below 22rem the type drops to 0.75rem so it still fits at 320px (an e2e test checks this from 320px to 430px); every other page goes in `MORE_NAV`, the footer nav. Adding a page to either is the whole job. There is no client router: every navigation is a normal page load, and the only site-wide scripts are `src/scripts/email.ts` and `src/scripts/egg.ts`. `src/scripts/copy-code.ts` loads only on pages with code: posts, the two project write-ups and `/links`.
 
