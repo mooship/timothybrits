@@ -185,25 +185,34 @@ test.describe("navigation and focus", () => {
     await expect(footer).not.toContainText("©");
   });
 
-  test("the footer links to the next and previous sites in the webring", async ({
-    page,
-  }) => {
-    await page.goto("/now");
-    const ring = page.getByRole("navigation", { name: "Webring" });
-    await expect(
-      ring.getByRole("link", { name: "Hotline Webring" })
-    ).toHaveAttribute("href", "https://hotlinewebring.club/");
-    await expect(
-      ring.getByRole("link", { name: "Previous site" })
-    ).toHaveAttribute(
-      "href",
-      "https://hotlinewebring.club/timothybrits/previous"
-    );
-    await expect(ring.getByRole("link", { name: "Next site" })).toHaveAttribute(
-      "href",
-      "https://hotlinewebring.club/timothybrits/next"
-    );
-  });
+  for (const [ring, home, previous, next] of [
+    [
+      "Hotline Webring",
+      "https://hotlinewebring.club/",
+      "https://hotlinewebring.club/timothybrits/previous",
+      "https://hotlinewebring.club/timothybrits/next",
+    ],
+    [
+      "IndieWeb Webring",
+      "https://xn--sr8hvo.ws",
+      "https://xn--sr8hvo.ws/previous",
+      "https://xn--sr8hvo.ws/next",
+    ],
+  ]) {
+    test(`the home page footer links round the ${ring}`, async ({ page }) => {
+      await page.goto("/");
+      const band = page.getByRole("navigation", { name: "Webrings" });
+      await expect(
+        band.getByRole("link", { name: ring, exact: true })
+      ).toHaveAttribute("href", home);
+      await expect(
+        band.getByRole("link", { name: `Previous site in the ${ring}` })
+      ).toHaveAttribute("href", previous);
+      await expect(
+        band.getByRole("link", { name: `Next site in the ${ring}` })
+      ).toHaveAttribute("href", next);
+    });
+  }
 
   test("the home page names GitHub as rel=me, for IndieAuth sign-in", async ({
     page,
