@@ -205,6 +205,20 @@ test.describe("navigation and focus", () => {
     );
   });
 
+  test("the home page names GitHub as rel=me, for IndieAuth sign-in", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(
+      page.locator('head link[rel="me"][href="https://github.com/Mooship"]')
+    ).toHaveCount(1);
+    await expect(
+      page
+        .getByRole("contentinfo")
+        .locator('a[rel="me"][href="https://github.com/Mooship"]')
+    ).toHaveText("GitHub");
+  });
+
   test("Palestine is linked from the footer, not the island", async ({
     page,
   }) => {

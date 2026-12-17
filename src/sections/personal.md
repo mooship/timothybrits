@@ -1,4 +1,4 @@
-- [GitHub](https://github.com/Mooship)
+- <a href="https://github.com/Mooship" rel="me">GitHub</a>
 - [LinkedIn](https://www.linkedin.com/in/timothybrits)
 - [Instagram](https://www.instagram.com/jakaranda.tim/)
 - [Threads](https://www.threads.com/@red.sprout/)
