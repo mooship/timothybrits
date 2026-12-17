@@ -9,9 +9,9 @@
   overflow: visible;
   white-space: normal;
   padding: var(--s3) var(--s4);
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-mono);
+  background: var(--text);
+  color: var(--surface);
+  font-family: var(--font-meta);
   font-size: 0.875rem;
   z-index: var(--z-skip-link);
   text-decoration: none;
@@ -58,7 +58,7 @@ main:focus {
 
 /* Header and sheet strip */
 .site-header {
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 .site-header-row {
@@ -67,14 +67,14 @@ main:focus {
   align-items: center;
   justify-content: space-between;
   gap: var(--s2) var(--s6);
-  border-bottom: 1.5px solid var(--rule);
+  border-bottom: 1.5px solid var(--border-strong);
   padding-bottom: var(--s1);
 }
 
 .site-brand {
   font-size: 1.5rem;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
   padding: var(--s2) 0;
 }
@@ -101,14 +101,14 @@ main:focus {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
-  font-family: var(--font-mono);
+  font-family: var(--font-meta);
   font-size: 0.8125rem;
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--text);
   text-decoration: none;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--signal);
+  text-decoration-color: var(--accent);
   text-underline-offset: 8px;
 }
 
@@ -155,7 +155,7 @@ main:focus {
 /* Footer */
 .site-footer {
   margin-top: var(--s16);
-  border-top: 3px double var(--rule);
+  border-top: 3px double var(--border-strong);
   padding-top: var(--s5);
 }
 
@@ -191,7 +191,7 @@ main:focus {
 
 .elsewhere li {
   margin: 0;
-  color: var(--ink);
+  color: var(--text);
 }
 
 /* Smaller than the cause links above, so contact fits one line on most phones. */
@@ -205,9 +205,9 @@ main:focus {
 /* The webring band: a title, then one row per ring with previous and next either side of its name. */
 .site-footer .webring {
   margin-top: var(--s6);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--paper-deep);
+  background: var(--surface-raised);
   padding: var(--s3) var(--s4);
 }
 
@@ -228,17 +228,17 @@ main:focus {
   width: 1.75rem;
   height: 1.75rem;
   fill: none;
-  stroke: var(--contour);
+  stroke: var(--accent-line);
   stroke-width: 1.5;
 }
 
 .webring-stop {
-  fill: var(--paper-deep);
+  fill: var(--surface-raised);
 }
 
 .webring-stop:nth-child(8) {
-  fill: var(--signal);
-  stroke: var(--signal);
+  fill: var(--accent);
+  stroke: var(--accent);
 }
 
 .site-footer .webring ul {
@@ -256,32 +256,32 @@ main:focus {
 }
 
 .webring-row + .webring-row {
-  border-top: 1px dashed var(--rule);
+  border-top: 1px dashed var(--border-strong);
 }
 
 .site-footer .webring a.webring-name {
   justify-content: center;
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1.25rem;
   font-style: italic;
   letter-spacing: 0;
   text-transform: none;
-  color: var(--signal);
+  color: var(--accent);
 }
 
 .site-footer .webring a.webring-step {
   justify-content: center;
   width: var(--target);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius);
-  background: var(--paper);
+  background: var(--surface);
   font-size: 1rem;
 }
 
 .site-footer .webring a.webring-step:hover {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: var(--on-signal);
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
   text-decoration-line: none;
 }
 
@@ -295,7 +295,7 @@ main:focus {
 
 .email-copy {
   font: inherit;
-  font-family: var(--font-mono);
+  font-family: var(--font-meta);
   font-size: 0.8125rem;
   min-height: var(--target);
   min-width: calc(7ch + 2 * var(--s3) + 2px);
@@ -303,12 +303,12 @@ main:focus {
   text-align: center;
   background: transparent;
   color: var(--link);
-  border: 1px solid var(--muted);
+  border: 1px solid var(--text-muted);
   cursor: pointer;
 }
 
 .email-copy:hover {
-  border-color: var(--rule);
+  border-color: var(--border-strong);
 }
 
 /* Buttons, used by the start-here row and the project cards */
@@ -317,17 +317,17 @@ main:focus {
   align-items: center;
   min-height: var(--target);
   padding: 0 var(--s5);
-  background: var(--signal);
-  color: var(--on-signal);
-  font-family: var(--font-mono);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-meta);
   font-size: 0.875rem;
   letter-spacing: 0.04em;
   text-decoration: none;
 }
 
 .app-button:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--text);
+  color: var(--surface);
 }
 
 /* Project cards, written as HTML in src/sections/opensource.md */
@@ -342,9 +342,9 @@ main:focus {
 
 .app-card {
   margin: 0;
-  border-top: 1px solid var(--rule);
+  border-top: 1px solid var(--border-strong);
   padding-top: var(--s4);
-  color: var(--ink);
+  color: var(--text);
 }
 
 .app-card h3 {
@@ -356,7 +356,7 @@ main:focus {
   margin: 0 0 var(--s4) 0;
   font-size: 1.125rem;
   line-height: 1.55;
-  color: var(--ink-soft);
+  color: var(--text-soft);
 }
 
 .app-actions {
@@ -378,7 +378,7 @@ main:focus {
   list-style: none;
   margin: 0 0 var(--s8) 0;
   padding: 0;
-  border-bottom: 1px solid var(--rule);
+  border-bottom: 1px solid var(--border-strong);
 }
 
 /* Forced colours (Windows High Contrast) drop backgrounds, so buttons keep a border. */
@@ -432,18 +432,18 @@ main:focus {
 
 .share-btn {
   background: transparent;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border-strong);
   padding: 0 var(--s4);
   min-height: var(--target);
   min-width: var(--target);
-  font: 400 0.8125rem / 1.2 var(--font-mono);
+  font: 400 0.8125rem / 1.2 var(--font-meta);
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--text);
   cursor: pointer;
 }
 
 .share-btn:hover {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--text);
+  color: var(--surface);
 }

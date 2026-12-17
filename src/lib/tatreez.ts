@@ -9,7 +9,7 @@ interface Stitch {
   readonly x: number;
   /** Grid row, with 0 at the centre. */
   readonly y: number;
-  readonly tone: "ink" | "accent";
+  readonly tone: "text" | "accent";
 }
 
 /** The grid reaches this many stitches from the centre. */
@@ -47,7 +47,7 @@ function onOutline(x: number, y: number, square: number, diamond: number) {
 
 function stitchAt(x: number, y: number): Stitch["tone"] | undefined {
   if (onOutline(x, y, 5, 8)) {
-    return "ink";
+    return "text";
   }
   if (onOutline(x, y, 3, 5) || Math.abs(x) + Math.abs(y) <= 1) {
     return "accent";
@@ -80,8 +80,8 @@ export function stitchesPath(stitches: readonly Stitch[]): string {
     .join("");
 }
 
-export const TATREEZ_INK = stitchesPath(
-  TATREEZ_STITCHES.filter((s) => s.tone === "ink")
+export const TATREEZ_TEXT = stitchesPath(
+  TATREEZ_STITCHES.filter((s) => s.tone === "text")
 );
 
 export const TATREEZ_ACCENT = stitchesPath(

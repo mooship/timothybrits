@@ -108,7 +108,7 @@ const notes = (await getNotes()).slice(0, NOTE_COUNT);
     grid-template-columns: 170px 1fr;
     column-gap: var(--s6);
     align-items: baseline;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border-strong);
   }
 
   @media (max-width: 560px) {
@@ -135,10 +135,10 @@ const notes = (await getNotes()).slice(0, NOTE_COUNT);
     width: 100%;
     height: 36px;
     padding: 0 12px 0 32px;
-    font: 16px var(--font-serif);
-    color: var(--ink);
-    background: var(--paper);
-    border: 1px solid var(--ink-soft);
+    font: 16px var(--font-body);
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--text-soft);
     border-radius: var(--radius);
     appearance: none;
   }
@@ -159,14 +159,14 @@ const notes = (await getNotes()).slice(0, NOTE_COUNT);
     height: 14px;
     transform: translateY(-50%);
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--text);
     stroke-width: 1.8;
     stroke-linecap: round;
     pointer-events: none;
   }
 
   .search-start::placeholder {
-    color: var(--ink);
+    color: var(--text);
   }
 
   .tags-link {
@@ -183,21 +183,21 @@ const notes = (await getNotes()).slice(0, NOTE_COUNT);
   }
 
   .search-wrapper :global(.pagefind-ui) {
-    --pf-background: var(--paper);
-    --pf-border: var(--ink-soft);
-    --pf-border-focus: var(--signal);
+    --pf-background: var(--surface);
+    --pf-border: var(--text-soft);
+    --pf-border-focus: var(--accent);
     --pf-border-radius: var(--radius);
-    --pf-font: var(--font-serif);
-    --pf-hover: var(--paper-deep);
-    --pf-mark: var(--ink);
+    --pf-font: var(--font-body);
+    --pf-hover: var(--surface-raised);
+    --pf-mark: var(--text);
     /* 16px keeps iOS Safari from zooming the page when the input is focused. */
     --pf-input-font-size: 16px;
-    --pf-outline-focus: var(--signal);
+    --pf-outline-focus: var(--accent);
     --pf-outline-offset: 2px;
     --pf-outline-width: 3px;
-    --pf-text: var(--ink);
-    --pf-text-muted: var(--ink);
-    --pf-text-secondary: var(--ink);
+    --pf-text: var(--text);
+    --pf-text-muted: var(--text);
+    --pf-text-secondary: var(--text);
   }
 
   @media (max-width: 760px), (pointer: coarse) {

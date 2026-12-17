@@ -5,7 +5,7 @@ description: "Work on the home page island map: the modules, the rules any look 
 
 # Island
 
-`Island.astro` is the home page map and its marker, an SVG drawn at build time with no script of its own. Each module has one job: `src/lib/terrain.ts` holds `heightAt`, the contour levels and the summit; `contours.ts` traces the height field into the map's bands, contour lines and depth lines; `landmarks.ts` holds the landmarks (`LANDMARKS`, all ten), the places with a plate (`PLACES`, one per page), their pictograms (`LANDMARK_ICONS`), `plateName` and `pageLandmarks`; `ease.ts` the shared smoothstep. The map takes its colours from `--sea`, `--sea-line`, `--land-*`, `--contour-ink`, `--pin` and `--marker`, and the occasion drawings from `--tree-leaf`, `--model-lamp` and the `--banner-*` tokens; nothing on those colours carries text.
+`Island.astro` is the home page map and its marker, an SVG drawn at build time with no script of its own. Each module has one job: `src/lib/terrain.ts` holds `heightAt`, the contour levels and the summit; `contours.ts` traces the height field into the map's bands, contour lines and depth lines; `landmarks.ts` holds the landmarks (`LANDMARKS`, all ten), the places with a plate (`PLACES`, one per page), their pictograms (`LANDMARK_ICONS`), `plateName` and `pageLandmarks`; `ease.ts` the shared smoothstep. The map takes its colours from `--sea`, `--sea-line`, `--land-*`, `--contour-line`, `--pin` and `--marker`, and the occasion drawings from `--tree-leaf`, `--model-lamp` and the `--banner-*` tokens; nothing on those colours carries text.
 
 ## Rules for any look
 

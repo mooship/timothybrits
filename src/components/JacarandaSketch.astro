@@ -59,7 +59,7 @@ const landmarks = places.filter(({ kind }) => kind === "landmark");
 const apies = labelBeside(at(...APIES), "right");
 const scaleWidth = Math.round((SCALE_KM / kilometresAcross(VIEW_BOUNDS)) * sheet.width);
 const [, south, east] = VIEW_BOUNDS;
-const label = `A map of central and eastern Pretoria with its ridges shaded, ${landmarks.map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")} marked, and a purple dot for each of the ${shown.length} recorded jacarandas in view.`;
+const label = `A map of central and eastern Pretoria with its ridges shaded, ${landmarks.map(({ name }) => name).join(", ").replace(/, ([^,]*)$/, " and $1")} marked, and a dot for each of the ${shown.length} recorded jacarandas in view.`;
 ---
 
 <svg class="sketch" viewBox={`0 0 ${sheet.width} ${sheet.height}`} role="img" aria-label={label}>
@@ -69,7 +69,7 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
     </mask>
     <path id="jacaranda-records" d={records} />
   </defs>
-  <rect class="sketch-paper" width={sheet.width} height={sheet.height} />
+  <rect class="sketch-surface" width={sheet.width} height={sheet.height} />
   <path class="sketch-land" d={land} />
   <rect class="sketch-relief" width={sheet.width} height={sheet.height} mask="url(#jacaranda-relief)" />
   <path class="sketch-water" d={water} />
@@ -113,12 +113,12 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
     height: auto;
   }
 
-  .sketch-paper {
-    fill: var(--paper);
+  .sketch-surface {
+    fill: var(--surface);
   }
 
   .sketch-land {
-    fill: var(--paper-deep);
+    fill: var(--surface-raised);
   }
 
   .sketch-relief {
@@ -146,12 +146,12 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
   }
 
   .sketch-road {
-    stroke: var(--hairline);
+    stroke: var(--border);
     stroke-width: 1.5;
   }
 
   .sketch-highway {
-    stroke: var(--muted);
+    stroke: var(--text-muted);
     stroke-width: 2.5;
     opacity: 0.6;
   }
@@ -174,7 +174,7 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
   }
 
   .sketch-halo {
-    stroke: var(--paper);
+    stroke: var(--surface);
     stroke-width: 10;
   }
 
@@ -185,10 +185,10 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
 
   .sketch-labels,
   .sketch-margin {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     letter-spacing: var(--letter-spacing-meta);
     paint-order: stroke;
-    stroke: var(--paper);
+    stroke: var(--surface);
     stroke-linejoin: round;
   }
 
@@ -199,25 +199,25 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
   .sketch-landmark {
     font-size: 20px;
     font-weight: 600;
-    fill: var(--ink);
+    fill: var(--text);
   }
 
   .sketch-suburb {
     font-size: 15px;
-    fill: var(--ink-soft);
+    fill: var(--text-soft);
     letter-spacing: 0.12em;
   }
 
   .sketch-river-name {
-    font-family: var(--font-serif);
+    font-family: var(--font-body);
     font-size: 20px;
     font-style: italic;
-    fill: var(--muted);
+    fill: var(--text-muted);
   }
 
   .sketch-marks circle {
-    fill: var(--ink);
-    stroke: var(--paper);
+    fill: var(--text);
+    stroke: var(--surface);
     stroke-width: 3;
     transform-box: fill-box;
     transform-origin: center;
@@ -225,26 +225,26 @@ const label = `A map of central and eastern Pretoria with its ridges shaded, ${l
 
   .sketch-margin {
     font-size: 16px;
-    fill: var(--muted);
+    fill: var(--text-muted);
     stroke-width: 4;
   }
 
   .sketch-margin .sketch-scale {
-    stroke: var(--muted);
+    stroke: var(--text-muted);
     stroke-width: 2;
   }
 
   .sketch-shield rect {
-    fill: var(--paper);
-    stroke: var(--muted);
+    fill: var(--surface);
+    stroke: var(--text-muted);
     stroke-width: 1.5;
   }
 
   .sketch-shield text {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 16px;
     font-weight: 600;
-    fill: var(--ink-soft);
+    fill: var(--text-soft);
     text-anchor: middle;
     dominant-baseline: central;
   }

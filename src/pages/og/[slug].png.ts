@@ -14,18 +14,18 @@ import {
 } from "../../lib/contour";
 import {
   TATREEZ_ACCENT,
-  TATREEZ_INK,
+  TATREEZ_TEXT,
   TATREEZ_VIEWBOX,
 } from "../../lib/tatreez";
 
 const require = createRequire(import.meta.url);
 
 // Satori cannot read CSS custom properties, so these repeat the night sheet in tokens.css.
-const PAPER = "#17141f";
-const INK = "#ece8f4";
-const MUTED = "#b3acc4";
-const CONTOUR = "#8e80dc";
-const LILAC = "#bdb4f4";
+const SURFACE = "#17141f";
+const TEXT = "#ece8f4";
+const TEXT_MUTED = "#b3acc4";
+const ACCENT_LINE = "#8e80dc";
+const ACCENT = "#bdb4f4";
 
 type OgFonts = { regular: Buffer; semibold: Buffer };
 
@@ -98,14 +98,14 @@ const contours = {
           d: HILL,
           transform: ringTransform(ring),
           fill: "none",
-          stroke: CONTOUR,
+          stroke: ACCENT_LINE,
           strokeWidth: 2.5,
           vectorEffect: "non-scaling-stroke",
         },
       })),
       {
         type: "path",
-        props: { d: SUMMIT, fill: LILAC },
+        props: { d: SUMMIT, fill: ACCENT },
       },
     ],
   },
@@ -122,9 +122,9 @@ const tatreez = {
       {
         type: "path",
         props: {
-          d: TATREEZ_INK,
+          d: TATREEZ_TEXT,
           fill: "none",
-          stroke: CONTOUR,
+          stroke: ACCENT_LINE,
           strokeWidth: 2.4,
           strokeLinecap: "round",
         },
@@ -134,7 +134,7 @@ const tatreez = {
         props: {
           d: TATREEZ_ACCENT,
           fill: "none",
-          stroke: LILAC,
+          stroke: ACCENT,
           strokeWidth: 2.4,
           strokeLinecap: "round",
         },
@@ -163,7 +163,7 @@ export const GET: APIRoute = async ({ props }) => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: PAPER,
+          backgroundColor: SURFACE,
           padding: "64px 80px",
           fontFamily: "Newsreader",
         },
@@ -177,8 +177,8 @@ export const GET: APIRoute = async ({ props }) => {
                 left: 0,
                 width: "100%",
                 height: "8px",
-                borderTop: `1px solid ${INK}`,
-                borderBottom: `1px solid ${INK}`,
+                borderTop: `1px solid ${TEXT}`,
+                borderBottom: `1px solid ${TEXT}`,
               },
             },
           },
@@ -190,7 +190,7 @@ export const GET: APIRoute = async ({ props }) => {
                 display: "flex",
                 fontSize: "34px",
                 fontWeight: 600,
-                color: INK,
+                color: TEXT,
               },
               children: "Timothy Brits",
             },
@@ -212,7 +212,7 @@ export const GET: APIRoute = async ({ props }) => {
                       fontWeight: 600,
                       lineHeight: 1.05,
                       letterSpacing: "-0.02em",
-                      color: INK,
+                      color: TEXT,
                     },
                     children: title,
                   },
@@ -224,7 +224,7 @@ export const GET: APIRoute = async ({ props }) => {
                       marginTop: "32px",
                       fontSize: "26px",
                       letterSpacing: "0.06em",
-                      color: MUTED,
+                      color: TEXT_MUTED,
                     },
                     children: COORDINATES,
                   },

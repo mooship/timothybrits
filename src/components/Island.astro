@@ -289,7 +289,7 @@ const places = PLACES.map((place) => {
 
 <style>
   .island {
-    border-top: 1.5px solid var(--rule);
+    border-top: 1.5px solid var(--border-strong);
     padding: var(--s10) 0;
   }
 
@@ -308,14 +308,14 @@ const places = PLACES.map((place) => {
 
   .island-sub {
     margin: 0;
-    color: var(--ink-soft);
+    color: var(--text-soft);
     font-size: 1.125rem;
   }
 
   .island-plate {
-    border: 1.5px solid var(--rule);
+    border: 1.5px solid var(--border-strong);
     padding: var(--s2);
-    background: var(--paper);
+    background: var(--surface);
   }
 
   /* A thin frame on a phone gives the map the width its plates were laid out for. */
@@ -332,7 +332,7 @@ const places = PLACES.map((place) => {
     /* Short of the heading, frame and legend (14rem), the map is as tall as the screen, so the whole plate fits without scrolling; never under 36rem wide on a short window. */
     width: min(100%, max(36rem, calc((100svh - 14rem) * 800 / 560)));
     margin-inline: auto;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--border);
     overflow: hidden;
     background: var(--sea);
   }
@@ -419,7 +419,7 @@ const places = PLACES.map((place) => {
 
   .contour {
     fill: none;
-    stroke: var(--contour-ink);
+    stroke: var(--contour-line);
     stroke-width: 1;
     stroke-linejoin: round;
   }
@@ -431,17 +431,17 @@ const places = PLACES.map((place) => {
 
   .coast {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--text);
     stroke-width: 1.6;
     stroke-linejoin: round;
   }
 
   .sea-labels text {
-    font-family: var(--font-serif);
+    font-family: var(--font-body);
     font-style: italic;
     font-size: 15px;
     letter-spacing: 0.25em;
-    fill: var(--muted);
+    fill: var(--text-muted);
   }
 
   .waves path,
@@ -450,14 +450,14 @@ const places = PLACES.map((place) => {
   .compass path,
   .scale path {
     fill: none;
-    stroke: var(--muted);
+    stroke: var(--text-muted);
     stroke-width: 1;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
   .ship path:first-of-type {
-    fill: var(--paper);
+    fill: var(--surface);
   }
 
   .compass .needle,
@@ -469,15 +469,15 @@ const places = PLACES.map((place) => {
   .compass text,
   .scale text,
   .grid-labels text {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 11px;
-    fill: var(--muted);
+    fill: var(--text-muted);
     text-anchor: middle;
   }
 
   .landmark path {
-    fill: var(--paper);
-    stroke: var(--ink);
+    fill: var(--surface);
+    stroke: var(--text);
     stroke-width: 1.1;
     stroke-linejoin: round;
     stroke-linecap: round;
@@ -490,12 +490,12 @@ const places = PLACES.map((place) => {
   */
   .landmark .marker path {
     fill: var(--marker);
-    stroke: var(--ink);
+    stroke: var(--text);
     stroke-width: 0.8;
   }
 
   .landmark .marker .marker-shade {
-    fill: var(--ink);
+    fill: var(--text);
     stroke: none;
     opacity: 0.22;
   }
@@ -581,13 +581,13 @@ const places = PLACES.map((place) => {
     box-sizing: border-box;
     min-height: 24px;
     padding: 2px var(--s1);
-    background: var(--paper);
-    border: 1px solid var(--rule);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius);
     line-height: 1.15;
     white-space: nowrap;
     text-decoration: none;
-    color: var(--ink);
+    color: var(--text);
   }
 
   [data-side="below"] .plate {
@@ -608,7 +608,7 @@ const places = PLACES.map((place) => {
 
   .plate-short,
   .plate-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 0.6875rem;
     letter-spacing: var(--letter-spacing-meta);
     text-transform: uppercase;
@@ -625,7 +625,7 @@ const places = PLACES.map((place) => {
   }
 
   .plate-label {
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   @container (min-width: 720px) {
@@ -647,7 +647,7 @@ const places = PLACES.map((place) => {
   .plate:focus-visible {
     border-color: var(--link);
     color: var(--link);
-    background: color-mix(in srgb, var(--accent-tint) 25%, var(--paper));
+    background: color-mix(in srgb, var(--accent-tint) 25%, var(--surface));
   }
 
   .island-legend {
@@ -660,7 +660,7 @@ const places = PLACES.map((place) => {
     margin: 0;
     font-size: 0.9375rem;
     font-style: italic;
-    color: var(--ink-soft);
+    color: var(--text-soft);
   }
 
   .cartouche .meta-label {
@@ -675,7 +675,7 @@ const places = PLACES.map((place) => {
     width: fit-content;
     min-height: var(--target);
     line-height: var(--target);
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 0.875rem;
     letter-spacing: var(--letter-spacing-meta);
     text-transform: uppercase;
@@ -693,7 +693,7 @@ const places = PLACES.map((place) => {
   }
 
   .island-list li {
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
     padding: var(--s1) 0 var(--s3);
   }
 
@@ -712,16 +712,16 @@ const places = PLACES.map((place) => {
   }
 
   .list-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 0.75rem;
     letter-spacing: var(--letter-spacing-meta);
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .list-blurb {
     display: block;
-    color: var(--ink-soft);
+    color: var(--text-soft);
     line-height: 1.4;
   }
 
@@ -748,11 +748,11 @@ const places = PLACES.map((place) => {
 
   .occasion path,
   .occasion circle {
-    stroke: var(--ink);
+    stroke: var(--text);
     stroke-width: 1.1;
     stroke-linejoin: round;
     stroke-linecap: round;
-    fill: var(--paper);
+    fill: var(--surface);
   }
 
   .occasion .string,
@@ -765,7 +765,7 @@ const places = PLACES.map((place) => {
 
   .occasion .person,
   .occasion .candle {
-    fill: var(--signal);
+    fill: var(--accent);
   }
 
   .occasion .person-alt,
@@ -799,7 +799,7 @@ const places = PLACES.map((place) => {
 
   .occasion .raise .flag-outline {
     fill: none;
-    stroke: var(--ink);
+    stroke: var(--text);
     stroke-width: 0.9;
   }
 
@@ -821,7 +821,7 @@ const places = PLACES.map((place) => {
   }
 
   .occasion .smoke {
-    stroke: var(--ink-soft);
+    stroke: var(--text-soft);
     stroke-width: 0.9;
     opacity: 0.6;
   }

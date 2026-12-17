@@ -121,7 +121,7 @@ const latest = (await getNotes()).slice(0, 3);
     font-size: 1.375rem;
     line-height: 1.45;
     margin: 0 0 var(--s8) 0;
-    color: var(--ink-soft);
+    color: var(--text-soft);
   }
 
   .start {
@@ -135,12 +135,12 @@ const latest = (await getNotes()).slice(0, 3);
     position: relative;
     flex: 1 1 300px;
     max-width: 400px;
-    background: var(--paper-deep);
-    border: 1px solid var(--hairline);
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
     padding: var(--s6);
     transform: rotate(0.6deg);
-    box-shadow: 4px 5px 0 var(--hairline);
+    box-shadow: 4px 5px 0 var(--border);
   }
 
   .field-book-art {
@@ -160,16 +160,16 @@ const latest = (await getNotes()).slice(0, 3);
   }
 
   .field-book dl div {
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
     padding: var(--s2) 0;
   }
 
   .field-book dt {
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 0.75rem;
     letter-spacing: var(--letter-spacing-meta);
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .field-book dd {
@@ -193,7 +193,7 @@ const latest = (await getNotes()).slice(0, 3);
     font-size: 1rem;
     font-style: italic;
     line-height: 1.4;
-    color: var(--ink-soft);
+    color: var(--text-soft);
   }
 
   /* Every note, unseen and stacked in one cell, so the browser reserves the
@@ -232,7 +232,7 @@ const latest = (await getNotes()).slice(0, 3);
     display: flex;
     flex-wrap: wrap;
     gap: var(--s6) var(--s12);
-    border-top: 1.5px solid var(--rule);
+    border-top: 1.5px solid var(--border-strong);
     padding: var(--s10) 0;
   }
 
@@ -264,7 +264,7 @@ const latest = (await getNotes()).slice(0, 3);
     box-sizing: border-box;
     width: 100%;
     height: auto;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--border);
   }
 
   .notes {
@@ -278,7 +278,7 @@ const latest = (await getNotes()).slice(0, 3);
     flex-wrap: wrap;
     gap: 0 var(--s5);
     margin: var(--s4) 0 0 0;
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
   }
 
   /* The list already ends on a rule, so the links under it need no second one. */

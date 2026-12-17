@@ -77,7 +77,7 @@ export default defineConfig({
     {
       provider: fontProviders.local(),
       name: "JetBrains Mono",
-      cssVariable: "--font-mono",
+      cssVariable: "--font-meta",
       fallbacks: ["ui-monospace", "monospace"],
       options: {
         variants: fontsourceVariants("jetbrains-mono", [400, 600], ["normal"]),
@@ -86,7 +86,7 @@ export default defineConfig({
     {
       provider: fontProviders.local(),
       name: "Newsreader",
-      cssVariable: "--font-serif",
+      cssVariable: "--font-body",
       fallbacks: ["Georgia", "serif"],
       options: {
         // Italic is used at 400 only (the greeting, notes, quotes).
