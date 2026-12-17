@@ -34,7 +34,9 @@ describe("contrastRatio", () => {
 
 /** Reads the custom properties of one scheme out of tokens.css. */
 function scheme(dark: boolean): Record<string, string> {
-  const css = readFileSync("src/styles/tokens.css", "utf8");
+  const [css = ""] = readFileSync("src/styles/tokens.css", "utf8").split(
+    "@media print"
+  );
   const [light, afterMedia] = css.split("@media (prefers-color-scheme: dark)");
   const read = (block: string) =>
     Object.fromEntries(
@@ -54,32 +56,32 @@ describe.each([
   const ratio = (foreground: string, background: string) =>
     contrastRatio(colour[foreground] as string, colour[background] as string);
 
-  it("holds AAA (7:1) for body text and links on paper and on the deeper surface", () => {
-    for (const background of ["paper", "paper-deep"]) {
-      for (const foreground of ["ink", "ink-soft", "link"]) {
+  it("holds AAA (7:1) for body text and links on both surfaces", () => {
+    for (const background of ["surface", "surface-raised"]) {
+      for (const foreground of ["text", "text-soft", "link"]) {
         expect(ratio(foreground, background)).toBeGreaterThanOrEqual(7);
       }
     }
   });
 
   it("keeps the muted metadata colour above AA on both surfaces", () => {
-    expect(ratio("muted", "paper")).toBeGreaterThanOrEqual(4.5);
-    expect(ratio("muted", "paper-deep")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("text-muted", "surface")).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("text-muted", "surface-raised")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("holds AAA for button text on the accent and for the skip link", () => {
-    expect(ratio("on-signal", "signal")).toBeGreaterThanOrEqual(7);
-    expect(ratio("paper", "ink")).toBeGreaterThanOrEqual(7);
+    expect(ratio("on-accent", "accent")).toBeGreaterThanOrEqual(7);
+    expect(ratio("surface", "text")).toBeGreaterThanOrEqual(7);
   });
 
-  it("keeps the focus ring and the rules visible against paper (3:1)", () => {
-    expect(ratio("signal", "paper")).toBeGreaterThanOrEqual(3);
-    expect(ratio("rule", "paper")).toBeGreaterThanOrEqual(3);
+  it("keeps the focus ring and the rules visible against the surface (3:1)", () => {
+    expect(ratio("accent", "surface")).toBeGreaterThanOrEqual(3);
+    expect(ratio("border-strong", "surface")).toBeGreaterThanOrEqual(3);
   });
 
-  it("keeps the suns and the marker visible against paper (3:1)", () => {
-    expect(ratio("star-core", "paper")).toBeGreaterThanOrEqual(3);
-    expect(ratio("marker", "paper")).toBeGreaterThanOrEqual(3);
+  it("keeps the suns and the marker visible against the surface (3:1)", () => {
+    expect(ratio("star-core", "surface")).toBeGreaterThanOrEqual(3);
+    expect(ratio("marker", "surface")).toBeGreaterThanOrEqual(3);
   });
 
   it("keeps selected text readable", () => {
@@ -88,12 +90,12 @@ describe.each([
 });
 
 describe("the code block surface", () => {
-  it("is the same light surface in both schemes, with readable ink", () => {
+  it("is the same light surface in both schemes, with readable text", () => {
     const light = scheme(false);
     const dark = scheme(true);
     expect(dark["code-bg"]).toBe(light["code-bg"]);
     expect(
-      contrastRatio(light["code-ink"] as string, light["code-bg"] as string)
+      contrastRatio(light["code-text"] as string, light["code-bg"] as string)
     ).toBeGreaterThanOrEqual(7);
   });
 });

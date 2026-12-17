@@ -20,12 +20,12 @@ import {
 
 /** The colours the map draws with, read from the site's tokens. */
 export interface Palette {
-  paper: string;
-  paperDeep: string;
-  ink: string;
-  inkSoft: string;
-  muted: string;
-  hairline: string;
+  surface: string;
+  surfaceRaised: string;
+  text: string;
+  textSoft: string;
+  textMuted: string;
+  border: string;
   sea: string;
   seaLine: string;
   glow: string;
@@ -35,12 +35,12 @@ export interface Palette {
 
 /** The custom property behind each colour, so a restyle restyles the map. */
 export const PALETTE_TOKENS: Record<keyof Palette, `--${string}`> = {
-  paper: "--paper",
-  paperDeep: "--paper-deep",
-  ink: "--ink",
-  inkSoft: "--ink-soft",
-  muted: "--muted",
-  hairline: "--hairline",
+  surface: "--surface",
+  surfaceRaised: "--surface-raised",
+  text: "--text",
+  textSoft: "--text-soft",
+  textMuted: "--text-muted",
+  border: "--border",
   sea: "--sea",
   seaLine: "--sea-line",
   glow: "--accent-tint",
@@ -119,7 +119,7 @@ const FROM_ITS_ZOOM: ExpressionSpecification = [
   ["get", "min_zoom"],
 ];
 
-/** A label's look: a label font on a paper halo, so it reads over roads. */
+/** A label's look: a label font on a surface halo, so it reads over roads. */
 function label(
   palette: Palette,
   layer: {
@@ -154,7 +154,7 @@ function label(
     },
     paint: {
       "text-color": layer.colour,
-      "text-halo-color": palette.paper,
+      "text-halo-color": palette.surface,
       "text-halo-width": 1.6,
       "text-halo-blur": 0.4,
     },
@@ -171,7 +171,7 @@ export const ATTRIBUTION = {
 };
 
 /**
-The jacaranda map's style: a quiet paper basemap with towns, suburbs, roads,
+The jacaranda map's style: a quiet basemap with towns, suburbs, roads,
 parks and water named as you zoom in, and the records on top, a soft glow when
 zoomed out that opens into a marker for each record close in. `origin` makes
 the tile, glyph and data addresses absolute, since MapLibre fetches them from a
@@ -213,9 +213,9 @@ export function mapStyle(
     },
     layers: [
       {
-        id: "paper",
+        id: "surface",
         type: "background",
-        paint: { "background-color": palette.paper },
+        paint: { "background-color": palette.surface },
       },
       {
         id: "open-land",
@@ -223,7 +223,7 @@ export function mapStyle(
         source: "basemap",
         "source-layer": "landuse",
         filter: ["in", ["get", "kind"], ["literal", OPEN_LAND]],
-        paint: { "fill-color": palette.paperDeep },
+        paint: { "fill-color": palette.surfaceRaised },
       },
       {
         id: "water",
@@ -286,7 +286,7 @@ export function mapStyle(
         source: "basemap",
         "source-layer": "buildings",
         minzoom: 14,
-        paint: { "fill-color": palette.paperDeep },
+        paint: { "fill-color": palette.surfaceRaised },
       },
       {
         id: "railways",
@@ -296,7 +296,7 @@ export function mapStyle(
         minzoom: 11,
         filter: ["==", ["get", "kind"], "rail"],
         paint: {
-          "line-color": palette.muted,
+          "line-color": palette.textMuted,
           "line-width": byZoom(11, 0.6, 17, 1.6),
           "line-dasharray": [4, 2],
           "line-opacity": 0.6,
@@ -310,7 +310,7 @@ export function mapStyle(
         minzoom: 15,
         filter: ["==", ["get", "kind"], "path"],
         paint: {
-          "line-color": palette.muted,
+          "line-color": palette.textMuted,
           "line-width": 0.8,
           "line-dasharray": [1, 1.5],
           "line-opacity": 0.6,
@@ -324,7 +324,7 @@ export function mapStyle(
         minzoom: 12,
         filter: ["in", ["get", "kind"], ["literal", ["minor_road", "other"]]],
         paint: {
-          "line-color": palette.hairline,
+          "line-color": palette.border,
           "line-width": byZoom(12, 0.5, 17, 7),
         },
       },
@@ -339,8 +339,8 @@ export function mapStyle(
             "match",
             ["get", "kind_detail"],
             ["trunk", "primary"],
-            palette.inkSoft,
-            palette.muted,
+            palette.textSoft,
+            palette.textMuted,
           ],
           "line-width": byZoom(9, 0.5, 17, 9),
           "line-opacity": 0.7,
@@ -353,7 +353,7 @@ export function mapStyle(
         "source-layer": "roads",
         filter: ["==", ["get", "kind"], "highway"],
         paint: {
-          "line-color": palette.ink,
+          "line-color": palette.text,
           "line-width": byZoom(8, 0.8, 17, 11),
           "line-opacity": 0.75,
         },
@@ -369,7 +369,7 @@ export function mapStyle(
         minzoom: 13,
         text: ["get", "name"],
         size: 11,
-        colour: palette.muted,
+        colour: palette.textMuted,
       }),
       label(palette, {
         id: "river-names",
@@ -383,7 +383,7 @@ export function mapStyle(
         minzoom: 13,
         text: ["get", "name"],
         size: 11,
-        colour: palette.muted,
+        colour: palette.textMuted,
         alongLine: true,
       }),
       label(palette, {
@@ -393,7 +393,7 @@ export function mapStyle(
         minzoom: 9,
         text: "Apies River",
         size: ["interpolate", ["linear"], ["zoom"], 10, 11, 15, 13],
-        colour: palette.muted,
+        colour: palette.textMuted,
         alongLine: true,
       }),
       label(palette, {
@@ -408,7 +408,7 @@ export function mapStyle(
         minzoom: 13,
         text: ["get", "name"],
         size: 11,
-        colour: palette.muted,
+        colour: palette.textMuted,
       }),
       label(palette, {
         id: "landmark-names",
@@ -421,7 +421,7 @@ export function mapStyle(
         minzoom: 15,
         text: ["get", "name"],
         size: 11,
-        colour: palette.muted,
+        colour: palette.textMuted,
       }),
       label(palette, {
         id: "street-names",
@@ -434,7 +434,7 @@ export function mapStyle(
         minzoom: 15,
         text: ["get", "name"],
         size: 11,
-        colour: palette.inkSoft,
+        colour: palette.textSoft,
         alongLine: true,
       }),
       label(palette, {
@@ -444,7 +444,7 @@ export function mapStyle(
         minzoom: 12,
         text: ["coalesce", ["get", "name"], ["get", "ref"]],
         size: ["interpolate", ["linear"], ["zoom"], 12, 10, 17, 13],
-        colour: palette.inkSoft,
+        colour: palette.textSoft,
         alongLine: true,
       }),
       label(palette, {
@@ -463,7 +463,7 @@ export function mapStyle(
         minzoom: 11,
         text: ["get", "name"],
         size: ["interpolate", ["linear"], ["zoom"], 11, 10, 16, 13],
-        colour: palette.inkSoft,
+        colour: palette.textSoft,
         caps: true,
       }),
       label(palette, {
@@ -473,7 +473,7 @@ export function mapStyle(
         minzoom: 8,
         text: ["get", "name"],
         size: ["interpolate", ["linear"], ["zoom"], 9, 12, 14, 17],
-        colour: palette.ink,
+        colour: palette.text,
         strong: true,
       }),
       {
@@ -538,8 +538,8 @@ export function mapStyle(
           "text-padding": 4,
         },
         paint: {
-          "text-color": palette.inkSoft,
-          "text-halo-color": palette.paper,
+          "text-color": palette.textSoft,
+          "text-halo-color": palette.surface,
           "text-halo-width": 1.6,
           "text-halo-blur": 0.4,
         },
@@ -560,8 +560,8 @@ export function mapStyle(
             15,
             5,
           ],
-          "circle-color": palette.ink,
-          "circle-stroke-color": palette.paper,
+          "circle-color": palette.text,
+          "circle-stroke-color": palette.surface,
           "circle-stroke-width": 1.5,
         },
       },
@@ -581,8 +581,8 @@ export function mapStyle(
           "text-padding": 4,
         },
         paint: {
-          "text-color": palette.ink,
-          "text-halo-color": palette.paper,
+          "text-color": palette.text,
+          "text-halo-color": palette.surface,
           "text-halo-width": 1.8,
           "text-halo-blur": 0.4,
         },

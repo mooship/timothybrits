@@ -14,12 +14,12 @@ import {
 } from "./map-style";
 
 const palette: Palette = {
-  paper: "#f4f1ea",
-  paperDeep: "#e9e4d8",
-  ink: "#1c1b22",
-  inkSoft: "#3a3743",
-  muted: "#5a5666",
-  hairline: "#bdb7aa",
+  surface: "#f4f1ea",
+  surfaceRaised: "#e9e4d8",
+  text: "#1c1b22",
+  textSoft: "#3a3743",
+  textMuted: "#5a5666",
+  border: "#bdb7aa",
   sea: "#d9ece6",
   seaLine: "#9fcdc8",
   glow: "#8e80dc",
@@ -73,7 +73,7 @@ describe("mapStyle", () => {
     );
   });
 
-  it("sets every label in a label font, on a paper halo", () => {
+  it("sets every label in a label font, on a surface halo", () => {
     const labels = style.layers.filter(
       (each) => each.type === "symbol" && each.layout?.["text-field"]
     );
@@ -160,8 +160,8 @@ describe("mapStyle", () => {
   });
 
   it("paints with the palette and shows each record as a marker", () => {
-    const paper = style.layers.find((layer) => layer.id === "paper");
-    expect(paper).toMatchObject({ paint: { "background-color": "#f4f1ea" } });
+    const surface = style.layers.find((layer) => layer.id === "surface");
+    expect(surface).toMatchObject({ paint: { "background-color": "#f4f1ea" } });
     const rivers = style.layers.find((layer) => layer.id === "rivers");
     expect(rivers).toMatchObject({ type: "line", "source-layer": "water" });
     const records = style.layers.find((layer) => layer.id === "sightings");

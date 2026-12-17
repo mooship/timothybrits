@@ -10,12 +10,12 @@
 }
 
 .page pre {
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-code), monospace;
   background: var(--code-bg);
-  color: var(--code-ink);
+  color: var(--code-text);
   padding: var(--s5);
   border-radius: var(--radius);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--border);
   overflow-x: auto;
   margin: var(--s6) 0;
   font-size: 0.9rem;
@@ -31,7 +31,7 @@
 /* The copy button lives in a bar above the code, outside the scrolling area, so it never moves or covers a line. */
 .code-block {
   background: var(--code-bg);
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   margin: var(--s6) 0;
 }
@@ -42,12 +42,12 @@
   justify-content: space-between;
   gap: var(--s3);
   padding: var(--s1) var(--s2) var(--s1) var(--s5);
-  border-bottom: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--border);
 }
 
 .code-lang {
-  color: var(--code-ink);
-  font: 400 0.8125rem / 1.2 var(--font-mono);
+  color: var(--code-text);
+  font: 400 0.8125rem / 1.2 var(--font-meta);
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
 }
@@ -101,18 +101,18 @@
 
 .copy-btn {
   background: var(--code-bg);
-  color: var(--code-ink);
-  border: 1px solid var(--code-ink);
+  color: var(--code-text);
+  border: 1px solid var(--code-text);
   padding: 0 var(--s4);
   min-height: var(--target);
   min-width: var(--target);
-  font: 400 0.8125rem / 1.2 var(--font-mono);
+  font: 400 0.8125rem / 1.2 var(--font-meta);
   letter-spacing: var(--letter-spacing-meta);
   text-transform: uppercase;
   cursor: pointer;
 }
 
 .copy-btn:hover {
-  background: var(--code-ink);
+  background: var(--code-text);
   color: var(--code-bg);
 }

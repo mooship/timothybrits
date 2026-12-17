@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "./terrain";
@@ -28,6 +28,12 @@ const THEME_WORDS = [
   "turquoise",
   "lavender",
   "purple",
+  "violet",
+  "lilac",
+  "paper",
+  "ink",
+  "serif",
+  "mono",
 ];
 
 const root = join(__dirname, "../..");
@@ -60,16 +66,16 @@ describe("colours repeated outside tokens.css", () => {
       )?.[1]
       ?.toLowerCase();
 
-  it("gives the theme-color metas the day and night paper", () => {
-    expect(themeColour("light")).toBe(tokenIn(day, "--paper"));
-    expect(themeColour("dark")).toBe(tokenIn(night, "--paper"));
+  it("gives the theme-color metas the day and night surface", () => {
+    expect(themeColour("light")).toBe(tokenIn(day, "--surface"));
+    expect(themeColour("dark")).toBe(tokenIn(night, "--surface"));
   });
 
-  it("gives the web manifest the day paper", () => {
+  it("gives the web manifest the day surface", () => {
     expect(manifest.background_color.toLowerCase()).toBe(
-      tokenIn(day, "--paper")
+      tokenIn(day, "--surface")
     );
-    expect(manifest.theme_color.toLowerCase()).toBe(tokenIn(day, "--paper"));
+    expect(manifest.theme_color.toLowerCase()).toBe(tokenIn(day, "--surface"));
   });
 
   it("gives the Open Graph cards the night colours", () => {
@@ -77,11 +83,11 @@ describe("colours repeated outside tokens.css", () => {
       og
         .match(new RegExp(`const ${name} = "(#[0-9a-f]{6})"`, "i"))?.[1]
         ?.toLowerCase();
-    expect(constant("PAPER")).toBe(tokenIn(night, "--paper"));
-    expect(constant("INK")).toBe(tokenIn(night, "--ink"));
-    expect(constant("MUTED")).toBe(tokenIn(night, "--muted"));
-    expect(constant("CONTOUR")).toBe(tokenIn(night, "--contour"));
-    expect(constant("LILAC")).toBe(tokenIn(night, "--signal"));
+    expect(constant("SURFACE")).toBe(tokenIn(night, "--surface"));
+    expect(constant("TEXT")).toBe(tokenIn(night, "--text"));
+    expect(constant("TEXT_MUTED")).toBe(tokenIn(night, "--text-muted"));
+    expect(constant("ACCENT_LINE")).toBe(tokenIn(night, "--accent-line"));
+    expect(constant("ACCENT")).toBe(tokenIn(night, "--accent"));
   });
 });
 
@@ -92,9 +98,33 @@ describe("tokens.css", () => {
 
   it("names every custom property by role, never by theme, place, plant or colour", () => {
     const themed = names.filter((name) =>
-      THEME_WORDS.some((word) => name.includes(word))
+      name
+        .slice(2)
+        .split("-")
+        .some((part) => THEME_WORDS.includes(part))
     );
     expect(themed).toEqual([]);
+  });
+});
+
+describe("colours outside tokens.css", () => {
+  const styled = (dir: string): string[] =>
+    readdirSync(join(root, dir), { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(css|astro)$/.test(file))
+      .map((file) => join(dir, file))
+      .filter((file) => file !== "src/styles/tokens.css");
+
+  it("keeps every colour in a style sheet or component in tokens.css", () => {
+    const stray = styled("src").flatMap((file) =>
+      read(file)
+        .split("\n")
+        .filter((line) => !line.includes('name="theme-color"'))
+        .filter((line) =>
+          /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|oklch\(/i.test(line)
+        )
+        .map((line) => `${file}: ${line.trim()}`)
+    );
+    expect(stray).toEqual([]);
   });
 });
 

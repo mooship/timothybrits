@@ -1,24 +1,11 @@
 @media print {
-  :root {
-    --paper: #ffffff;
-    --paper-deep: #ffffff;
-    --code-bg: #ffffff;
-    --ink: #000000;
-    --ink-soft: #333333;
-    --muted: #333333;
-    --rule: #999999;
-    --hairline: #999999;
-    --link: #000000;
-    --signal: #000000;
-  }
-
   * {
     print-color-adjust: exact;
   }
 
   html,
   body {
-    background: var(--paper) !important;
+    background: var(--surface) !important;
   }
 
   body {
@@ -38,7 +25,7 @@
   .page pre {
     white-space: pre-wrap;
     overflow-wrap: break-word;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--border-strong);
   }
 
   article blockquote,
@@ -51,7 +38,7 @@
   a[href]:not(.nav-link)::after {
     content: " (" attr(href) ")";
     font-size: 0.85em;
-    color: var(--ink-soft);
+    color: var(--text-soft);
   }
 
   a[href^="#"]::after {
@@ -62,8 +49,8 @@
     display: block;
     margin-top: var(--s8);
     padding: var(--s2) 0;
-    border-top: 3px double var(--ink);
-    font-family: var(--font-mono);
+    border-top: 3px double var(--text);
+    font-family: var(--font-meta);
     font-size: 0.8rem;
     break-inside: avoid;
   }

@@ -178,7 +178,7 @@ the viewport as the reader scrolls.
     left: 0;
     width: 100%;
     height: 3px;
-    background: var(--signal);
+    background: var(--accent);
     transform: scaleX(0);
     transform-origin: left;
     z-index: var(--z-reading-progress);
@@ -240,7 +240,7 @@ the viewport as the reader scrolls.
     margin: 0 0 var(--s10) 0;
     line-height: 1.05;
     padding-bottom: var(--s6);
-    border-bottom: 1px solid var(--rule);
+    border-bottom: 1px solid var(--border-strong);
   }
 
   @media (max-width: 640px) {
@@ -267,7 +267,7 @@ the viewport as the reader scrolls.
   .toc {
     margin-top: var(--s6);
     padding-top: var(--s4);
-    border-top: 1px solid var(--hairline);
+    border-top: 1px solid var(--border);
   }
 
   .toc summary {
@@ -296,7 +296,7 @@ the viewport as the reader scrolls.
     display: inline-flex;
     align-items: center;
     min-height: var(--target);
-    color: var(--ink-soft);
+    color: var(--text-soft);
     text-decoration: none;
     font-size: 1rem;
   }
@@ -356,8 +356,8 @@ the viewport as the reader scrolls.
   article :global(blockquote) {
     margin: var(--s8) 0;
     padding: var(--s1) 0 var(--s1) var(--s6);
-    border-left: 3px solid var(--signal);
-    color: var(--ink-soft);
+    border-left: 3px solid var(--accent);
+    color: var(--text-soft);
     font-style: italic;
   }
 
@@ -366,9 +366,9 @@ the viewport as the reader scrolls.
   }
 
   article :global(:not(pre) > code) {
-    font-family: var(--font-mono), ui-monospace, monospace;
+    font-family: var(--font-meta), ui-monospace, monospace;
     font-size: 0.8em;
-    background: var(--paper-deep);
+    background: var(--surface-raised);
     padding: 0.15em 0.4em;
     border-radius: var(--radius);
   }
@@ -386,7 +386,7 @@ the viewport as the reader scrolls.
   article :global(li) {
     margin-bottom: var(--s2);
     line-height: 1.55;
-    color: var(--ink);
+    color: var(--text);
   }
 
   article :global(img) {
@@ -396,7 +396,7 @@ the viewport as the reader scrolls.
 
   article :global(hr) {
     border: none;
-    border-top: 1px solid var(--rule);
+    border-top: 1px solid var(--border-strong);
     margin: var(--s10) 0;
   }
 
@@ -406,7 +406,7 @@ the viewport as the reader scrolls.
     gap: var(--s6);
     margin-top: var(--s12);
     padding-top: var(--s6);
-    border-top: 3px double var(--rule);
+    border-top: 3px double var(--border-strong);
   }
 
   .post-nav-link {

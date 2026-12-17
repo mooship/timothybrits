@@ -1,16 +1,16 @@
 html {
-  background: var(--paper);
+  background: var(--surface);
   overflow-x: clip;
   scroll-padding-top: var(--s8);
 }
 
 body {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-size: 1.1875rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color: var(--ink);
+  color: var(--text);
   max-width: var(--content-width);
   margin: 0 auto;
   padding: calc(24px + env(safe-area-inset-top))
@@ -30,7 +30,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-serif);
+  font-family: var(--font-body);
   font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.15;
@@ -52,7 +52,7 @@ a:focus-visible,
 button:focus-visible,
 summary:focus-visible,
 select:focus-visible {
-  outline: 3px solid var(--signal);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 

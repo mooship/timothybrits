@@ -127,7 +127,7 @@ const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
 
   .map-frame {
     position: relative;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--border);
     overflow: hidden;
   }
 
@@ -160,20 +160,20 @@ const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
 
   .map-status {
     min-height: 1.5em;
-    font-family: var(--font-mono);
+    font-family: var(--font-meta);
     font-size: 0.8125rem;
-    color: var(--muted);
+    color: var(--text-muted);
   }
 
   .map-frame :global(.maplibregl-popup-content) {
     padding: var(--s3) var(--s4);
     border-radius: var(--radius);
-    background: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-mono);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-meta);
     font-size: 0.8125rem;
     box-shadow: none;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--border-strong);
   }
 
   .map-frame :global(.maplibregl-popup-content p) {
@@ -182,19 +182,19 @@ const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
   }
 
   .map-frame :global(.map-record-title) {
-    color: var(--ink);
+    color: var(--text);
     font-weight: 600;
   }
 
   .map-frame :global(.maplibregl-popup-tip) {
-    border-top-color: var(--rule);
-    border-bottom-color: var(--rule);
+    border-top-color: var(--border-strong);
+    border-bottom-color: var(--border-strong);
   }
 
   .map-frame :global(.maplibregl-ctrl-attrib) {
-    background: var(--paper);
-    color: var(--muted);
-    font-family: var(--font-mono);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: var(--font-meta);
   }
 
   .map-frame :global(.maplibregl-ctrl-attrib a) {
@@ -202,18 +202,18 @@ const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
   }
 
   .map-frame :global(.maplibregl-ctrl-group) {
-    background: var(--paper);
-    border: 1px solid var(--rule);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     box-shadow: none;
   }
 
   .map-frame :global(.maplibregl-ctrl-group button + button) {
-    border-top-color: var(--rule);
+    border-top-color: var(--border-strong);
   }
 
   .map-frame :global(.maplibregl-canvas:focus-visible),
   .map-frame :global(.maplibregl-ctrl button:focus-visible) {
-    outline: 3px solid var(--signal);
+    outline: 3px solid var(--accent);
     outline-offset: -3px;
     box-shadow: none;
   }
