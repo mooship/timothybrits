@@ -6,7 +6,7 @@ import snapshot from "../../data/jacarandas.json";
 import Layout from "../../layouts/Layout.astro";
 import { formatDate } from "../../lib/dates";
 import { SIGHTINGS_PATH } from "../../lib/map-style";
-import { inView } from "../../lib/pretoria";
+import { inView, SHEET_WIDTH, VIEW_BOUNDS } from "../../lib/pretoria";
 import {
   countBySource,
   GBIF_SEARCH,
@@ -14,6 +14,7 @@ import {
   yearSpan,
 } from "../../lib/sightings";
 import { SITE_TITLE } from "../../lib/site";
+import { frame } from "../../lib/sketch";
 import { Content as JacarandasContent } from "../../sections/jacarandas.md";
 
 const { records } = snapshot;
@@ -24,6 +25,7 @@ const licences = [
 ].sort();
 const retrieved = formatDate(new Date(snapshot.retrieved));
 const shown = records.filter(inView).length;
+const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
 ---
 
 <Layout
@@ -35,7 +37,7 @@ const shown = records.filter(inView).length;
   <div class="page">
     <PageHead title="Maps" />
     <JacarandasContent />
-    <figure class="wide jacaranda-figure">
+    <figure class="wide jacaranda-figure" style={`--sheet-ratio: ${sheet.width} / ${sheet.height}`}>
       <div class="map-frame" data-map-frame>
         <JacarandaSketch />
       </div>
@@ -114,8 +116,13 @@ const shown = records.filter(inView).length;
 </script>
 
 <style>
+  /* Narrow the map until its height fits in the window, so a laptop shows
+  all of it without scrolling. Phones in portrait are limited by width. */
   .jacaranda-figure {
-    max-width: var(--content-width);
+    max-width: min(
+      var(--content-width),
+      max(20rem, calc((100svh - 6rem) * var(--sheet-ratio)))
+    );
   }
 
   .map-frame {

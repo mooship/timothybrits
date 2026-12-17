@@ -6,6 +6,9 @@ where most of the records are.
 */
 export const VIEW_BOUNDS: Bounds = [28.12, -25.84, 28.36, -25.69];
 
+/** The drawing's width in its own units; its height follows the bounds. */
+export const SHEET_WIDTH = 1000;
+
 /** Where the drawing sets a place's name: beside its mark, or on an area. */
 export type Side = "above" | "below" | "left" | "right" | "on";
 

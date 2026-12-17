@@ -748,6 +748,26 @@ test.describe("the jacaranda map", () => {
     }
   });
 
+  for (const [width, height] of [
+    [1440, 790],
+    [1280, 690],
+  ]) {
+    test(`the whole map fits a ${width}x${height} window`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto("/maps");
+      const box = await page.locator(".map-frame").boundingBox();
+      expect(box?.height).toBeLessThanOrEqual(height);
+    });
+  }
+
+  test("keeps the map full width on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/maps");
+    const frame = await page.locator(".map-frame").boundingBox();
+    const column = await page.locator(".page").boundingBox();
+    expect(frame?.width).toBeCloseTo(column?.width ?? 0, 0);
+  });
+
   test("swaps the live map in over the drawing, filling its frame", async ({
     page,
   }) => {

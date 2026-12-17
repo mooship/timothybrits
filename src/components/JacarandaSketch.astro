@@ -5,7 +5,7 @@ import snapshot from "../data/jacarandas.json";
 import { openArchive, readTiles } from "../lib/basemap";
 import { placePoints, placeRoadMarks, sketchPath } from "../lib/basemap-sketch";
 import { RELIEF_PATH } from "../lib/elevation";
-import { inView, labelBeside, PLACES, VIEW_BOUNDS } from "../lib/pretoria";
+import { inView, labelBeside, PLACES, SHEET_WIDTH, VIEW_BOUNDS } from "../lib/pretoria";
 import { dotPath, frame, kilometresAcross } from "../lib/sketch";
 import { toWorld } from "../lib/tiles";
 
@@ -36,7 +36,7 @@ const APIES: [number, number] = [28.1698, -25.7173];
 
 const archive = await readFile(join(process.cwd(), "src/data/pretoria.pmtiles"));
 const tiles = await readTiles(openArchive(archive), VIEW_BOUNDS, SKETCH_ZOOM);
-const sheet = frame(VIEW_BOUNDS, 1000);
+const sheet = frame(VIEW_BOUNDS, SHEET_WIDTH);
 const land = sketchPath(tiles, SKETCH_ZOOM, { layer: "landuse", kinds: OPEN_LAND }, sheet, { closed: true, minStep: 4 });
 const water = sketchPath(tiles, SKETCH_ZOOM, { layer: "water", kinds: new Set(["water"]) }, sheet, { closed: true, minStep: 3 });
 const rivers = sketchPath(tiles, SKETCH_ZOOM, { layer: "water", kinds: new Set(["river", "canal"]) }, sheet, { minStep: 3 });
