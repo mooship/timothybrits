@@ -3,6 +3,10 @@ allowBuilds:
   lefthook: true
   workerd: true
   sharp: true
+# pnpm waits a day before it installs a new release. geolint is the
+# owner's own package, so its newest release is let through by name.
+minimumReleaseAgeExclude:
+  - '@mapcairn/geolint@1.3.0'
 overrides:
   # micromark-extension-math (from @eslint/markdown, lint only) depends on
   # katex ^0.16, which has a prototype pollution advisory fixed in 0.18.2.

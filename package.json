@@ -39,7 +39,7 @@
     "@lhci/cli": "^0.17.0",
     "@mapbox/tiny-sdf": "^2.3.0",
     "@mapbox/vector-tile": "^3.0.0",
-    "@mapcairn/geolint": "1.2.0",
+    "@mapcairn/geolint": "1.3.0",
     "@maplibre/maplibre-gl-style-spec": "^27.4.0",
     "@napi-rs/canvas": "^1.2.1",
     "@playwright/test": "1.66.0",
