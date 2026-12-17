@@ -29,9 +29,25 @@ const MORE_NAV = [
   { name: "Colophon", href: "/colophon" },
 ];
 
-/** The Hotline Webring's links for this site: the ring adds a site once someone follows one of them. */
-const WEBRING = "https://hotlinewebring.club";
-const WEBRING_SLUG = "timothybrits";
+/**
+The webrings this site belongs to, one row each in the footer band. The Hotline
+Webring adds a site once someone follows one of its links; the IndieWeb Webring
+finds the site from the referrer and checks the home page for its links.
+*/
+const WEBRINGS = [
+  {
+    name: "Hotline Webring",
+    home: "https://hotlinewebring.club/",
+    previous: "https://hotlinewebring.club/timothybrits/previous",
+    next: "https://hotlinewebring.club/timothybrits/next",
+  },
+  {
+    name: "IndieWeb Webring",
+    home: "https://xn--sr8hvo.ws",
+    previous: "https://xn--sr8hvo.ws/previous",
+    next: "https://xn--sr8hvo.ws/next",
+  },
+];
 
 /**
 Props for the site-wide layout: page `<title>`, meta tags, and JSON-LD.
@@ -293,32 +309,30 @@ const jsonLd = {
           </ul>
         </nav>
       </div>
-      <nav aria-label="Webring" class="webring">
+      <nav aria-label="Webrings" class="webring">
+        <p class="webring-title">
+          <svg class="webring-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+            <circle cx="20" cy="20" r="13" />
+            {Array.from({ length: 8 }, (_, i) => (
+              <circle
+                class="webring-stop"
+                cx={Math.round(2000 + 1300 * Math.cos((i * Math.PI) / 4)) / 100}
+                cy={Math.round(2000 + 1300 * Math.sin((i * Math.PI) / 4)) / 100}
+                r={i === 6 ? 3.5 : 2}
+              />
+            ))}
+          </svg>
+          <span class="meta-label">A member of these webrings</span>
+        </p>
         {/* biome-ignore lint/a11y/noRedundantRoles: Safari drops list semantics when the markers are styled away */}
         <ul role="list">
-          <li class="webring-name">
-            <svg class="webring-mark" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
-              <circle cx="20" cy="20" r="13" />
-              {Array.from({ length: 8 }, (_, i) => (
-                <circle
-                  class="webring-stop"
-                  cx={Math.round(2000 + 1300 * Math.cos((i * Math.PI) / 4)) / 100}
-                  cy={Math.round(2000 + 1300 * Math.sin((i * Math.PI) / 4)) / 100}
-                  r={i === 6 ? 3.5 : 2}
-                />
-              ))}
-            </svg>
-            <span class="webring-label">
-              <span class="meta-label">A member of the</span>
-              <a href={`${WEBRING}/`}>Hotline Webring</a>
-            </span>
-          </li>
-          <li class="webring-prev">
-            <a href={`${WEBRING}/${WEBRING_SLUG}/previous`}><span aria-hidden="true">←</span> Previous<span class="webring-word"> site</span></a>
-          </li>
-          <li class="webring-next">
-            <a href={`${WEBRING}/${WEBRING_SLUG}/next`}>Next<span class="webring-word"> site</span> <span aria-hidden="true">→</span></a>
-          </li>
+          {WEBRINGS.map(({ name, home, previous, next }) => (
+            <li class="webring-row">
+              <a class="webring-step" href={previous}><span aria-hidden="true">←</span><span class="visually-hidden">Previous site in the {name}</span></a>
+              <a class="webring-name" href={home}>{name}</a>
+              <a class="webring-step" href={next}><span aria-hidden="true">→</span><span class="visually-hidden">Next site in the {name}</span></a>
+            </li>
+          ))}
         </ul>
       </nav>
       <p class="meta-label">{SITE_AUTHOR} · Pretoria</p>
