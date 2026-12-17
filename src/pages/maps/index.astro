@@ -28,7 +28,7 @@ const shown = records.filter(inView).length;
 
 <Layout
   title={`Maps · ${SITE_TITLE}`}
-  description="A love letter to Pretoria: Timothy Brits's map of the city's recorded jacarandas, which turn its streets purple every October."
+  description="Timothy Brits's map of Pretoria's recorded jacarandas, with a short history of the city and the trees that turn its streets purple each October."
   sheet="Maps"
   type="website"
 >
@@ -40,7 +40,7 @@ const shown = records.filter(inView).length;
         <JacarandaSketch />
       </div>
       <figcaption>
-        Each dot is a recorded jacaranda. {shown} of the {records.length} records{span && `, from ${span[0]} to ${span[1]},`} are in this view of the city centre and the eastern suburbs.
+        {shown} of the {records.length} recorded trees{span && `, from ${span[0]} to ${span[1]},`} are in this view of the city centre and the eastern suburbs.
       </figcaption>
     </figure>
     <p class="map-status no-print" role="status" data-map-status></p>
@@ -56,7 +56,10 @@ const shown = records.filter(inView).length;
       ))}
     </ul>
     <p>
-      Each record keeps its publisher's licence ({licences.join(", ")}). The basemap is from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. The ridges are shaded from the <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download the records as GeoJSON</a>, which every build checks with <a href="https://www.npmjs.com/package/@mapcairn/geolint">geolint</a>, my GeoJSON linter.
+      Each record keeps its publisher's licence ({licences.join(", ")}). You can <a href={SIGHTINGS_PATH} download="pretoria-jacarandas.geojson">download them as GeoJSON</a>, and every build checks the file with <a href="https://www.npmjs.com/package/@mapcairn/geolint">geolint</a>, my GeoJSON linter.
+    </p>
+    <p>
+      The streets, parks and water come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, cut by <a href="https://protomaps.com">Protomaps</a> and served from this site. The ridges are shaded from the <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a>, produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
     </p>
     <BackLink />
   </div>
