@@ -49,7 +49,7 @@ The list of systems is short. Adding a national grid is one entry in a list, and
 
 ## Try it
 
-geolint is on npm as `@mapcairn/geolint` and needs Node 22.20 or newer. Run it without installing, or install it as a command:
+geolint is on npm as `@mapcairn/geolint` and needs Node 24 or newer. Run it without installing, or install it as a command:
 
 ```text
 npx @mapcairn/geolint data.geojson
