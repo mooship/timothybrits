@@ -231,8 +231,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0
       '@mapcairn/geolint':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 2.0.1
+        version: 2.0.1
       '@maplibre/maplibre-gl-style-spec':
         specifier: ^27.4.0
         version: 27.4.0
@@ -1156,8 +1156,8 @@ packages:
   '@mapbox/vector-tile@3.0.0':
     resolution: {integrity: sha512-Qf10S1uIHMk20ri/IVBnpS+esUEkVaR5Hftmz88jTInrpmWgPGJfPe3LVjjlE77trLx8tH6qjTG7uWH9hIq/0Q==}
 
-  '@mapcairn/geolint@2.0.0':
-    resolution: {integrity: sha512-BDYDAQpATR3Iwc2x1siI2p4UmsGU8OEUx4EICPvkfq01LIJFzEEL3ZaZkfNIQVfRLIOa/l6HgWNbnPSwkurPYw==}
+  '@mapcairn/geolint@2.0.1':
+    resolution: {integrity: sha512-p3i6ZSqvqCa0i1aMp6KsSmNXjFGXZej/rZSeUOGV1HXRWSZ9uxrXNO7ozz25StOLs0HU6XG4JBBV0w8zRvYUqg==}
     engines: {node: '>=24'}
     hasBin: true
 
@@ -5153,7 +5153,7 @@ snapshots:
       '@types/geojson': 7946.0.16
       pbf: 5.2.1
 
-  '@mapcairn/geolint@2.0.0':
+  '@mapcairn/geolint@2.0.1':
     dependencies:
       flatbush: 4.10.0
       robust-predicates: 3.0.3
