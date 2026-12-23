@@ -13,11 +13,11 @@ The model that does this check must be able to read images. Claude models can; f
 
 1. Install the browser once if it is missing: `pnpm exec playwright install chromium`.
 2. Pick a port nobody uses (say 5190) and check that nothing listens on it: `Get-NetTCPConnection -LocalPort 5190 -State Listen` in PowerShell (an error means none), `lsof -nP -iTCP:5190 -sTCP:LISTEN` elsewhere. Another agent may have a server running, so never reuse a taken port.
-3. Run `pnpm run preview --port 5190 --host 127.0.0.1` in the background. It builds the site, then serves the built Worker and assets with `astro preview`. Wait for its ready line, run the listener check again and write down the PID: the port was free, so that process is yours. Load the home page once and let it finish.
+3. Run `pnpm run preview --port 5190 --host 127.0.0.1 --ignore-lock` in the background (without `--ignore-lock`, `astro preview` detaches when an AI agent runs it). It builds the site, then serves the built Worker and assets with `astro preview`. Wait for its ready line, run the listener check again and write down the PID: the port was free, so that process is yours. Load the home page once and let it finish.
 
 ## 2. Take the screenshots
 
-Save every image under `.tmp-visual/` (ignored by git), named for size, scheme, view and page, such as `phone-dark-plain-blog.png`.
+Save every image under `.tmp-visual/` (ignored by git), named for size, scheme and page, such as `phone-dark-blog.png`.
 
 | Size | Viewport |
 | --- | --- |
@@ -44,4 +44,4 @@ Judge against `DESIGN.md` (the look) and `ARCHITECTURE.md` (Design system and Ac
 
 1. Stop the server and every browser you started, and nothing else. Kill only the process you recorded and its children (`taskkill /PID <pid> /T /F` on Windows), then re-run the listener check and confirm nothing listens on the port.
 2. Check `git status` shows no image; `.tmp-visual/` stays uncommitted (add it to `.gitignore` if it is not there).
-3. Report under **Seen** (`AGENTS.md`, "Hand-off"): the sizes, schemes, views and pages covered, what looked wrong and what you fixed, and what remains. Give the folder's absolute path to your caller.
+3. Report under **Seen** (`AGENTS.md`, "Hand-off"): the sizes, schemes and pages covered, what looked wrong and what you fixed, and what remains. Give the folder's absolute path to your caller.
