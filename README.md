@@ -47,7 +47,7 @@ The dev server runs at http://localhost:4321.
 
 ## Deploying
 
-A push to `main` builds and deploys the site through Cloudflare Workers Builds, and every other branch gets a preview link. Changes go in through pull requests, and CI runs the lint, a build, the unit and browser tests, and Lighthouse first.
+A push to `main` builds and deploys the site through Cloudflare Workers Builds. Other branches are not deployed. Changes go in through pull requests, and CI runs the lint, a build, the unit and browser tests, and Lighthouse first.
 
 ## More detail
 
