@@ -15,7 +15,7 @@ export default defineConfig({
     compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
     entrypoint: "./src/worker.ts",
     workersDev: false,
-    previewUrls: true,
+    previewUrls: false,
     placement: { mode: "smart" },
     observability: {
       enabled: true,
