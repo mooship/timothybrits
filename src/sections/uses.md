@@ -11,6 +11,13 @@
 - [Ghostty](https://ghostty.org): native and GPU-accelerated, with no Electron.
 - Zsh with the [Starship](https://starship.rs) prompt.
 
+## Everyday apps
+
+- [Claude Duet](https://claude.com/blog/claude-duet) is the assistant I use every day.
+- [Things 3](https://culturedcode.com/things/) keeps my to-dos. I [wrote a note about it](/notes/2026-12-23-things).
+- [Obsidian](https://obsidian.md) holds my notes for work and projects.
+- I use Apple Notes for everyday notes.
+
 ## Languages and frameworks
 
 - TypeScript is what I reach for first, for almost anything. With [Hono](https://hono.dev) and one of the serverless databases below, it covers most of what I build.
