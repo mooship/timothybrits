@@ -21,7 +21,7 @@ Check these first; they are the usual misses.
 - A behaviour change with no test, a test that no longer fails without the change, a weakened assertion, a skip, a fixed wait, or a coverage ignore or exclusion in `src/lib`.
 - A change that needs a companion change it lacks: a CSP entry in `public/_headers` for a new external origin, a new route in `llms.txt` and the browser scan list, a README or `AGENTS.md` paragraph that describes the old behaviour, a migration, a `cloudflare.config.ts` binding.
 - A claim in copy or docs that the code does not back.
-- Prose that breaks the writing rules in "Code style": em dashes or `--` stand-ins, "not X but Y" contrasts, bold run-in labels on bullets, stock words. Blog posts are the author's own voice: punctuation only.
+- Prose that breaks the writing rules in "Code style": em dashes or `--` stand-ins, vague or inflated claims, a claim with no source, padding after the point is made. Blog posts are the author's own voice: punctuation only.
 - A new dependency, or a `package.json` change without the lockfile.
 - A secret, a `.env` or `.dev.vars` value, or a private path in the diff.
 - Hard-coded colours instead of the tokens, a new colour, a gradient or a decorative animation, a target below the minimum size, a focus trap.
