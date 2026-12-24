@@ -2,7 +2,7 @@
 
 ## Project skills and agents
 
-The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`, `delete-first`, `triage-dependency-pr`, `restyle`, `island`, `verify`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. The current look is in `DESIGN.md`: read it before you change how anything looks (`ARCHITECTURE.md` covers how the site is built), and load `restyle` for a change of look. The agents `fresh-eyes-reviewer` (wraps `fresh-eyes-review`), `ui-verifier` (wraps `visual-check` and signs off visible changes), `lean-reviewer` (wraps `delete-first`) and `security-reviewer` in `.claude/agents/` run `sonnet`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
+The skills in `.claude/skills/` (`playwright-tests`, `visual-check`, `fresh-eyes-review`, `delete-first`, `triage-dependency-pr`, `restyle`, `island`, `avoid-ai-writing`, `verify`) are the procedures behind `AGENTS.md`; load the one that matches the task before you start. The current look is in `DESIGN.md`: read it before you change how anything looks (`ARCHITECTURE.md` covers how the site is built), and load `restyle` for a change of look. The agents `fresh-eyes-reviewer` (wraps `fresh-eyes-review`), `ui-verifier` (wraps `visual-check` and signs off visible changes), `lean-reviewer` (wraps `delete-first`) and `security-reviewer` in `.claude/agents/` run `sonnet`. Where a skill and `AGENTS.md` disagree, `AGENTS.md` wins.
 
 ## Models
 
@@ -12,7 +12,7 @@ In Claude Code the tiers in `AGENTS.md` are `haiku` (small and fast), `sonnet` (
 
 ## Workflows
 
-Use the Workflow tool only when a task has a real pipeline or saves real work over doing it directly. If `ultracode` is not already on for the session, state the rough shape and cost in one or two sentences and wait for a go-ahead.
+Use the Workflow tool only when a task has a real pipeline or saves real work over doing it directly. If `ultracode` is not already on for the session, state the rough shape and cost in one or two sentences and wait for a go-ahead. Every `agent()` call in a workflow script sets `model` explicitly.
 
 ## Personal preferences
 
