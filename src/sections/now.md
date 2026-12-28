@@ -1,5 +1,5 @@
 ---
-lastUpdated: "2026-12-15"
+lastUpdated: "2026-12-28"
 ---
 
 ## What I'm doing
@@ -16,7 +16,7 @@ The Sims 4 and Stardew Valley. I've shelved *Star Wars: Knights of the Old Repub
 
 ## What I'm interested in
 
-Eco-socialist thought, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. I also think a lot about who technology serves and what it costs, and whether some of it should be built at all.
+Climate and fairness, especially the argument that fixing the climate means fixing the economy, and solarpunk, the idea that a sustainable future can be a good place to live. I also think a lot about who technology serves and what it costs, and whether some of it should be built at all.
 
 I stand with [Palestine](/palestine), and I've written about why.
 
