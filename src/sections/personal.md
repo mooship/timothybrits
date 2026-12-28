@@ -1,5 +1,5 @@
 - <a href="https://github.com/Mooship" rel="me">GitHub</a>
 - [LinkedIn](https://www.linkedin.com/in/timothybrits)
 - [Instagram](https://www.instagram.com/jakaranda.tim/)
-- [Threads](https://www.threads.com/@red.sprout/)
+- [Threads](https://www.threads.com/@jakaranda.tim/)
 - <a href="/work#contact" data-email data-email-copy>Email</a>
